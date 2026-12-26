@@ -1,0 +1,10 @@
+---
+name: update
+description: Bring the newest starter kit (checks and conventions) into a project made with /solid:new
+disable-model-invocation: true
+---
+1. `git status` must be clean → otherwise STOP: commit first, so that the update can be seen and undone.
+2. Run `sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update` in the project folder. It replaces the kit files of every part and keeps the project's own settings (`project_rules.*`).
+3. Read `git diff`. Something the project had changed on purpose in a kit file is lost → show it and ask whether to put it back.
+4. Run `sh tool/check.sh`. New rules may find old mistakes: list them, and fix them only on the owner's yes. Never loosen a rule.
+5. Show what changed in a few sentences and ask "Commit?" Commit only on a clear yes.

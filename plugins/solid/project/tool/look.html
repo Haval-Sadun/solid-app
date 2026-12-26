@@ -1,0 +1,21 @@
+<style>.look{display:flex;gap:16px;width:auto!important}.look>*{flex:none}.look>div{position:relative}.look img{display:block}
+.look.only{position:fixed;inset:0;z-index:9;background:#d9d9d9}.look .difference>*{isolation:isolate}.look .difference>img{position:absolute;inset:0;mix-blend-mode:difference}</style>
+<script>
+for (const frame of document.querySelectorAll('[id^=s]')) {
+  const image = new Image();
+  image.src = `../build/look/app/${frame.id}.png`;
+  image.onload = () => {
+    image.width = frame.offsetWidth;
+    const look = document.createElement('div'), product = document.createElement('div'), difference = document.createElement('div');
+    look.className = 'look';
+    difference.className = 'difference';
+    frame.replaceWith(look);
+    product.append(image);
+    difference.append(frame.cloneNode(true), image.cloneNode());
+    look.append(frame, product, difference);
+    look.parentElement.style.width = 'auto';
+    if (location.search === '?' + frame.id)
+      look.classList.add('only');
+  };
+}
+</script>

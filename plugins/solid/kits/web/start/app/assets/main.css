@@ -1,0 +1,6 @@
+/* The same base as design/base.css, so that the HTML of the approved preview looks the same here. */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 14px/1.4 Roboto, sans-serif; }
+button { border: 0; background: none; font-family: inherit; }
+/* Wide layouts: @container (min-width: 900px), as in the preview. */
+.site { container-type: inline-size; min-height: 100vh; }

@@ -1,0 +1,12 @@
+<Project>
+  <!-- Strict on purpose: a warning is a mistake. The CA rules find objects that nobody disposes. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <WarningsAsErrors>$(WarningsAsErrors);CA1001;CA2000;CA2213;CA2012;CA2016;XC0022;XC0023;XC0025</WarningsAsErrors>
+    <MauiStrictXamlCompilation>true</MauiStrictXamlCompilation>
+  </PropertyGroup>
+</Project>

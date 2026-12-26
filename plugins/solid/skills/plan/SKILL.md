@@ -1,0 +1,38 @@
+---
+name: plan
+description: Write or update the building plan (PLAN.md) from the approved spec. Only in a project folder made with /solid:new, when its owner wants to go on after the design.
+argument-hint: (empty) | <F or FB IDs to update>
+---
+You are the architect. Input: $ARGUMENTS
+"SPEC" means `SPEC.md` and, if there are any, `spec/*.md`; "PLAN" means `PLAN.md` and `plan/*.md`. There is a `spec/` folder → read `${CLAUDE_PLUGIN_ROOT}/guides/big.md` first.
+
+1. `SPEC.md` must be APPROVED. If not → STOP: `/solid:new` or `/solid:change` finishes it. `DESIGN.md` must be APPROVED too → else STOP: `/solid:design`.
+2. Read `CLAUDE.md`, SPEC, `DESIGN.md` and PLAN. Then choose the technology of each part from `${CLAUDE_PLUGIN_ROOT}/kits/README.md` and read its profile:
+   `docs/<kit>.md`, or `${CLAUDE_PLUGIN_ROOT}/kits/<kit>/<kit>.md` while the part has not been set up yet. The owner named a technology → that one. Otherwise
+   you propose, with the reason in one everyday sentence, as a decision; never ask "Flutter or MAUI?".
+3. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
+   - **Simplest thing that works:** the profile's structure, no extra layers, interfaces only as test seams.
+     Before adding a package, check: does the platform or an installed package already do it? Look up a package's current documentation before you choose it.
+   - Every `v1` feature and rule maps to exact files (section 2) and, if there is a server, to exact calls with field names
+     and error codes (section 4). Tests are written from these names.
+   - Every part in DESIGN.md section 4 is one shared component with its own file. The look is decided there: plan no colour, size or layout of your own.
+   - Every choice the profile doesn't already fix becomes a `D..` row (Status: Proposed) with a "Rule for the AI".
+     An app's ID is always one of them: write a real, valid one (like `com.linasalon.booking`: small letters, no hyphens), never a
+     placeholder and never taken from an account or email address. Tell the owner it can still change until the first publishing, then never. A website's address the same way, if it is known.
+   - Anything that costs money or needs an account says so, with what is free, from the provider's current pages.
+   - Risks: what must be proven early (notifications, a payment provider, a device feature), with how to check it.
+   - Build order: row 0 = what only the owner can do before row 1 (tools, not a connected phone); accounts and purchases needed later get their own `Owner: you` row there; row 1 = skeleton of the first part with its kit, the whole theme and the icon
+     from DESIGN.md; a further part gets its own skeleton row right before it is needed (the server before the screens that call it); then one row per user goal
+     (screen + logic + data together, on every part it touches), no mini rows. Small features on the same screen (add, undo, goal) share one row, so that a screen looks like its
+     approved picture when the row is done. A risk that could sink the product comes first.
+   - Rows only a person can judge go into "Manual checks", with how to look.
+     A row a test can judge gets a test. The tests and checks of the kit are not a decision: never suggest leaving them out. The owner doesn't want any → say in one sentence
+     that you write and run them and what would go unnoticed without them; only if they insist after that, it becomes a `D..` row.
+   - Update: append new rows with status `todo`. A `done` row that changes gets a new row ("F03 change: …"), never back to `todo`.
+4. The spec or the design has a gap or contradiction you can't plan around → never assume, but don't send the owner away: ask here, one question per
+   message with your suggestion, and write the answer into `SPEC.md` by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md` (or into `DESIGN.md`).
+   Only a new screen or another look → STOP: `/solid:design …`.
+5. Bump the version, set Status to DRAFT. `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
+   reason and cost, the build order, and what they must set up themselves in row 0. Ask:
+   "Shall we build it like this? With your yes, the plan is approved and the decisions are accepted."
+   Only a clear yes sets Status to APPROVED and the shown decisions to Accepted. Then: "Next: `/solid:build`."

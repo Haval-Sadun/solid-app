@@ -1,0 +1,21 @@
+# From the finished app to the store
+
+For `/solid:build`, when every row is done. Go through section 9 of `PLAN.md` with the owner, **one step per message**, tick what is done and save it, so that
+they can stop at any time. Prices and store rules change: read the linked page before you name one.
+The owner does these alone: accounts, payments, identity checks, contracts, passwords, the store's questions about data and content. You prepare
+the texts and files. Never ask for a password or a key, never write a legal text.
+
+1. **Try the real thing.** `flutter build apk --release`, then `flutter install` on the owner's phone: the published kind of app, without the cable
+   afterwards. Go through "Manual checks" with them. A fault → `/solid:fix …`.
+2. **Icon and name** on the phone's home screen are the ones from `DESIGN.md`, not Flutter's logo.
+3. **Android** (https://docs.flutter.dev/deployment/android)
+   - The owner makes the signing key with the page's `keytool` command, types the password themself, and keeps key and password in two safe
+     places outside the project. Lost key = trouble with every later update. You set up `build.gradle.kts` and check that `key.properties` and `*.jks` are in `.gitignore`.
+   - `flutter build appbundle` → `build/app/outputs/bundle/release/app-release.aab`.
+   - Google Play account: https://support.google.com/googleplay/android-developer/answer/6112435. A new personal account must first run a closed test with
+     at least 12 testers for 14 days in a row: https://support.google.com/googleplay/android-developer/answer/14151465. Say this **early**, they must find the people.
+4. **iPhone** (https://docs.flutter.dev/deployment/ios): needs a Mac with Xcode and the paid Apple Developer Program. `flutter build ipa`, upload with Transporter,
+   first to TestFlight for the testers, then the review.
+5. **Store page:** name, short and long text in the owner's words, icon, screenshots of the real app, privacy policy address, answers about data and age. Draft the
+   texts and list which data the app really stores or sends (from `SPEC.md` section 6 and the packages); the owner checks and enters them.
+6. **After the start:** feedback → `/solid:change`, faults → `/solid:fix`. Every new upload needs a higher number in `pubspec.yaml` (`1.0.1+2`).

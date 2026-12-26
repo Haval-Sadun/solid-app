@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit while the check is red: every changed part, and always the rules for the documents.
+exec sh tool/check.sh $(git diff --cached --name-only | grep / | cut -d/ -f1 | sort -u) rules

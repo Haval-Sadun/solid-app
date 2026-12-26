@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- The colours and sizes of DESIGN.md and nothing else: <Color x:Key="PrimaryLight">#1565C0</Color>, <x:Double x:Key="radiusCard">16</x:Double>. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+</ResourceDictionary>

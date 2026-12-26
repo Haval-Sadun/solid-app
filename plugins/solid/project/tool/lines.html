@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><pre></pre>
+<script>
+// Every thin line across the whole screen in the design (a border, a divider) must be in the product too, at most 6 pixels away.
+// Pictures as look.sh makes them: design | 16 | product | 16 | difference.
+const states = location.search.slice(1).split(',');
+for (const state of states) document.write(`<img id="${state}" src="../build/look/${state}.png">`); // the browser prints the page after they are loaded
+window.onload = () => { document.querySelector('pre').textContent = states.map(state => {
+  const image = document.getElementById(state), width = Math.round((image.naturalWidth - 32) / 3), height = image.naturalHeight, canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth; canvas.height = height;
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  pen.drawImage(image, 0, 0);
+  const design = pen.getImageData(0, 0, width, height).data, product = pen.getImageData(width + 16, 0, width, height).data;
+  // How much of row y has the colour that the middle of row `line` has in the design.
+  const share = (picture, y, line) => {
+    const colour = (line * width + (width >> 1)) * 4;
+    let same = 0;
+    for (let i = y * width * 4; i < (y + 1) * width * 4; i += 4) same += Math.abs(picture[i] - design[colour]) + Math.abs(picture[i + 1] - design[colour + 1]) + Math.abs(picture[i + 2] - design[colour + 2]) < 60;
+    return same / width;
+  };
+  for (let y = 6; y < height - 6; y++) {
+    if (share(design, y, y) < 0.95 || share(design, y - 6, y) > 0.3 || share(design, y + 6, y) > 0.3)
+      continue;
+    let found = false;
+    for (let near = y - 6; near <= y + 6; near++) found ||= share(product, near, y) >= 0.85;
+    if (!found)
+      return `LINE ${state}: the line across the screen ${y} pixels from the top is missing in the product\n`;
+  }
+  return '';
+}).join(''); };
+</script>

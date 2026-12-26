@@ -1,0 +1,20 @@
+/* Base of every design page: frames as in the product's own pictures, with Android's font and the Material icons. */
+@font-face { font-family: Roboto; font-weight: 400; src: url(fonts/Roboto-Regular.ttf); }
+@font-face { font-family: Roboto; font-weight: 500; src: url(fonts/Roboto-Medium.ttf); }
+@font-face { font-family: Roboto; font-weight: 700; src: url(fonts/Roboto-Bold.ttf); }
+@font-face { font-family: Roboto; font-weight: 900; src: url(fonts/Roboto-Black.ttf); }
+@font-face { font-family: MaterialIcons; src: url(fonts/MaterialIcons-Regular.otf); }
+* { box-sizing: border-box; }
+body { margin: 24px; font: 14px/1.4 Roboto, sans-serif; background: #d9d9d9; color: #222; }
+.phones { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 40px; }
+.phones > * { width: 360px; }
+.phone { width: 360px; height: 640px; position: relative; overflow: hidden; line-height: normal; }
+.phones > :has(.tablet) { width: 800px; }
+.phone.tablet { width: 800px; height: 1280px; }
+.phones > :has(.site.desktop) { width: 1280px; }
+.site { width: 360px; min-height: 640px; position: relative; overflow: hidden; background: #fff; }
+.site.desktop { width: 1280px; min-height: 800px; }
+:where(.phone button, .site button) { border: 0; margin: 0; font-family: inherit; }
+:where(.site *) { margin: 0; padding: 0; }
+.app-icon { width: 1024px; height: 1024px; border: 0; zoom: 0.15; border-radius: 22%; }
+.icon { font: normal 24px/1 MaterialIcons; font-feature-settings: 'liga'; display: inline-block; white-space: nowrap; }

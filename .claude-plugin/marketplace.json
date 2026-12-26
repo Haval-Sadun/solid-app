@@ -1,0 +1,12 @@
+{
+  "name": "solid-app",
+  "description": "From an idea to a tested website or app, step by step",
+  "owner": { "name": "Haval Sadun" },
+  "plugins": [
+    {
+      "name": "solid",
+      "source": "./plugins/solid",
+      "description": "Interview, spec, design, plan, tested builds and an independent review, for websites, phone apps and their servers"
+    }
+  ]
+}
