@@ -75,6 +75,7 @@ service or repository. `core/` wires everything together and is the only excepti
 ## Commands
 ```bash
 flutter run                         # try it on the connected phone
+flutter emulators                   # emulators on this computer; start one: flutter emulators --launch <id>, then flutter run
 flutter build apk --debug           # after a new package or platform files: must work too
 dart tool/check.dart --coverage     # lists files that tests hardly touch
 ```

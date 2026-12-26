@@ -36,6 +36,11 @@ case $1 in
     # The app itself: warnings are errors, XAML and bindings are checked while compiling.
     dotnet build "src/$name" -f net11.0-android -t:Compile --nologo -v q -clp:ErrorsOnly || failed=1
     exit $failed ;;
+  try) # names or files; no test found is a failure
+    shift; filter=
+    for test in "$@"; do test=${test##*/}; filter="${filter:+$filter|}FullyQualifiedName~${test%.cs}"; done
+    dotnet test "tests/$name.Tests" --nologo -v q -clp:ErrorsOnly --filter "$filter" -- RunConfiguration.TreatNoTestsAsError=true || { echo 'Red. No failed test is named above? Then no test has this name.'; exit 1; } ;;
+  reads_plan) exit 1 ;;
   tests) find tests -name '*.cs' -not -path '*/Kit/*' -not -path '*/obj/*' -not -path '*/bin/*' -exec cat {} +; cat "src/$name/Pictures.cs" ;;
   theme) sed -nE '/<!--/d; s/.*<x:Double x:Key="([A-Za-z0-9]+)">(-?[0-9.]+)<.*/\1 \2/p; s/.*<Color x:Key="[A-Za-z0-9]+">(#[0-9a-fA-F]{6})<.*/colour \1/p' "src/$name/Resources/Styles/Theme.xaml" ;;
   packages) sed -nE 's/.*PackageReference Include="([^"]+)".*/\1/p' src/*/*.csproj | sort -u | grep -vxE 'Microsoft.Maui.Controls|Haval.MyToolkit|CommunityToolkit.Mvvm' || true ;;

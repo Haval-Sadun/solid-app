@@ -9,13 +9,24 @@ case $1 in
     flutter pub remove cupertino_icons && flutter pub add flutter_bloc material_ui dev:leak_tracker_flutter_testing ;;
   update) ;; # nothing beyond the copied files
   check) dart tool/check.dart ;;
+  try) shift; flutter test --no-pub --reporter failures-only "$@" ;;
+  reads_plan) exit 1 ;;
   tests) find test -name '*.dart' ! -name rules_test.dart ! -name page_checks.dart -exec cat {} + ;;
   theme) # name value, one per line
     if [ -f lib/core/theme.dart ]; then sed -nE 's/.*const (double )?([A-Za-z0-9]+) = (-?[0-9.]+);.*/\2 \3/p; s/.*Color\(0x[0-9a-fA-F]{2}([0-9a-fA-F]{6})\).*/colour #\1/p' lib/core/theme.dart; fi ;;
   packages) awk '/^[^ #]/ { inside = /^dependencies:/ } inside && /^  [a-z_0-9]+:/ { sub(/:.*/, ""); print $1 }' pubspec.yaml | grep -vxE 'flutter|flutter_localizations|flutter_bloc|material_ui|intl' || true ;;
-  pictures) # app pictures of every screen, in double size
+  pictures) # app pictures in double size: of the named screens, without names of all
+    shift
     rm -rf build/pictures
-    if [ -d test/views ]; then flutter test --no-pub --dart-define=PICTURES=true --reporter failures-only test/views; failed=$?; fi
+    files=; screens=
+    for screen in "$@"; do
+      screen=$(echo "$screen" | sed -e 's/_light$//' -e 's/_dark$//'); screens=${screens:+$screens.}$screen
+      found=$(grep -rlE "checkPage\(['\"]${screen}(_|['\"])" test/views 2>/dev/null)
+      if [ -z "$found" ]; then files=; screens=; break; fi # not found by name: draw all
+      files="$files $found"
+    done
+    if [ -n "$files" ]; then flutter test --no-pub --dart-define=PICTURES=true "--dart-define=SCREENS=$screens" --reporter failures-only --name page_ $(printf '%s\n' $files | sort -u); failed=$?
+    elif [ -d test/views ]; then flutter test --no-pub --dart-define=PICTURES=true --reporter failures-only test/views; failed=$?; fi
     if [ -d build/pictures ]; then cp build/pictures/*.png ../build/look/app/ && echo 2 > ../build/look/app/scale; fi
     exit ${failed:-0} ;;
   *) echo "Not known: $1"; exit 64 ;;

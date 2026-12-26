@@ -8,6 +8,7 @@ other rule, skill, plugin or website.
 ## Commands
 - Try it: see "Commands" in `docs/<kit>.md`
 - Check, before every commit: `sh tool/check.sh` (one part: `sh tool/check.sh app`)
+- Only some tests, while building: `sh tool/try.sh app <test file>`
 - Real screens next to the approved design: `sh tool/look.sh s01` → `build/look/`
 
 ## Source of truth
@@ -26,7 +27,7 @@ New features copy its structure, naming, error handling and test style. While em
 
 ## Rules for AI
 - Talk to the owner in everyday words; they may not be a programmer. They need no command names: "go on" → the next step of `/solid:design`,
-  `/solid:plan`, `/solid:build`; a fault → `/solid:fix`; a wish → `/solid:change`; "is everything in order?" or "clean up" → `/solid:check`. Start that skill yourself.
+  `/solid:plan`, `/solid:build`; a fault → `/solid:fix`; a wish → `/solid:change`; "is everything in order?" or "clean up" → `/solid:check`. Start that skill yourself (`/solid:new` only the owner can type).
 - Build only what an ID asks for (F.., BR.., FB-..). "Out of scope" and `Release: later` are not built, not even partially.
 - Behaviour missing or unclear → **ask**. Never invent a rule, field, screen or call. Never write legal texts
   (privacy policy, imprint, terms): leave a clear placeholder.

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs at every start of Claude Code, in every folder: silent unless the folder is a product made with /solid:new. Only reads; starts nothing from the project.
+cd "${1:-.}" 2>/dev/null || exit 0
+status() { sed -n '1,6s/.*Status: \([A-Z]*\).*/\1/p' "$1" 2>/dev/null | head -1; }
+if [ -z "$(status SPEC.md)" ] || [ ! -f design/base.css ]; then exit 0; fi
+row=
+if [ "$(status SPEC.md)" != APPROVED ]; then fact='The spec is not finished.'; next=/solid:new
+elif [ "$(status DESIGN.md)" != APPROVED ]; then fact='The spec is approved, the design is not finished.'; next=/solid:design
+elif [ "$(status PLAN.md)" != APPROVED ]; then fact='Spec and design are approved, the plan is not finished.'; next=/solid:plan
+elif planned=$(sed -n '1,6s/.*Based on SPEC v\([0-9.]*[0-9]\).*/\1/p' PLAN.md | head -1); spec=$(sed -n '1,6s/.*Version: \([0-9.]*[0-9]\).*/\1/p' SPEC.md | head -1); [ -n "$planned" ] && [ -n "$spec" ] && [ "$planned" != "$spec" ]; then
+  fact="The spec was changed (v$spec), the plan still belongs to v$planned."; next=/solid:plan
+else
+  files=PLAN.md; for file in plan/*.md; do if [ -f "$file" ]; then files="$files $file"; fi; done
+  # The first todo row whose rows under "Depends on" are done or dropped.
+  row=$(awk -F'|' '/^## / { on = /Build order/ } on && /^\| *[0-9]+ *\|/ { n = $2 + 0; order[++count] = n; name[n] = $3; needs[n] = $(NF - 2); state[n] = $(NF - 1) }
+    END { for (i = 1; i <= count; i++) { n = order[i]; if (state[n] !~ /todo/) continue; left++; free = 1; text = needs[n]
+        while (match(text, /[0-9]+/)) { d = substr(text, RSTART, RLENGTH) + 0; text = substr(text, RSTART + RLENGTH); if (d in state && state[d] !~ /done|dropped/) free = 0 }
+        if (free && first == "") { first = n; what = name[n] } }
+      if (first != "") { gsub(/[*`"\\]|^ +| +$/, "", what); if (length(what) > 90) { what = substr(what, 1, 90); sub(/ [^ ]*$/, " …", what) } print first ", " what " (" left " left)" } else if (left) print "blocked" }' $files | tr -d '\r\000-\011\013-\037')
+  if [ -z "$row" ]; then fact='Every row of the plan is built. What is left: the go-live checklist in PLAN.md.'; next=/solid:build
+  elif [ "$row" = blocked ]; then fact='The rows that are left wait for each other or for something dropped: look at "Depends on" in PLAN.md.'; next=/solid:plan
+  else fact="Spec, design and plan are approved. Next row of the plan: $row."; next=/solid:build; fi
+fi
+changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+if [ "$changed" != 0 ]; then fact="$fact Files not committed yet: $changed."; fi
+fact=$(printf %s "$fact" | tr '\n' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')
+printf '{"systemMessage":"solid: %s → %s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Product made with the solid plugin. %s The step that comes next is %s."}}\n' "$fact" "$next" "$fact" "$next"

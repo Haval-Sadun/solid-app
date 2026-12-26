@@ -20,6 +20,10 @@ You are the architect. Input: $ARGUMENTS
      An app's ID is always one of them: write a real, valid one (like `com.linasalon.booking`: small letters, no hyphens), never a
      placeholder and never taken from an account or email address. Tell the owner it can still change until the first publishing, then never. A website's address the same way, if it is known.
    - Anything that costs money or needs an account says so, with what is free, from the provider's current pages.
+   - Likely failures: for each feature up to **two** things that will go wrong in real use and that no acceptance row covers (a damaged file, an answer that never comes, a double tap), the most likely first; none → none, which is normal for a page that only shows something. Not what the kit checks on every screen anyway: small screens, large text, tap sizes,
+     contrast, umlauts, missing fonts. They become
+     acceptance rows in the spec by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md`; show them to the owner with the plan as "I would also protect against …", their yes to the plan covers them.
+   - Names, fields, limits and decisions, never the code itself: a plan that is longer than its spec is too long.
    - Risks: what must be proven early (notifications, a payment provider, a device feature), with how to check it.
    - Build order: row 0 = what only the owner can do before row 1 (tools, not a connected phone); accounts and purchases needed later get their own `Owner: you` row there; row 1 = skeleton of the first part with its kit, the whole theme and the icon
      from DESIGN.md; a further part gets its own skeleton row right before it is needed (the server before the screens that call it); then one row per user goal
@@ -34,7 +38,7 @@ You are the architect. Input: $ARGUMENTS
 4. The spec or the design has a gap or contradiction you can't plan around → never assume, but don't send the owner away: ask here, one question per
    message with your suggestion, and write the answer into `SPEC.md` by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md` (or into `DESIGN.md`).
    Only a new screen or another look → STOP: `/solid:design …`.
-5. Bump the version, set Status to DRAFT. `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
+5. Bump the version, set Status to DRAFT, and write the version that SPEC.md has now behind "Based on SPEC v". `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
    reason and cost, the build order, and what they must set up themselves in row 0. Ask:
    "Shall we build it like this? With your yes, the plan is approved and the decisions are accepted."
-   Only a clear yes sets Status to APPROVED and the shown decisions to Accepted. Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."
+   Only a clear yes sets Status to APPROVED, here and in `SPEC.md` if you added rows there, and the shown decisions to Accepted. Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."

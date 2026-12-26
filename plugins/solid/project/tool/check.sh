@@ -1,12 +1,22 @@
 #!/bin/sh
 # The one check before every commit: sh tool/check.sh          every part (app, web, backend) and the rules
 #                                    sh tool/check.sh app      only this part; "rules": only the documents
+#                                    sh tool/check.sh --all    forgets what was green before
+# A part that was green for exactly these files is not run again.
 cd "$(dirname "$0")/.." || exit 1
 failed=0
+. tool/state.sh
+memory=$(git rev-parse --git-dir 2>/dev/null || echo build)/solid # without git it stays empty
+if [ "$1" = --all ]; then shift; rm -rf "$memory"; rm -f */.output/state build/look/state; fi
 wanted=${*:-"$(ls) rules"}
 for part in $wanted; do
   if [ -f "$part/kit.sh" ]; then
-    (cd "$part" && sh kit.sh check) && echo "$part: OK" || { echo "$part: FAILED"; failed=1; }
+    STATE=$(state "$part"); export STATE
+    if [ -n "$STATE" ] && grep -qxF "$STATE" "$memory/$part" 2>/dev/null; then echo "$part: OK (green before with exactly these files)"; continue; fi
+    if (cd "$part" && sh kit.sh check); then
+      echo "$part: OK"
+      if [ -n "$STATE" ] && [ "$STATE" = "$(state "$part")" ]; then mkdir -p "$memory" && echo "$STATE" >> "$memory/$part"; fi
+    else echo "$part: FAILED"; failed=1; fi
   fi
 done
 case " $wanted " in *" rules "* | *"

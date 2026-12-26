@@ -1,0 +1,8 @@
+{
+  "description": "Tells Claude and the owner at every start where the product stands and what comes next",
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|resume|clear", "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/where.sh\" \"${CLAUDE_PROJECT_DIR}\"", "timeout": 10 }] }
+    ]
+  }
+}

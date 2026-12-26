@@ -28,6 +28,8 @@ For `/solid:plan`: choose by what the product needs, and tell the owner the reas
 | `setup <ID> "<name>"` | Creates the part in its new, almost empty folder |
 | `update` | What must happen after newer kit files were copied in, often nothing |
 | `check` | Everything a machine can check here: build or types, style rules, layers, tests, every screen; prints only failures; exit code 0 = green |
+| `try <test files>` | Runs only these tests; none found → exit code not 0 |
+| `reads_plan` | Exit code 1 = `check` never reads `PLAN.md`; anything else → a changed plan makes the check run again |
 | `tests` | Prints the text of all tests. A spec row is tested by a name with `f02_row3` or `f02 row3`; a drawn state by `checkPage('s01_empty', …)` |
 | `theme` | Prints the theme file as lines `radiusCard 16` and `colour #1565C0`, compared with `DESIGN.md` |
 | `packages` | Prints the packages that the conventions don't already name; each needs a line in `PLAN.md` |

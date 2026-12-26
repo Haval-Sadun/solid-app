@@ -31,7 +31,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 /solid:new an app that counts my glasses of water
 ```
 
-- Claude asks one question at a time and suggests an answer each time.
+- Claude asks one question at a time and suggests an answer each time. Small questions at the end may come together.
 - Reply "yes", give your own answer, or say "you decide".
 - It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): a short list of allowed commands, so that it interrupts you less often, and the model Sonnet, which uses up your limit more slowly. No works too.
 
@@ -67,10 +67,10 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 
 Each time, it builds one piece:
 
-1. It writes the tests, then the code.
+1. It thinks the whole piece through, writes the tests, then the code.
 2. It compares the screen with your approved drawing.
 3. A second agent reviews the work.
-4. It tells you how to try the new piece and asks "Commit?".
+4. It asks "Commit?": save it, try it first (it starts the product for you), or not yet.
 
 The first piece is the empty app with your colours and icon. Type `/solid:build` again for each next piece. When the plan is done, it leads you online or to the store.
 
@@ -86,7 +86,7 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 
 ### Good to know
 
-- **Stop at any time.** Your answers are saved. Open the same folder, start `claude` and type the same command again.
+- **Stop at any time.** Your answers are saved. Open the same folder and start `claude`: it shows where your project stands and what to type next.
 - **Type `/clear` between steps**, also after every piece. It saves tokens and loses nothing.
 - **Building uses the most tokens.** Keep your first app to 2 or 3 features, and use Sonnet: type `/model sonnet` if another model is on.
 - **You approve** the spec, the design, the plan and every commit. Nothing goes online unless you say so.

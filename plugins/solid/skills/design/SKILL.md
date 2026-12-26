@@ -22,7 +22,7 @@ Use the question dialog (AskUserQuestion) for such a choice if you have it, one 
 Note in `DESIGN.md` what was offered and what the owner chose.
 
 ## 1. Ask what the owner has in mind
-Ask every point, one after the other; skip only what the owner has told you themself. An assumption in `SPEC.md` is not their wish.
+Ask every point, one after the other, only 5 and 6 together in one message; skip only what the owner has told you themself. An assumption in `SPEC.md` is not their wish.
 1. **What exists:** logo, colours, a shop sign, photos, a website. Files or screenshots → put them into `design/examples/` and
    look at them; take exact colours from them, not from memory. Can't open a link → ask for a screenshot.
 2. **Apps or websites they like**, and *what* they like about them: colours, calm, big buttons, pictures?
@@ -41,6 +41,9 @@ Write `design/sketches.html`: the main screen or start page in **three or four c
 same real content from the spec, never "Lorem ipsum". They differ in shape, spacing, type, cards, buttons and layout, within what
 the owner said. Give each a letter, an everyday name ("calm and airy", "bold with big numbers"), one line why it suits, and say which one you would take.
 The wish is already exact (own brand, "exactly like this picture") → one sketch is enough.
+Every style must look made for this owner, not by a machine. Unless the owner asks for it, avoid what every generated page has: cream with a serif font and terracotta, near-black with one neon colour, purple to blue gradients,
+the same rounded card with a shadow for everything, three equal boxes with an icon each, small capitals above every heading, emoji as icons. Take shapes, words and pictures from the owner's trade instead.
+Words on buttons say what happens ("Book the lesson", not "Submit"); an error says what to do next.
 "A with the cards of C" is a good answer: draw it and show it again, until one is chosen. Then write its colours and sizes into `DESIGN.md` at once.
 
 ## 3. Draw every screen

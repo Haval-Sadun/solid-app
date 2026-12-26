@@ -12,11 +12,14 @@ const phone = Size(360, 640), tablet = Size(800, 1280);
 
 /// `flutter test --dart-define=PICTURES=true test/views` also saves every look in `build/pictures/`.
 const pictures = bool.fromEnvironment('PICTURES');
+const _screens = String.fromEnvironment('SCREENS'); // only these, as in s01.s04_empty
 
 /// Opens a page on a small phone (or a tablet, by [size]) in every look: nothing may overflow, be too small to tap, lack a label or be hard to read.
 /// [open] pumps the real app at that page; the look comes from the phone settings, as for a user.
 /// [rightToLeft]: a right-to-left language of the app, e.g. `Locale('ar')`; leave it out when the app has none.
 void checkPage(String name, Future<void> Function(WidgetTester tester) open, {Locale? rightToLeft, Size size = phone}) {
+  if (pictures && _screens.isNotEmpty && !_screens.split('.').any((screen) => '${name}_'.startsWith('${screen}_')))
+    return;
   for (final look in PageLook.values) {
     if (look == PageLook.rightToLeft && rightToLeft == null)
       continue;

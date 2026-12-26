@@ -25,6 +25,8 @@ branch of the decision tree and resolve decisions in the order they depend on ea
 
 - **One question per message, then wait.** One question = one decision. "How far ahead, and until when before?" are two:
   ask the first, keep the second for the next message. Before you send, count the decisions; more than one → cut.
+  **Except at the end:** once goal, users, place and version 1 are settled, put 2 or 3 small questions into one message, if no answer changes another one, each with your suggestion: in the question dialog (AskUserQuestion)
+  if you have it, your suggestion as the first option, otherwise numbered. Never in a group: rules, money, legal duties, personal data. Short or unsure answers → back to one at a time.
 - **Every question carries your suggested answer** and a short reason, so "yes" is always a possible reply. Don't repeat the
   question after the suggestion.
 - **Short messages:** one line on what you noted, the question, the suggestion. No side calculations.
@@ -43,7 +45,7 @@ branch of the decision tree and resolve decisions in the order they depend on ea
   than 12 features) → read `${CLAUDE_PLUGIN_ROOT}/guides/big.md` and split the spec by area, without a question about it.
 - About every fifth question, say in a few words what is settled and what is still to come.
 
-**Save after every answer:** write it into `SPEC.md` before you ask the next question: a rule, a feature row, a
+**Save after every message of the owner:** write the answers into `SPEC.md`, in one edit, before you ask the next question: a rule, a feature row, a
 checklist line. Things still to ask stay in section 9. The chat may end at any time; the file must be enough to go on.
 
 **"You decide"** about one question → take your suggestion, note it under "Assumptions" in section 9, and ask the next question.

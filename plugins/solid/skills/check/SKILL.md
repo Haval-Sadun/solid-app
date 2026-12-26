@@ -37,10 +37,10 @@ Log what is not settled today as `FB-NN` in the feedback log of PLAN.md. Then as
 Nothing to test or tidy → end here. No clear yes → end here.
 
 ## 3. Add tests and tidy (only on a yes)
-1. `git status` must be clean apart from PLAN.md, and `sh tool/check.sh` green, except for "has no test" lines → otherwise STOP: tidying needs a safe start.
+1. `tool/review.sh` is not there → STOP, the owner types `/solid:update` first. `git status` must be clean apart from PLAN.md, and `sh tool/check.sh` green, except for "has no test" lines → otherwise STOP: tidying needs a safe start.
 2. **Missing tests first**, one per row, from the spec and not from the code. One is red → it found a bug: take that test out again, log an `FB-NN`, go on.
 3. **Tidy in small steps**, one kind of change at a time, only points from list 5 of the report. After each step `sh tool/check.sh`. Red → undo that step only, by editing your own change back, and go on.
    Never change behaviour, texts, the look, calls, stored data, public names, packages or an existing test. Code without a test: leave it alone, or write its test first.
 4. A file with a screen changed → `sh tool/look.sh <screen, e.g. s01>`: the pictures must be the same as before.
-5. Start the `solid:reviewer` agent with the target `TIDY` and the changed files. FAIL → fix once, review again; still FAIL → STOP.
+5. `sh tool/review.sh`, then start the `solid:reviewer` agent with the target `TIDY` and the changed files. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP.
 6. Show what is simpler now, the steps you undid, the files, and the message `Tidy: <what>`. Ask "Commit?" Commit only on a clear yes, only those files.
