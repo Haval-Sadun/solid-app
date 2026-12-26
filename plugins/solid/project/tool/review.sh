@@ -17,7 +17,7 @@ else
 fi
 {
   echo "# $title"; git diff --stat "$from" "$now" -- .
-  echo; git diff -U10 "$from" "$now" -- . ':(exclude)*.lock' ':(exclude)*package-lock.json' ':(exclude)tool' ':(exclude)docs'
+  echo; git diff -U10 "$from" "$now" -- . ':(exclude)*.lock' ':(exclude)*package-lock.json' $(tr -d '\r' 2>/dev/null < tool/kit.sum | sed 's/^[^ ]* /:(exclude)/') ':(exclude)tool/kit.sum' $(for kit in */kit.sh; do sed -n 's/^# kit=\([a-z]*\).*/:(exclude)docs\/\1.md/p' "$kit" 2>/dev/null; done | grep -v 'own.md')
 } > build/review.md
 echo "$now" > build/review.tree
 if git diff --name-only "$from" "$now" -- . | grep -qE '(^|/)(pubspec\.yaml|package\.json|requirements\.txt|[^/]*\.csproj|android/.*|ios/.*|Platforms/.*)$'; then

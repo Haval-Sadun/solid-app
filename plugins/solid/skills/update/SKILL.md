@@ -1,6 +1,6 @@
 ---
 name: update
-description: Bring the newest starter kit (checks and conventions) into a project made with /solid:new
+description: Bring the newest starter kit (checks and conventions) into a project made with /solid:new or /solid:adopt
 disable-model-invocation: true
 ---
 1. `git status` must be clean → otherwise STOP: commit first, so that the update can be seen and undone.

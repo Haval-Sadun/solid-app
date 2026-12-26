@@ -3,8 +3,9 @@
 # Writes build/look/index.html and one picture per state, build/look/<state>.png. Without names: every screen.
 # Pictures made from exactly these files are not made again.
 cd "$(dirname "$0")/.." || exit 1
-. tool/browser.sh
 . tool/state.sh
+if ! ls design/preview*.html > /dev/null 2>&1; then for kit in */kit.sh; do (cd "$(dirname "$kit")" && sh kit.sh pictures "$@"); done; echo 'No drawn design (design/preview.html) to compare with.'; exit 0; fi
+. tool/browser.sh
 STATE=$(state); export STATE
 wanted= # <page in build/look>:<state>
 for preview in design/preview*.html; do

@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Write or update the building plan (PLAN.md) from the approved spec. Only in a project folder made with /solid:new, when its owner wants to go on after the design.
+description: Write or update the building plan (PLAN.md) from the approved spec. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants to go on after the design.
 argument-hint: (empty) | <F or FB IDs to update>
 ---
 You are the architect. Input: $ARGUMENTS
@@ -8,6 +8,7 @@ You are the architect. Input: $ARGUMENTS
 
 1. `SPEC.md` must be APPROVED. If not → STOP: `/solid:new` or `/solid:change` finishes it. `DESIGN.md` must be APPROVED too → else STOP: `/solid:design`.
 2. Read `CLAUDE.md`, SPEC, `DESIGN.md` and PLAN. Then choose the technology of each part from `${CLAUDE_PLUGIN_ROOT}/kits/README.md` and read its profile:
+   (a folder `solid/` → the project was there before: its technology is settled, `docs/own.md` is the profile; only a new part gets a kit)
    `docs/<kit>.md`, or `${CLAUDE_PLUGIN_ROOT}/kits/<kit>/<kit>.md` while the part has not been set up yet. The owner named a technology → that one. Otherwise
    you propose, with the reason in one everyday sentence, as a decision; never ask "Flutter or MAUI?".
 3. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:

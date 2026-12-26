@@ -10,8 +10,11 @@ tree() {
 # No git, or a file git cannot read → empty: then nothing is remembered.
 state() {
   files=$(tree); if [ -z "$files" ]; then return; fi
-  plan='|PLAN[.]md|plan/'
-  if [ -f "$1/kit.sh" ]; then sh "$1/kit.sh" reads_plan > /dev/null; if [ $? != 1 ]; then plan=; fi; fi # only a clear no (1) leaves the plan out
-  { git ls-tree -r "$files" | awk -F'\t' -v out="^(SPEC[.]md|DESIGN[.]md|CLAUDE[.]md|README[.]md|spec/|docs/$plan)" '$2 !~ out'
+  plan='|PLAN[.]md|plan/[^/]*[.]md'; reads=1
+  if [ -f "$1/kit.sh" ]; then (cd "$1" && sh kit.sh reads_plan > /dev/null); reads=$?; fi
+  if [ $reads != 1 ]; then plan=; fi # only a clear no (1) leaves the plan out
+  out="^(SPEC[.]md|DESIGN[.]md|CLAUDE[.]md|README[.]md|spec/[^/]*[.]md|docs/[^/]*[.]md$plan)$"
+  if [ $reads = 2 ]; then out='^$'; fi # its tests read documents: every one counts
+  { git ls-tree -r "$files" | awk -F'\t' -v out="$out" '$2 !~ out'
     cat .env */.env 2>/dev/null; date +%Y-%m-%d; } | cksum | tr ' ' -
 }

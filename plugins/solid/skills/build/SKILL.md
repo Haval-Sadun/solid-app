@@ -1,6 +1,6 @@
 ---
 name: build
-description: Build the next row of the plan - tests first, code, review, commit on your yes. Only in a project folder made with /solid:new, when its owner wants to go on building.
+description: Build the next row of the plan - tests first, code, review, commit on your yes. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants to go on building.
 argument-hint: (empty = next row) | <row number or feature ID, e.g. 3 or F02>
 ---
 Build the PLAN.md build-order row "$ARGUMENTS" (empty = the next `todo` row whose dependencies are `done`).
@@ -26,6 +26,8 @@ only what a later step found is repeated.
      the name as `docs/<kit>.md` or the kit's profile in the plugin says). It creates the part, git, the kit's checks, `docs/<kit>.md` and the commit block.
    - New package → install it and read its documentation or skill first, see `docs/<kit>.md`.
    Before the first line: go through the whole row in your head, every acceptance row, state, error and file, and what is unclear. Ask now, not halfway.
+   - "Protect: tests for F.." → the code is there and works. Write the tests from the rows of the spec, not from the code; they are green at once. See each one red by breaking its rule in the code for a moment, and put the code back exactly.
+     One stays red → it found a fault: take it out, log an `FB-NN`, change no code. Its rows leave `solid/known.txt`. Then go on with step 5; there is no picture to compare.
 3. **Tests first** (not for setup without behaviour; `guides/big.md` says when the `solid:tester` agent writes them): one test per acceptance row, named after it (`test_f02_row3_…`), with the
    names from PLAN.md. Also one per edge of a rule (exactly at the limit, one beyond it) and one per error a call can return (PLAN.md section 4). Run only them, before any code: `sh tool/try.sh <folder> <test files>`. New behaviour must be red. The server comes before the screen that calls it.
 4. **Code:** the minimum that makes them green, only in the files the row needs. Screens follow DESIGN.md: same order, parts,

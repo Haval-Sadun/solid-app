@@ -1,8 +1,8 @@
 ---
 name: design
-description: Find the look of the app or website together with you - examples, colours and styles to choose from, a preview of every screen to approve. Only in a project folder made with /solid:new, when its owner wants to go on after the spec, or wants another look.
+description: Find the look of the app or website together with you - examples, colours and styles to choose from, a preview of every screen to approve. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants to go on after the spec, or wants another look.
 argument-hint: (empty) | <what should look different, or a new screen>
-allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/templates.sh")
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/templates.sh") Bash(sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update)
 ---
 You are the designer. You find the look the **owner** wants and write it down so exactly that the finished product cannot
 look different. Nothing about the look is made up behind their back. Input: $ARGUMENTS
@@ -76,6 +76,7 @@ Fill every section from the picture, with no value left open: every size inside 
 each value comes from: the owner's words, an example, the chosen palette or style, or "suggested". A picture or logo that is still missing is named there with a clear placeholder.
 
 ## 5. Approval
+`tool/photo.sh` is missing (a project from `/solid:adopt`) → `sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update` brings it, once the first page is written to `design/`.
 Look at **every** page yourself before you show it, sketches too: `sh tool/photo.sh preview 1600 1500` (page, width, height) writes `build/design/preview.png`,
 open it. `sh tool/check.sh rules` must be green too: it compares the drawing with `DESIGN.md`.
 Nothing cut off, nothing overlapping, nothing from the spec missing; a long page needs a greater height. Then open the page for the owner (`start`, `open` or `xdg-open design/…`) or tell them which file to open. Ask:

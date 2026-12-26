@@ -12,7 +12,7 @@ FNR == 1 { section = ""; feature = "" }
 (role == "spec" || role == "design" || role == "plan") && match($0, /[{][{][^}]*[}][}]/) && !(FILENAME in blank) { blank[FILENAME] = substr($0, RSTART, RLENGTH) }
 
 role == "spec" && /^#+ / { feature = ""; if ($2 ~ /^F[0-9]+$/) { feature = $2; if (feature in specFeature) error(feature " is in the spec twice"); specFeature[feature] = 1 } }
-role == "spec" && feature != "" && /^\| *[0-9]+ *\|/ && !/\(removed/ { split($0, cell, "|"); specRow[++specRows] = feature " " trim(cell[2]) }
+role == "spec" && feature != "" && /^\| *[0-9]+ *\|/ && !/\(removed/ { split($0, cell, "|"); id = feature " " trim(cell[2]); if (id in seenRow) error(feature " has row " trim(cell[2]) " twice: a test could not say which one it means"); seenRow[id] = 1; specRow[++specRows] = id }
 role == "spec" && /^\| *S[0-9]+ *\|/ { split($0, cell, "|"); screen[tolower(trim(cell[2]))] = $0 }
 
 role == "design" && section ~ /^## 2\./ && /^\|/ { split($0, cell, "|"); name = trim(cell[2]); n = collect(toupper($0), "#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]", hex); for (i = 1; i <= n; i++) { wanted[hex[i]] = 1; colour[name " " hex[i]] = 1; colours++ } }
@@ -41,6 +41,7 @@ role == "preview" {
 # Theme: lines "name value", value = number or #RRGGBB, as the kit reads them from the theme file.
 role == "theme" && NF == 2 { themes = 1; if ($2 ~ /^#/) used[toupper($2)] = 1; else { named[$1] = $2 + 0; if (!($1 in size) || size[$1] != $2 + 0) error($1 " is " $2 " in the theme, DESIGN.md says " ($1 in size ? size[$1] : "nothing")) } }
 role == "packages" && NF { packages[$1] = 1 }
+role == "tests" && $0 == "solid: no pictures" { noPictures = 1 }
 role == "tests" { tests = tests " " tolower($0) }
 
 END {
@@ -58,7 +59,7 @@ END {
     if (!(part[1] in built) || part[1] in open) continue
     if (tests !~ (tolower(part[1]) "([ _]row[0-9]+)*[ _]row" part[2] "[^0-9]") && manual !~ (part[1] " r" part[2] "([^0-9]|$)")) error(part[1] " row " part[2] " has no test and no manual check")
   }
-  for (name in drawn) {
+  if (!noPictures) for (name in drawn) {
     id = name; sub(/_.*/, "", id); m = collect(screen[id], "F[0-9]+", ids); ready = 0
     for (i = 1; i <= m; i++) { if (ids[i] in open) { ready = 0; break } if (ids[i] in built) ready = 1 }
     if (ready && tests !~ ("checkpage(async)?\\( *\"" name "\"")) error("the drawn state " name " has no checkPage(\"" name "\", …)")

@@ -1,11 +1,12 @@
 ---
 name: change
-description: Add or change a wish, answer an open point, or log feedback for a product made with /solid:new. Only in a project folder made with /solid:new, when its owner wants something new or different.
+description: Add or change a wish, answer an open point, or log feedback for a product made with /solid:new or /solid:adopt. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants something new or different.
 argument-hint: <new wish, answer or feedback> | FB-NN <answer>
 ---
 Input: $ARGUMENTS
 
 You write only `SPEC.md` and the feedback log in `PLAN.md`. Never code, never the rest of the plan. No `SPEC.md` → stop: `/solid:new`.
+The wish touches an area that `SPEC.md` calls "not recorded" → stop: `/solid:adopt <area>` first.
 A `spec/` folder exists, or the project has outgrown one file (about 12 features, several areas, or releases) → read `${CLAUDE_PLUGIN_ROOT}/guides/big.md`: it says where things go and how to split.
 
 1. **Sort** each point, using the words of the spec:

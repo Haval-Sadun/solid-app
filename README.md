@@ -81,8 +81,20 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 | Repair something | `/solid:fix the counter doesn't reset at midnight` |
 | Something new or different | `/solid:change add a reminder` |
 | Another look | `/solid:design rounder, warmer buttons` |
+| Go on with a project you already have | `/solid:adopt` (see below) |
 | Is everything in order? Tidy the code | `/solid:check` |
 | The newest checks from this plugin | `/solid:update` |
+
+### You already have a project?
+
+Open its folder, start `claude` and type `/solid:adopt`. It works with any technology.
+
+1. Claude looks at the project, runs its tests and tells you what it found. Nothing is changed.
+2. On your yes it writes down what your product does today (`SPEC.md`), how it looks and how it is built, on a branch of its own. It asks where the code doesn't tell what you want.
+3. You correct it and approve it. From then on `/solid:change`, `/solid:fix`, `/solid:build` and `/solid:check` work as above.
+
+Your code, folders and packages stay as they are. Rows without a test are listed as known gaps; only new and changed things need their tests. A big project is taken over area by area.
+The automatic comparison with a drawn design is not there for such projects.
 
 ### Good to know
 
@@ -108,6 +120,7 @@ This is an early version, tried out on Windows only.
 | Part | State |
 |---|---|
 | Flutter apps, websites | Test products built, all checks green |
+| Projects you already have | Taking over tried on two real projects (.NET MAUI, Flutter); building on in them is not tried yet |
 | .NET MAUI apps | First screens built; building features with their tests is not proven yet |
 | Big projects | Spec, design, plan and first screen tried; not further |
 | Django server | Tested alone, not yet inside a whole product |

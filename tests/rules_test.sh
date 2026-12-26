@@ -55,7 +55,8 @@ sed -i.x 's/F01 r2/F01 r20/' plan; expect 1 'a row without test and manual check
 sed -i.x 's/F02 | x | 1 | todo/F02 | x | 1 | done/' plan; expect 2 'a second feature built without test and picture'
 sed -i.x 's/| todo/| finished/' plan; expect 1 'an unknown status'
 sed -i.x 's/s01_empty/s01_full/' tests; expect 1 'a drawn state nobody checked'
-sed -i.x 's/F02 Second/F01 Second/' spec; expect 1 'the same feature twice'
+sed -i.x 's/F02 Second/F01 Second/' spec; expect 2 'the same feature twice'
+sed -i.x 's/^| 2 | a | b | c |/| 1 | a | b | c |/' spec; expect 1 'two rows with one number'
 sed -i.x '1s/^/# {{AppName}}\nStatus: APPROVED\n/' spec; expect 1 'an approved file with a gap'
 sed -i.x '1s/^/# {{AppName}}\nStatus: DRAFT\n/' spec; expect 0 'a draft with a gap'
 rm -rf "$work"

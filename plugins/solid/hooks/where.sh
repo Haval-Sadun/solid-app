@@ -1,8 +1,8 @@
 #!/bin/sh
-# Runs at every start of Claude Code, in every folder: silent unless the folder is a product made with /solid:new. Only reads; starts nothing from the project.
+# Runs at every start of Claude Code, in every folder: silent unless the folder is a product made with /solid:new or /solid:adopt. Only reads; starts nothing from the project.
 cd "${1:-.}" 2>/dev/null || exit 0
 status() { sed -n '1,6s/.*Status: \([A-Z]*\).*/\1/p' "$1" 2>/dev/null | head -1; }
-if [ -z "$(status SPEC.md)" ] || [ ! -f design/base.css ]; then exit 0; fi
+if [ -z "$(status SPEC.md)" ] || { [ ! -f design/base.css ] && [ ! -f solid/kit.sh ]; }; then exit 0; fi
 row=
 if [ "$(status SPEC.md)" != APPROVED ]; then fact='The spec is not finished.'; next=/solid:new
 elif [ "$(status DESIGN.md)" != APPROVED ]; then fact='The spec is approved, the design is not finished.'; next=/solid:design
@@ -20,6 +20,10 @@ else
   if [ -z "$row" ]; then fact='Every row of the plan is built. What is left: the go-live checklist in PLAN.md.'; next=/solid:build
   elif [ "$row" = blocked ]; then fact='The rows that are left wait for each other or for something dropped: look at "Depends on" in PLAN.md.'; next=/solid:plan
   else fact="Spec, design and plan are approved. Next row of the plan: $row."; next=/solid:build; fi
+fi
+if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents
+  case $next in /solid:new|/solid:design) next=/solid:adopt ;; esac
+  if [ "$(status PLAN.md)" != APPROVED ]; then next=/solid:adopt; elif [ -z "$row" ] && [ $next = /solid:build ]; then fact='Everything in the plan is built.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
 fi
 changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
 if [ "$changed" != 0 ]; then fact="$fact Files not committed yet: $changed."; fi

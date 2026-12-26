@@ -1,0 +1,1 @@
+Rows of the spec that a test covers whose name does not say so, one per line: f02_row3 | test/price_test.dart | the name of the test, word for word

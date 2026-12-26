@@ -39,5 +39,15 @@ if [ -f tool/kit.sum ]; then
 fi
 files() { for file in "$@"; do if [ -f "$file" ]; then echo "$file"; fi; done; }
 awk -f tool/rules.awk role=spec $(files SPEC.md spec/*.md) role=design $(files DESIGN.md) role=plan $(files PLAN.md plan/*.md) role=preview $(files design/preview*.html) \
-  role=theme build/theme.txt role=packages build/packages.txt role=tests build/tests.txt && echo "rules: OK" || { echo "rules: FAILED"; failed=1; }
+  role=theme build/theme.txt role=packages build/packages.txt role=tests build/tests.txt > build/rules.txt
+result=$?
+# A project that was there before the plugin: its old gaps are known, new ones are not.
+if [ $result = 1 ] && [ -f solid/known.txt ]; then
+  tr -d '\r' < solid/known.txt > build/known.txt
+  echo "Rows without a test from before the adoption: $(grep -cxF -f build/known.txt build/rules.txt)"
+  grep -vxF -f build/known.txt build/rules.txt > build/rules.new || result=0
+  mv build/rules.new build/rules.txt; rm -f build/known.txt
+fi
+cat build/rules.txt
+if [ $result = 0 ]; then echo "rules: OK"; else echo "rules: FAILED"; failed=1; fi
 exit $failed

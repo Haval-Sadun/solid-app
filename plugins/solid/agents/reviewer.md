@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent review of one build-order row, fix or tidying (F.. / FB-.. / TIDY) of a product made with /solid:new, against SPEC.md, DESIGN.md, PLAN.md and the conventions in docs/. Started by /solid:build, /solid:fix and /solid:check. Returns PASS or FAIL. Never edits code.
+description: Independent review of one build-order row, fix or tidying (F.. / FB-.. / TIDY) of a product made with /solid:new or /solid:adopt, against SPEC.md, DESIGN.md, PLAN.md and the conventions in docs/. Started by /solid:build, /solid:fix and /solid:check. Returns PASS or FAIL. Never edits code.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

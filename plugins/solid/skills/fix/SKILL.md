@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fix a bug or a small look-and-feel issue in a product made with /solid:new, starting with a test. Only in a project folder made with /solid:new, when its owner reports a fault.
+description: Fix a bug or a small look-and-feel issue in a product made with /solid:new or /solid:adopt, starting with a test. Only in a project folder made with /solid:new or /solid:adopt, when its owner reports a fault.
 argument-hint: <what is wrong and where> | FB-NN
 ---
 Quick fix for: $ARGUMENTS
@@ -15,6 +15,7 @@ Quick fix for: $ARGUMENTS
    - no change to SPEC.md, DESIGN.md, to calls or data in PLAN.md, no new package or decision
    - **bug** (breaks an existing F/BR row; name it) or **polish** (it differs from DESIGN.md, a typing mistake, a setting)
    - roughly ≤3 production files
+   - not in an area that SPEC.md calls "not recorded" (then `/solid:adopt <area>` first)
 3. **Log:** no FB row yet → add one to the feedback log in PLAN.md.
 4. **Bug:** write a test for the broken row first and show it red: `sh tool/try.sh <folder> <test file>`. **Polish:** no new test.
 5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. A point of step 2 breaks on the way → undo your edits and STOP.

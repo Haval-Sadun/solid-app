@@ -11,7 +11,7 @@ into `SPEC.md`. The owner may never have built one. Idea: $ARGUMENTS
 ## Before the first question
 1. `SPEC.md` exists → read it. DRAFT: continue with the first thing still open, never ask again what it answers.
    APPROVED: stop and point to `/solid:change <wish>`.
-2. No `SPEC.md`, but the folder already holds a project (source code) → stop: this is for new products, in an empty folder.
+2. No `SPEC.md`, but the folder already holds a project (source code) → stop: this is for new products, in an empty folder. For a project that is there already: `/solid:adopt`.
 3. Otherwise run `sh "${CLAUDE_PLUGIN_ROOT}/templates.sh"` in this folder, exactly like that; it copies the templates. Impossible → write `SPEC.md` from
    `${CLAUDE_PLUGIN_ROOT}/project/SPEC.md` yourself and go on.
    Then say that one question may come up, about settings for this folder: a list of harmless commands, so that Claude Code asks less often, and the model Sonnet from the next start on, because it uses up the owner's limit more slowly

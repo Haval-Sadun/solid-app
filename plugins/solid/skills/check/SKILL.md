@@ -1,6 +1,6 @@
 ---
 name: check
-description: Health check of a product made with /solid:new - finds what was never built, never tested or never asked for, then offers to tidy the code without changing what it does. Only in a project folder made with /solid:new, when its owner asks whether everything is in order or wants the code cleaned up.
+description: Health check of a product made with /solid:new or /solid:adopt - finds what was never built, never tested or never asked for, then offers to tidy the code without changing what it does. Only in a project folder made with /solid:new or /solid:adopt, when its owner asks whether everything is in order or wants the code cleaned up.
 argument-hint: (empty = everything) | <area, feature ID or folder>
 ---
 Check: $ARGUMENTS (empty = everything built so far)
