@@ -81,6 +81,7 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 | Repair something | `/solid:fix the counter doesn't reset at midnight` |
 | Something new or different | `/solid:change add a reminder` |
 | Another look | `/solid:design rounder, warmer buttons` |
+| Is everything in order? Tidy the code | `/solid:check` |
 | The newest checks from this plugin | `/solid:update` |
 
 ### Good to know

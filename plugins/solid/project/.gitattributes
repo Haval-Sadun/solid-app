@@ -1,4 +1,5 @@
 # Shell scripts break with Windows line endings.
 *.sh text eol=lf
 *.awk text eol=lf
+tool/kit.sum text eol=lf
 .githooks/* text eol=lf

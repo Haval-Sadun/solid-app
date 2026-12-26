@@ -19,13 +19,14 @@ Stop at the first STOP and tell the owner exactly which command to run next.
      the name as `docs/<kit>.md` or the kit's profile in the plugin says). It creates the part, git, the kit's checks, `docs/<kit>.md` and the commit block.
    - New package → install it and read its documentation or skill first, see `docs/<kit>.md`.
 3. **Tests first** (not for setup without behaviour; `guides/big.md` says when the `solid:tester` agent writes them): one test per acceptance row, named after it (`test_f02_row3_…`), with the
-   names from PLAN.md. Run them: new behaviour must be red. The server comes before the screen that calls it.
+   names from PLAN.md. Also one per edge of a rule (exactly at the limit, one beyond it) and one per error a call can return (PLAN.md section 4). Run them: new behaviour must be red. The server comes before the screen that calls it.
 4. **Code:** the minimum that makes them green, only in the files the row needs. Screens follow DESIGN.md: same order, parts,
    texts and states as the preview, values only from the theme. A size that the approved preview shows but `DESIGN.md` forgot → add its row (From: preview).
    A small gap in the plan (a file, call or field that the approved behaviour clearly needs, with no choice in it) → add its line to PLAN.md in the same style and name it in your report.
    The design is silent or doesn't fit → STOP: `/solid:design …`. New behaviour, a rule or a screen that is in no document → STOP: `/solid:change …`.
    A new package, part or decision → STOP: `/solid:plan <ID>`. Never invent these.
 5. **Verify:** `sh tool/check.sh`. Up to 3 attempts; still red → STOP with the failures.
+   A test contradicts the spec → correct the test and name it in your report; never bend the code to fit it.
    Fix what the check found (the code, the drawing, the document), never the check: files of the kit stay as they are. The check itself is wrong → STOP and show the owner why.
    Skeleton, new package or platform files → the build command in `docs/<kit>.md` must work too; the check does not see that.
    Then prove the tests: break the riskiest rule in the code once, see its test go red, put the code back.

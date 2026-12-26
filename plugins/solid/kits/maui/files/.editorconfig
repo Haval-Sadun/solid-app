@@ -10,3 +10,7 @@ dotnet_diagnostic.CA2000.severity = error
 dotnet_diagnostic.CA2213.severity = error
 dotnet_diagnostic.CA2012.severity = error
 dotnet_diagnostic.CA2016.severity = error
+
+[src/*.Core/Services/**.cs]
+# Services never go back to the screen's thread.
+dotnet_diagnostic.CA2007.severity = error

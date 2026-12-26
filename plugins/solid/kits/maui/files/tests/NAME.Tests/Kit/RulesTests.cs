@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace NAME.Tests.Kit;
 
@@ -92,6 +93,24 @@ public partial class RulesTests
         if (source.Contains("RelativeSource AncestorType", StringComparison.Ordinal))
             yield return "RelativeSource AncestorType is slow: give the row its own command";
     }
+
+    [Theory]
+    [InlineData("<ScrollView><Grid><CollectionView /></Grid></ScrollView>", 1)]
+    [InlineData("<VerticalStackLayout><Label /><CollectionView /></VerticalStackLayout>", 1)]
+    [InlineData("<Grid><CollectionView><CollectionView.Header><VerticalStackLayout /></CollectionView.Header></CollectionView></Grid>", 0)]
+    [InlineData("""<ScrollView><CollectionView HeightRequest="{StaticResource rowHeight}" /></ScrollView>""", 0)]
+    public void Rule_ListsHaveAFixedPlace(string source, int faults) => Assert.Equal(faults, ListErrors(source).Count());
+
+    [Fact]
+    public void Rule_ListsHaveAFixedPlace_InTheProject() => Assert.Empty(Check("lists", "*.xaml", ListErrors, "Views"));
+
+    /// <summary>Without a limited height a list builds all its rows at once.</summary>
+    private static IEnumerable<string> ListErrors(string source) =>
+        from list in XDocument.Parse(source).Descendants()
+        where list.Name.LocalName == "CollectionView" && list.Attribute("HeightRequest") is null
+        let parent = list.Ancestors().FirstOrDefault(element => element.Name.LocalName is "ScrollView" or "StackLayout" or "VerticalStackLayout")
+        where parent is not null
+        select $"CollectionView inside {parent.Name.LocalName}: put it into a * row of a Grid";
 
     [Fact]
     public void Rule_LayersAndNames()

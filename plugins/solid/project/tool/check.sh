@@ -21,6 +21,7 @@ done
 # A check is not changed to get green. Really wrong? Then a decision row (D..) in PLAN.md names the file, and the owner accepts it.
 if [ -f tool/kit.sum ]; then
   while read -r sum file; do
+    file=$(printf %s "$file" | tr -d '\r') # Git on Windows changes line endings
     if [ "$sum" = "$(tr -d '\r' 2>/dev/null < "$file" | cksum | tr ' ' -)" ]; then continue; fi
     if cat PLAN.md plan/*.md 2>/dev/null | grep '^| *D[0-9]' | grep '| *Accepted *|' | grep -qF "${file##*/}"; then continue; fi
     echo "kit: $file was changed or is missing; /solid:update brings it back"; failed=1

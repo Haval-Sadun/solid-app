@@ -34,6 +34,7 @@ public Task OpenOrderAsync(int id)      // AppNavigator(IServiceProvider service
     return TransientPageNavigation.PushAsync(page);
 }
 ```
+Every way to another screen goes through `Navigator` or `TransientPageNavigation`, every dialog, sheet and form through `IPopupPresenter`; never build a popup of your own.
 Back: `Navigator.PopAsync()`. A question: `popups.ConfirmAsync(title, text, yes, no)`, true = yes. `AppShell.OnNavigated` calls `TransientPageNavigation.ReleasePopped(this)`.
 Texts in a view-model: `Localizer.Get("Key")`, with values `Localizer.Format("Key", value)`.
 
@@ -47,9 +48,10 @@ Texts in a view-model: `Localizer.Get("Key")`, with values `Localizer.Format("Ke
 
 ## Speed
 - `x:DataType` on every page and `DataTemplate`; no `RelativeSource AncestorType` (checked).
-- A `CollectionView` sits in a `*` row of a `Grid`, never in a `StackLayout` or `ScrollView`; rows of one height: `ItemSizingStrategy="MeasureFirstItem"`; more than 50 items: load in parts (`RemainingItemsThreshold`).
-- One `Grid` instead of nested stacks. Pictures in the size in which they are shown.
-- `ConfigureAwait(false)` in services; heavy work in `Task.Run`; expensive singletons `Lazy<T>`.
+- A `CollectionView` sits in a `*` row of a `Grid`, never in a `StackLayout` or `ScrollView`: there it builds every row at once (checked); rows of one height: `ItemSizingStrategy="MeasureFirstItem"`; more than 50 items: load in parts (`RemainingItemsThreshold`).
+- One `Grid` instead of nested stacks. Resources that only one page uses stand in that page's `Resources`, with values from `Theme.xaml`, not in the app-wide files.
+- Pictures from the internet never go straight into `Image.Source`: MyToolkit's `ImageDiskCache` with `ImageShrinker` and `CachedImageConverter` loads them once and in the size in which they are shown.
+- `ConfigureAwait(false)` on every `await` in `Services/` of Core (checked). Work that keeps the processor busy (large JSON, files, native calls) in `Task.Run`, never on the way to the first screen; expensive singletons `Lazy<T>`.
 
 ## Look
 - `Theme.xaml`: `<Color x:Key="PrimaryLight">#1565C0</Color>` and `PrimaryDark` (the same value without a dark mode), sizes with exactly the name of DESIGN.md: `<x:Double x:Key="radiusCard">16</x:Double>`. Margins and corners

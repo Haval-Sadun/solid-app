@@ -8,6 +8,7 @@
       "Skill(solid:build)",
       "Skill(solid:fix)",
       "Skill(solid:change)",
+      "Skill(solid:check)",
       "Bash(sh tool/*)",
       "Bash(sh ../tool/*)",
       "Bash(flutter analyze *)",

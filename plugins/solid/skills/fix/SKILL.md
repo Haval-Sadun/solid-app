@@ -7,6 +7,7 @@ Quick fix for: $ARGUMENTS
 (`spec/*.md` and `plan/*.md`, if there are any, belong to SPEC.md and PLAN.md.)
 
 1. **Find the cause** first: reproduce it, or read the code until you can say why it happens. Can't tell what is meant → ask one question.
+   A red test is the reason → compare the test with the spec first. The **test** contradicts the spec → say what and where, and ask before you correct it; never bend the code to fit a wrong test, never loosen a right one.
 2. **Eligible?** All must hold, else STOP with "Not a quick fix: <reason>" and the next command
    (`/solid:change …` for new behaviour, `/solid:plan …` for structure, `/solid:design …` for another look):
    - no change to SPEC.md, DESIGN.md, to calls or data in PLAN.md, no new package or decision
