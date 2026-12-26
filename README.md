@@ -33,7 +33,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 
 - Claude asks one question at a time and suggests an answer each time.
 - Reply "yes", give your own answer, or say "you decide".
-- It may ask to add a [short list of allowed commands](plugins/solid/settings-for-apps.json). Say yes and it interrupts you less often; no works too.
+- It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): a short list of allowed commands, so that it interrupts you less often, and the model Sonnet, which uses up your limit more slowly. No works too.
 
 **At the end** you get a one-page summary and say yes to it. Saved in `SPEC.md`.
 
@@ -87,8 +87,8 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 ### Good to know
 
 - **Stop at any time.** Your answers are saved. Open the same folder, start `claude` and type the same command again.
-- **Type `/clear` between steps.** It saves tokens.
-- **Building uses the most tokens.** Keep your first app to 2 or 3 features.
+- **Type `/clear` between steps**, also after every piece. It saves tokens and loses nothing.
+- **Building uses the most tokens.** Keep your first app to 2 or 3 features, and use Sonnet: type `/model sonnet` if another model is on.
 - **You approve** the spec, the design, the plan and every commit. Nothing goes online unless you say so.
 
 ## What it builds with

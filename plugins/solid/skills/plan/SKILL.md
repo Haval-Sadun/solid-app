@@ -24,7 +24,9 @@ You are the architect. Input: $ARGUMENTS
    - Build order: row 0 = what only the owner can do before row 1 (tools, not a connected phone); accounts and purchases needed later get their own `Owner: you` row there; row 1 = skeleton of the first part with its kit, the whole theme and the icon
      from DESIGN.md; a further part gets its own skeleton row right before it is needed (the server before the screens that call it); then one row per user goal
      (screen + logic + data together, on every part it touches), no mini rows. Small features on the same screen (add, undo, goal) share one row, so that a screen looks like its
-     approved picture when the row is done. A risk that could sink the product comes first.
+     approved picture when the row is done. **Every row pays again for its start (reading, checks, review), so join small ones:** neighbouring rows that mostly show things, or that use the same files,
+     become one row of up to about 3 screens or 8 acceptance rows, with all their IDs under "Covers". Never join the skeleton, a risk test, an `Owner: you` row, or anything with money, logins, rights or
+     synchronising, nor two things the owner wants to try separately. A row above that size with a natural cut is split. A risk that could sink the product comes first.
    - Rows only a person can judge go into "Manual checks", with how to look.
      A row a test can judge gets a test. The tests and checks of the kit are not a decision: never suggest leaving them out. The owner doesn't want any → say in one sentence
      that you write and run them and what would go unnoticed without them; only if they insist after that, it becomes a `D..` row.
@@ -35,4 +37,4 @@ You are the architect. Input: $ARGUMENTS
 5. Bump the version, set Status to DRAFT. `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
    reason and cost, the build order, and what they must set up themselves in row 0. Ask:
    "Shall we build it like this? With your yes, the plan is approved and the decisions are accepted."
-   Only a clear yes sets Status to APPROVED and the shown decisions to Accepted. Then: "Next: `/solid:build`."
+   Only a clear yes sets Status to APPROVED and the shown decisions to Accepted. Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."

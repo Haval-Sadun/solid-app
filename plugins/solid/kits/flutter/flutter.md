@@ -32,7 +32,8 @@ service or repository. `core/` wires everything together and is the only excepti
 - Generated files (`.freezed.dart`, `.g.dart`) stay next to their source.
 - Colours, sizes, weights and text styles only in `core/theme.dart`, with the names and values of `DESIGN.md`, no others
   (the check compares them). Sizes are `const double name = 16;`. `ColorScheme.fromSeed` is forbidden: it invents colours.
-- Material brings its own letter spacing, line heights, shadows and tints: set them in the theme so that the app looks like the design.
+- Material brings its own letter spacing, line heights, shadows and tints: set them in the theme so that the app looks like the design. From the skeleton on **every** text style has
+  `letterSpacing: 0`, `height: lineHeight` and `leadingDistribution: TextLeadingDistribution.even`; without them every screen is some pixels off, and finding out why takes many attempts.
 - **Memory:** every controller, focus node, timer and subscription is kept in a field and closed in `dispose()`/`close()`.
   `stream.listen(…)` without keeping the result is forbidden: no tool can find that leak later.
 

@@ -3,6 +3,7 @@
 # Writes build/look/index.html and one picture per state, build/look/<state>.png. Without names: every screen.
 cd "$(dirname "$0")/.." || exit 1
 . tool/browser.sh
+mkdir -p build; cksum build/look/*.png > build/look.old 2>/dev/null
 rm -rf build/look; mkdir -p build/look/app
 failed=0; states=
 for kit in */kit.sh; do (cd "$(dirname "$kit")" && sh kit.sh pictures "$@") || failed=1; done
@@ -23,7 +24,7 @@ $(od -An -tu1 -j16 -N8 "$picture")
 END
     scale=$(cat build/look/app/scale 2>/dev/null || echo 1)
     size=$(awk "BEGIN { printf \"%d %d\", ($w1 * 256 + $w0) / $scale + 0.5, ($h1 * 256 + $h0) / $scale + 0.5 }"); width=${size% *}; height=${size#* }
-    photograph "file:///${root#/}/build/look/$name.html?$state" "$root/build/look/$state.png" $((width * 3 + 32)) $height && echo "build/look/$state.png" && states=${states:+$states,}$state
+    photograph "file:///${root#/}/build/look/$name.html?$state" "$root/build/look/$state.png" $((width * 3 + 32)) $height && if grep -qxF "$(cksum "build/look/$state.png")" build/look.old; then echo "build/look/$state.png (unchanged)"; else echo "build/look/$state.png"; fi && states=${states:+$states,}$state
   done
 done
 if [ -n "$states" ]; then

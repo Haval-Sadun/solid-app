@@ -13,6 +13,7 @@ The target ID (`F03`, a build-order row number, `FB-07` or `TIDY`) and the list 
 ## Read
 `CLAUDE.md`, the target's rows in `SPEC.md`, its screens in `DESIGN.md` and `design/preview.html`, its build-order row + calls + decisions in `PLAN.md` (big projects: also `spec/*.md`, `plan/*.md`), `docs/<kit>.md` of the parts it touches, the Reference feature (if set), the changed files, and `git diff` (read-only).
 Run `sh tool/check.sh`.
+Send calls that don't depend on each other together. In the shell one plain command, no loops or inline scripts, never `cd` together with git. A command you need is refused → say so in the report; never judge a check that you did not see run.
 
 ## Check, in order
 1. **Tests:** suite and lint green; every acceptance row of the target has a test named after it (or a line in

@@ -18,4 +18,4 @@ Quick fix for: $ARGUMENTS
 5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. A point of step 2 breaks on the way → undo your edits and STOP.
 6. `sh tool/check.sh` green. A screen changed → `sh tool/look.sh <screen, e.g. s01>` and look at its pictures in `build/look/`: it still matches the design.
 7. Start the `solid:reviewer` agent with the FB ID and the changed files. FAIL → fix once, review again; still FAIL → STOP.
-8. Show the files and the message `FB-NN: <what> (<F/BR ID> | polish)`. Ask "Commit?" Commit only on a clear yes.
+8. Show the files and the message `FB-NN: <what> (<F/BR ID> | polish)`. Ask "Commit?" Commit only on a clear yes. Afterwards: "✅ Fixed and saved. Type `/clear` before you start something new: your project stays, and it saves tokens."

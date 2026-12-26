@@ -56,7 +56,7 @@ Write `design/preview.html` in the chosen look: every `v1` screen of the spec, a
 **How to draw** (sketches too, so that they can be compared with the real product later): plain HTML without scripts, first line
 `<link rel="stylesheet" href="base.css">`, captions outside the frames.
 **App:** a phone is `<div class="phone" id="s01_empty_light">` = screen, state, light or dark
-(`s01_light` is the normal state), 360×640, no status bar.
+(`s01_light` is the normal state), 360×640, no status bar. The line height of all texts is one number without a unit, like 1.3: a row `lineHeight` in `DESIGN.md` and `line-height: var(--lineHeight)` in the drawing.
 For tablets → `class="phone tablet"` (800×1280); for both → phones, and the main screens once more as tablet (`s01_tablet_light`). A longer page gets one more phone, scrolled to the end (`s01_end_light`).
 The app icon, if the owner has none: `design/icon.html`, one full square of 1024×1024 with a simple sign on a filled ground, no text; shown in the
 preview with `<iframe class="app-icon" src="icon.html"></iframe>`.
@@ -78,4 +78,4 @@ open it. `sh tool/check.sh rules` must be green too: it compares the drawing wit
 Nothing cut off, nothing overlapping, nothing from the spec missing; a long page needs a greater height. Then open the page for the owner (`start`, `open` or `xdg-open design/…`) or tell them which file to open. Ask:
 "Does it look like this? With your yes, the design is approved." Anything else → change it and show it again.
 Only a clear yes sets Status to APPROVED. "You decide" is not an approval: they still see it first.
-Then: "Next: `/solid:plan`." If `PLAN.md` is APPROVED already: "Next: `/solid:plan <screen IDs>`."
+Then: "✅ The design is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:plan`." If `PLAN.md` is APPROVED already: `/solid:plan <screen IDs>`.

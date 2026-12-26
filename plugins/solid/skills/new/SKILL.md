@@ -14,7 +14,8 @@ into `SPEC.md`. The owner may never have built one. Idea: $ARGUMENTS
 2. No `SPEC.md`, but the folder already holds a project (source code) → stop: this is for new products, in an empty folder.
 3. Otherwise run `sh "${CLAUDE_PLUGIN_ROOT}/templates.sh"` in this folder, exactly like that; it copies the templates. Impossible → write `SPEC.md` from
    `${CLAUDE_PLUGIN_ROOT}/project/SPEC.md` yourself and go on.
-   Then say that one question may come up, about a list of harmless commands for this folder so that Claude Code asks less often, and copy
+   Then say that one question may come up, about settings for this folder: a list of harmless commands, so that Claude Code asks less often, and the model Sonnet from the next start on, because it uses up the owner's limit more slowly
+   and this plugin was tried out with it (`/model` changes it at any time). Then copy
    `${CLAUDE_PLUGIN_ROOT}/settings-for-apps.json` to `.claude/settings.json`. Refused, or the file exists → go on without it, at once.
 4. No idea given → your first question is what it should do, and for whom.
 
@@ -64,5 +65,5 @@ Then read the whole file once for contradictions and for screens, features or ru
 Show a summary on one page: the goal, who uses it, version 1, later, the most important rules, **every assumption you
 made**, and what the owner must still answer before going live. End with: "Is this what you want? With your yes, the spec is approved."
 
-- A clear yes → set Status to APPROVED, fill the name, the sentence and the domain words in `CLAUDE.md`, and say: "Next: `/solid:design`, where we find the look. You can type `/clear` first, everything is saved, or just say 'go on'."
+- A clear yes → set Status to APPROVED, fill the name, the sentence and the domain words in `CLAUDE.md`, and say: "✅ The spec is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:design`. There we find the look."
 - Anything else → change the spec and ask again. Never approve it yourself, and write no plan or code here.
