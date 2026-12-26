@@ -121,6 +121,10 @@ This is an early version, tried out on Windows only.
   packages nobody decided on.
 - **Screens are tested** on a small phone, in dark mode, with large text and, if needed, right to left; websites also on a computer.
 
+## Licence
+
+[MIT](LICENSE): use it for anything, as long as the copyright notice stays in it.
+
 ## Credits
 
 The interview builds on the "grilling" skill by [Matt Pocock](https://github.com/mattpocock/skills); the design pages use Google's Roboto and Material
