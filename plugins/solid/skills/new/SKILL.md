@@ -14,10 +14,14 @@ into `SPEC.md`. The owner may never have built one. Idea: $ARGUMENTS
 2. No `SPEC.md`, but the folder already holds a project (source code) → stop: this is for new products, in an empty folder. For a project that is there already: `/solid:adopt`.
 3. Otherwise run `sh "${CLAUDE_PLUGIN_ROOT}/templates.sh"` in this folder, exactly like that; it copies the templates. Impossible → write `SPEC.md` from
    `${CLAUDE_PLUGIN_ROOT}/project/SPEC.md` yourself and go on.
-   Then say that one question may come up, about settings for this folder: a list of harmless commands, so that Claude Code asks less often, and the model Sonnet from the next start on, because it uses up the owner's limit more slowly
+   Then say that one question may come up, about settings for this folder: a list of harmless commands, so that Claude Code asks less often, a list of git commands that destroy work and are refused, and the model Sonnet from the next start on, because it uses up the owner's limit more slowly
    and this plugin was tried out with it (`/model` changes it at any time). Then copy
    `${CLAUDE_PLUGIN_ROOT}/settings-for-apps.json` to `.claude/settings.json`. Refused, or the file exists → go on without it, at once.
 4. No idea given → your first question is what it should do, and for whom.
+
+## Short or thorough
+After the idea is known, unless it is clearly big or they have already said which way they want it, this is the first question: "**Short:** about five questions, then I write a full draft and mark everything I assumed; you correct it. Or **thorough:** I ask about every point, one by one." Suggest short for a small product (one kind of user, up to about 5 screens, no payments, no logins), otherwise thorough.
+Short → read `${CLAUDE_PLUGIN_ROOT}/guides/short.md` and do that; of the chapters below only "Writing SPEC.md" and "The end" hold then, the bullets about language and everyday words, and "Save after every message of the owner". Write `Way: short` at the top of section 9 at once: a later conversation goes on with the same way; it goes away with the approval.
 
 ## The interview
 Interview the owner relentlessly about every aspect of the product until you reach a shared understanding. Walk down each
@@ -34,6 +38,7 @@ branch of the decision tree and resolve decisions in the order they depend on ea
 - **Big decisions first:** the goal → who uses it → where they meet it: a website, an app on the phone, or both (suggest by what they do there: found and
   looked at once → website; used daily, offline, camera, reminders → app) → what version 1 must do → what is shared between phones or people →
   the rules → screens → the checklist in SPEC.md section 10. Skip whatever an earlier answer has already settled.
+- **In your own words, once:** as soon as goal and users are clear, say in at most two sentences what they want and which problem is behind it, as you understand it, also when you feel sure. Don't repeat their words: that wouldn't show a misunderstanding. "Is that it?" is your question of that message; their correction goes into section 1.
 - **Everyday words.** Ask "What should happen without internet?", not "Offline strategy?". Never ask about technology;
   that belongs to `/solid:plan`. A technology or a skill they name themselves ("I know C#", "in Flutter") → note it as NFR. Never ask about colours and style; `/solid:design` does that next, with pictures.
   How it is built, tested and checked is not a topic either: automatic tests always belong to it and cost the owner no work, so never offer them as a choice.
@@ -55,7 +60,7 @@ question dialog (AskUserQuestion) for that if you have it. Two topics you never 
 duties or personal data. The owner does not know yet → write it once under "To be answered before going live" in section 9.
 
 ## Writing SPEC.md
-- Only what the owner said or accepted. Never invent a rule, role, field, screen or limit.
+- Only what the owner said or accepted. Never invent a rule, role, field, screen or limit. (The short way: what you decided yourself is marked `(assumed)`, and the owner accepts it with the spec.)
 - One feature = one user goal. Every `v1` feature has at least two Given/When/Then rows, one of them a failure, with
   real values from the interview, and belongs to a screen.
 - Never name a technology. Never write legal texts; note who supplies them.
@@ -63,9 +68,11 @@ duties or personal data. The owner does not know yet → write it once under "To
 ## The end
 Finished when every checklist line is answered or "n/a" and nothing open is left except the "before going live" points.
 Then read the whole file once for contradictions and for screens, features or rules that lead nowhere; a gap is one more question.
+Then start the `solid:reader` agent with nothing but "Read the spec": it knows only the file. Judge each of its findings: the owner has already answered it → write that into the spec; it is wrong or asks for more than version 1 needs → drop it;
+otherwise → ask the owner by the rules above. One round is enough. It can't be started → go on without it.
 
 Show a summary on one page: the goal, who uses it, version 1, later, the most important rules, **every assumption you
-made**, and what the owner must still answer before going live. End with: "Is this what you want? With your yes, the spec is approved."
+made**, what the owner must still answer before going live, and what it will cost and where one has to wait (`${CLAUDE_PLUGIN_ROOT}/guides/costs.md`). End with: "Is this what you want? With your yes, the spec is approved."
 
 - A clear yes → set Status to APPROVED, fill the name, the sentence and the domain words in `CLAUDE.md`, and say: "✅ The spec is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:design`. There we find the look."
 - Anything else → change the spec and ask again. Never approve it yourself, and write no plan or code here.

@@ -38,7 +38,7 @@ service or repository. `core/` wires everything together and is the only excepti
   `stream.listen(…)` without keeping the result is forbidden: no tool can find that leak later.
 
 ## Data
-- Local storage and API client: decided per project in PLAN.md (decision row).
+- Local storage and API client: decided per project in PLAN.md (decision row). Changes of its shape are numbered steps that never delete data.
 - **Shared between phones** → the app needs a hosted service (e.g. Firebase or Supabase, both with an official Flutter package), as a
   `D..` row with its cost. Who may read and write what is enforced by the service, never only in the app, and has its own tests.
   Two people grabbing the same thing at once is decided by the service too (transaction or unique key).

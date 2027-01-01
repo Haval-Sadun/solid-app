@@ -14,8 +14,11 @@ for (const frame of document.querySelectorAll('[id^=s]')) {
     difference.append(frame.cloneNode(true), image.cloneNode());
     look.append(frame, product, difference);
     look.parentElement.style.width = 'auto';
-    if (location.search === '?' + frame.id)
+    if (location.search === '?' + frame.id) {
       look.classList.add('only');
+      if (frame.offsetHeight > image.offsetHeight + 8)
+        look.insertAdjacentHTML('beforeend', '<div style="position:fixed;left:0;bottom:0;width:8px;height:8px;background:#f0f"></div>'); // for lines.html
+    }
   };
 }
 </script>

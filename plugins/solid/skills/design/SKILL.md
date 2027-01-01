@@ -1,7 +1,7 @@
 ---
 name: design
-description: Find the look of the app or website together with you - examples, colours and styles to choose from, a preview of every screen to approve. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants to go on after the spec, or wants another look.
-argument-hint: (empty) | <what should look different, or a new screen>
+description: Find the look of the app or website together with you - examples, colours and styles to choose from, a preview of every screen to approve. Only in a project folder made with /solid:new or /solid:adopt, when its owner wants to go on after the spec, or wants another look, or asks whether the look of an existing product is good.
+argument-hint: (empty) | <what should look different, or a new screen> | review (check an older look against the principles)
 allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/templates.sh") Bash(sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update)
 ---
 You are the designer. You find the look the **owner** wants and write it down so exactly that the finished product cannot
@@ -9,7 +9,9 @@ look different. Nothing about the look is made up behind their back. Input: $ARG
 
 `SPEC.md` must be APPROVED, else STOP: `/solid:new`. No `DESIGN.md` or `design/base.css` → run
 `sh "${CLAUDE_PLUGIN_ROOT}/templates.sh"` in this folder, exactly like that; it copies what is missing.
+Read `${CLAUDE_PLUGIN_ROOT}/guides/look.md` before you draw: it holds for the sketches too.
 `DESIGN.md` is DRAFT → go on where it stopped. It is APPROVED and there is input → change only that, through steps 2–5.
+The input is `review`, or the owner asks whether the look is good or wants an older product brought up to the principles → read `${CLAUDE_PLUGIN_ROOT}/guides/older.md` and do that instead of steps 1–3.
 
 Speak the owner's language, in everyday words ("rounder corners", not "border radius"). One question per message = one decision, with your
 suggestion and a short reason. Save each answer in `DESIGN.md` before the next question.
@@ -50,7 +52,7 @@ Words on buttons say what happens ("Book the lesson", not "Submit"); an error sa
 Write `design/preview.html` in the chosen look: every `v1` screen of the spec, and each state a user can meet there
 (empty, error, no internet, question before deleting), in light, and in dark if it is wanted. The spec is split by area → one `design/preview_<area>.html` each, all with the same variables.
 - Colours and sizes stand once, as CSS variables with exactly the names used in `DESIGN.md` (`onPrimary` → `--onPrimary`, not `--on-primary`). No other colour or size inside a phone.
-- Text has a contrast of at least 4.5:1 to its ground (compute it), things to tap are at least 48 high, nothing depends on colour alone.
+- Text has a contrast of at least 4.5:1 to its ground, things to tap are at least 48 high, nothing depends on colour alone.
 - Only what the product can really do. Another font is a file with a free licence in `design/fonts/`, never loaded from the internet. A language that
   Roboto cannot write (Arabic, Persian, Kurdish, Hindi, Chinese …) always needs one: offer two or three, download the chosen one with the owner's yes.
   It can't be fetched now → never wait for it: draw with the nearest font that is there, say so once, and note the missing file in `DESIGN.md`.
@@ -58,15 +60,7 @@ Write `design/preview.html` in the chosen look: every `v1` screen of the spec, a
 
 **How to draw** (sketches too, so that they can be compared with the real product later): plain HTML without scripts, first line
 `<link rel="stylesheet" href="base.css">`, captions outside the frames.
-**App:** a phone is `<div class="phone" id="s01_empty_light">` = screen, state, light or dark
-(`s01_light` is the normal state), 360×640, no status bar. The line height of all texts is one number without a unit, like 1.3: a row `lineHeight` in `DESIGN.md` and `line-height: var(--lineHeight)` in the drawing.
-For tablets → `class="phone tablet"` (800×1280); for both → phones, and the main screens once more as tablet (`s01_tablet_light`). A longer page gets one more phone, scrolled to the end (`s01_end_light`).
-The app icon, if the owner has none: `design/icon.html`, one full square of 1024×1024 with a simple sign on a filled ground, no text; shown in the
-preview with `<iframe class="app-icon" src="icon.html"></iframe>`.
-Icons: `<i class="icon">delete_outlined</i>`, endings `_baseline`, `_outlined`, `_rounded`. No emoji.
-**Website:** every page twice, as `<div class="site phone" id="s01_phone_light">` (360 wide) and `<div class="site desktop" id="s01_desktop_light">` (1280 wide), as long as the page is; the same HTML and
-classes in both, `.site.desktop …` for what differs, because this HTML becomes the real page. Icons are small drawings in SVG in the page. A photo that is missing is a plain box with its
-placeholder text ("Photo: the shop from outside"), never an invented one. Header, footer and the legal pages (as placeholders) belong to it.
+Then read how the frames look: an app → `${CLAUDE_PLUGIN_ROOT}/guides/draw-app.md`, a website → `${CLAUDE_PLUGIN_ROOT}/guides/draw-website.md`.
 
 **A wish about the look needs something new** ("show the next free times first") → don't send the owner away. Settle it here, with one or two
 questions and their yes, write it into `SPEC.md` by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md` (rows, version, "Changes"), and go on.
@@ -78,7 +72,8 @@ each value comes from: the owner's words, an example, the chosen palette or styl
 ## 5. Approval
 `tool/photo.sh` is missing (a project from `/solid:adopt`) → `sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update` brings it, once the first page is written to `design/`.
 Look at **every** page yourself before you show it, sketches too: `sh tool/photo.sh preview 1600 1500` (page, width, height) writes `build/design/preview.png`,
-open it. `sh tool/check.sh rules` must be green too: it compares the drawing with `DESIGN.md`.
+open it. It also measures the page and names text that is hard to read or cut off, things too low to tap, and where it leaves the measured rules of `look.md`: correct each one, or have a reason (a swipe row that goes on, a switched-off button; for a rule of `look.md` the reason stands in `DESIGN.md`).
+A design that was approved before is not rebuilt for it: only what you change now. `sh tool/check.sh rules` must be green too: it compares the drawing with `DESIGN.md`.
 Nothing cut off, nothing overlapping, nothing from the spec missing; a long page needs a greater height. Then open the page for the owner (`start`, `open` or `xdg-open design/…`) or tell them which file to open. Ask:
 "Does it look like this? With your yes, the design is approved." Anything else → change it and show it again.
 Only a clear yes sets Status to APPROVED. "You decide" is not an approval: they still see it first.

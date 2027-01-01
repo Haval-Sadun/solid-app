@@ -9,6 +9,7 @@ case $1 in
     mv PARTNAME_api "$2_api" && mv PARTNAME "$2"
     grep -rl PARTNAME . | while read -r file; do sed "s/PARTNAME/$2/g" "$file" > "$file.new" && mv "$file.new" "$file"; done
     system=python3; if ! python3 -c 'import venv' 2>/dev/null; then system=python; fi
+    $system -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { echo "Python 3.12 or newer is needed, here is $($system --version 2>&1): kits/django/first-setup.md says how"; exit 1; }
     $system -m venv .venv || exit 1
     if [ -d .venv/Scripts ]; then python=.venv/Scripts/python.exe; fi
     $python -m pip install --quiet --disable-pip-version-check -r requirements.txt -r requirements-dev.txt || exit 1

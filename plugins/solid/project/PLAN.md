@@ -61,6 +61,7 @@ The one contract between app or website and server. Names here are exact; tests 
 ## 8. Run & publish
 - Try it: {{command}}
 - Settings and keys: {{names only, never values}}
+- Online since: {{date and address, or "not yet"}}; the version before comes back by: {{how, at this host}}
 - Backups: {{what, how often, how to restore, or "nothing is stored outside the phone"}}
 
 ## 9. Go-live checklist (you tick it)

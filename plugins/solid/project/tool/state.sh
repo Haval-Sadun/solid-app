@@ -1,7 +1,7 @@
 # tree = the number git gives to all files as they are now, new ones included; the owner's staged files stay as they are.
 tree() {
-  index=$(mktemp) || return
-  cp "${GIT_INDEX_FILE:-$(git rev-parse --git-path index 2>/dev/null)}" "$index" 2>/dev/null || rm -f "$index"
+  index=$(mktemp) || return # cp -p: git needs the time of its index to notice a change in the same second
+  cp -p "${GIT_INDEX_FILE:-$(git rev-parse --git-path index 2>/dev/null)}" "$index" 2>/dev/null || rm -f "$index"
   (GIT_INDEX_FILE=$index; export GIT_INDEX_FILE; git add -A . 2>/dev/null && git write-tree 2>/dev/null)
   rm -f "$index"
 }

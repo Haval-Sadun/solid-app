@@ -53,6 +53,7 @@ printf '#!/bin/sh\nexec sh tool/check.sh app\n' > .git/hooks/pre-commit; chmod +
 before=$(runs app); git commit -qm two > /dev/null 2>&1; if [ "$(runs app)" = "$before" ]; then echo 'ok   the commit uses it'; else echo 'BAD  the commit runs it again'; failed=1; fi
 expect 'after the commit' app no
 echo bad >> app/code; if git commit -qam bad > /dev/null 2>&1; then echo 'BAD  a mistake was committed'; failed=1; else echo 'ok   a mistake cannot be committed'; fi
-echo good > app/code; rm -rf .git; expect 'without git' app yes; expect 'without git again' app yes
+echo good > app/code; echo aaa > app/same; git add -A; git commit -qm same > /dev/null 2>&1; echo bbb > app/same; sleep 2; expect 'changed in the second of the commit, same size' app yes
+rm -rf .git; expect 'without git' app yes; expect 'without git again' app yes
 cd / && rm -rf "$work"
 exit $failed

@@ -5,6 +5,8 @@ they can stop at any time. Prices and store rules change: read the linked page b
 The owner does these alone: accounts, payments, identity checks, contracts, passwords, the store's questions about data and content. You prepare
 the texts and files. Never ask for a password or a key, never write a legal text.
 
+Before anything else: `sh tool/secrets.sh --history`. A key is found → the owner makes it invalid at its provider; deleting the file doesn't help.
+
 1. **Try the real thing.** `flutter build apk --release`, then `flutter install` on the owner's phone: the published kind of app, without the cable
    afterwards. Go through "Manual checks" with them. A fault → `/solid:fix …`.
 2. **Icon and name** on the phone's home screen are the ones from `DESIGN.md`, not Flutter's logo.
@@ -18,4 +20,7 @@ the texts and files. Never ask for a password or a key, never write a legal text
    first to TestFlight for the testers, then the review.
 5. **Store page:** name, short and long text in the owner's words, icon, screenshots of the real app, privacy policy address, answers about data and age. Draft the
    texts and list which data the app really stores or sends (from `SPEC.md` section 6 and the packages); the owner checks and enters them.
-6. **After the start:** feedback → `/solid:change`, faults → `/solid:fix`. Every new upload needs a higher number in `pubspec.yaml` (`1.0.1+2`).
+6. **After the start:** feedback → `/solid:change`, faults → `/solid:fix`. 
+
+## Every upload
+Only what is committed, with a green `sh tool/check.sh`. A higher number in `pubspec.yaml` (`1.0.1+2`), the release build of step 3 or 4, tried once on a real phone over the old version (the data must still be there), then the owner uploads it. Write number and date into "Online since" in PLAN.md.

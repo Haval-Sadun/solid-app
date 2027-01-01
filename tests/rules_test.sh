@@ -23,7 +23,7 @@ S
 #FFFFFF
 S
   cat > plan <<'S'
-D02 dio for the server
+| D02 | Package `dio` 5 for the server, see https://pub.dev/path | why | rule | Accepted |
 ## 7. Build order
 | 1 | A | F01 | x | 0 | done |
 | 2 | B | F02 | x | 1 | todo |
@@ -50,6 +50,10 @@ sed -i.x 's/16/12/' theme; expect 1 'another size in the theme'
 sed -i.x '/radius/d' theme; expect 1 'a size missing in the theme'
 sed -i.x 's/90CAF9/90CAF8/' theme; expect 2 'another colour in the theme'
 echo http >> packages; expect 1 'a package nobody decided on'
+echo path >> packages; expect 1 'a package whose name only stands in a web address'
+sed -i.x 's/| Accepted |/| Proposed |/' plan; expect 1 'a package in a decision that is only proposed'
+sed -i.x 's/`dio` 5/`dio 5`/' plan; expect 0 'a package with its version in the same marks'
+sed -i.x 's/`dio` 5/`dio_extra`/' plan; expect 1 'a decision about a package with a longer name'
 sed -i.x 's/row1/row10/' tests; expect 1 'row 10 is not row 1'
 sed -i.x 's/F01 r2/F01 r20/' plan; expect 1 'a row without test and manual check'
 sed -i.x 's/F02 | x | 1 | todo/F02 | x | 1 | done/' plan; expect 2 'a second feature built without test and picture'

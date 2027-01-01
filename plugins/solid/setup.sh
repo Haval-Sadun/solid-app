@@ -22,7 +22,7 @@ drawings() { # the tools for pictures: not in a project that was there before, a
   ls design/*.html > /dev/null 2>&1 || ! grep -q '^# kit=own' solid/kit.sh 2>/dev/null || [ "$(ls */kit.sh | wc -l)" -gt 1 ]; }
 shared() { mkdir -p tool .githooks; for file in "$plugin"/project/tool/*; do
     name=tool/$(basename "$file")
-    case $name in tool/browser.sh | tool/photo.sh | tool/look.html | tool/lines.html) if ! drawings; then if grep -q " $name\$" tool/kit.sum 2>/dev/null; then rm -f "$name"; fi; continue; fi ;; esac
+    case $name in tool/browser.sh | tool/photo.sh | tool/look.html | tool/lines.html | tool/drawing.html) if ! drawings; then if grep -q " $name\$" tool/kit.sum 2>/dev/null; then rm -f "$name"; fi; continue; fi ;; esac
     cp "$file" tool/; done; add_lines "$plugin/project/.gitattributes" .gitattributes
   if ! other_hook; then cp "$plugin/project/.githooks/pre-commit" .githooks/; chmod +x .githooks/pre-commit; fi; rmdir .githooks 2>/dev/null; }
 seal() { # the sums of all kit files, so that tool/check.sh sees when one was changed to get green
@@ -32,6 +32,7 @@ seal() { # the sums of all kit files, so that tool/check.sh sees when one was ch
       echo "$kit"; if grep -q '^# kit=own' "$kit"; then continue; fi
       (cd "$plugin/kits/$(sed -n 's/^# kit=\([a-z]*\).*/\1/p' "$kit")/files" && find . -type f) | sed "s|^\.|${kit%/kit.sh}|; s/NAME/*/g"
     done; } | while read -r pattern; do for file in $pattern; do if [ -f "$file" ]; then echo "$(tr -d '\r' < "$file" | cksum | tr ' ' -) $file"; fi; done; done > tool/kit.sum
+  sed -n 's/.*"version": "\(.*\)".*/\1/p' "$plugin/.claude-plugin/plugin.json" > tool/version
 }
 
 if [ "$1" = --update ]; then
@@ -50,7 +51,7 @@ if [ "$1" = --adopt ]; then
   mkdir -p solid; copy own solid; shared; cp "$plugin"/kits/own/start/* solid/
   # Only what the tools write into build/ is ignored: the project may keep files of its own there.
   if ! git check-ignore -q build/row.md; then
-    for file in row.md review.md review.tree tests.txt theme.txt packages.txt rules.txt rules.new known.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
+    for file in row.md review.md review.tree tests.txt secrets.txt theme.txt packages.txt rules.txt rules.new known.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
   fi
   seal
   if other_hook; then echo 'The project has a commit hook of its own; it stays. Add "sh tool/check.sh" to it only if the owner wants that.'

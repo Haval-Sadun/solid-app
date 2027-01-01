@@ -31,11 +31,12 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 /solid:new an app that counts my glasses of water
 ```
 
+- First you choose: **short** (about five questions, then a full draft with every assumption marked) or **thorough** (every point, one by one).
 - Claude asks one question at a time and suggests an answer each time. Small questions at the end may come together.
 - Reply "yes", give your own answer, or say "you decide".
-- It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): a short list of allowed commands, so that it interrupts you less often, and the model Sonnet, which uses up your limit more slowly. No works too.
+- It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): a short list of allowed commands, so that it interrupts you less often, a list of commands that could destroy your work and are refused, and the model Sonnet, which uses up your limit more slowly. No works too.
 
-**At the end** you get a one-page summary and say yes to it. Saved in `SPEC.md`.
+**At the end** a second agent that hasn't heard your conversation reads the result and looks for gaps and contradictions. Then you get a one-page summary and say yes to it. Saved in `SPEC.md`.
 
 ### Step 2: How should it look?
 
@@ -69,18 +70,24 @@ Each time, it builds one piece:
 
 1. It thinks the whole piece through, writes the tests, then the code.
 2. It compares the screen with your approved drawing.
-3. A second agent reviews the work.
+3. A second agent reviews the work. You are told when an existing test was changed.
 4. It asks "Commit?": save it, try it first (it starts the product for you), or not yet.
 
-The first piece is the empty app with your colours and icon. Type `/solid:build` again for each next piece. When the plan is done, it leads you online or to the store.
+The first piece is the empty app with your colours and icon. Type `/solid:build` again for each next piece. Was it cut off, for example by a used-up limit? `/solid:build` goes on where it stopped. When the plan is done, it leads you online or to the store.
+
+**Don't want to be asked each time?** Once your first real feature is saved, type `/solid:build all`. You say yes once, then the next pieces are built, reviewed and saved one after the other. It stops when it needs you.
 
 ### Later
 
 | You want | Type |
 |---|---|
-| Repair something | `/solid:fix the counter doesn't reset at midnight` |
-| Something new or different | `/solid:change add a reminder` |
+| Repair something (it first looks whether your spec really says so; if yes, it starts at once) | `/solid:fix the counter doesn't reset at midnight` |
+| Correct a typing mistake or a colour (the quick way, without the long steps) | `/solid:fix it says Wensday on the start page` |
+| Have your own change by hand checked | `/solid:fix I fixed it myself` |
+| Take the last piece back | `undo the last piece` |
+| Something new or different (a small wish needs only one yes, then it is built) | `/solid:change add a reminder` |
 | Another look | `/solid:design rounder, warmer buttons` |
+| Have an older look checked against [the principles](plugins/solid/guides/look.md), then reworked step by step | `/solid:design review` |
 | Go on with a project you already have | `/solid:adopt` (see below) |
 | Is everything in order? Tidy the code | `/solid:check` |
 | The newest checks from this plugin | `/solid:update` |
@@ -115,16 +122,18 @@ You have a preference? Say so in the interview. Each technology is [one folder](
 
 ## How far it is
 
-This is an early version, tried out on Windows only.
+This is an early version, tried out mostly on Windows.
 
 | Part | State |
 |---|---|
 | Flutter apps, websites | Test products built, all checks green |
-| Projects you already have | Taking over tried on two real projects (.NET MAUI, Flutter); building on in them is not tried yet |
-| .NET MAUI apps | First screens built; building features with their tests is not proven yet |
+| Several pieces in one go (`/solid:build all`) | Tried once: two pieces of a website, built, checked and saved without a question in between |
+| Projects you already have | Taking over tried on two real projects (.NET MAUI, Flutter); in a copy of the Flutter one a new feature was built on, with tests and review; no pictures there, the look is compared by reading |
+| .NET MAUI apps | First screens and one whole feature built: entry, refusals, saving, list, with tests and review; not yet tried on a phone |
 | Big projects | Spec, design, plan and first screen tried; not further |
 | Django server | Tested alone, not yet inside a whole product |
-| Mac, Linux, real phones, store release | Not tested yet |
+| Linux | The checks, a new website and a new server tested; no whole product yet |
+| Mac, real phones, going online, store release | Not tested yet |
 
 ## What keeps it solid
 
@@ -133,6 +142,9 @@ This is an early version, tried out on Windows only.
   see both side by side in `build/look/index.html`. Pictures of MAUI apps need Windows.
 - **One check blocks a bad commit:** untested spec lines, a drawn screen that was never checked, forgotten memory clean-up, code in the wrong place,
   packages nobody decided on.
+- **Passwords and keys stay out of git:** a commit that holds one is stopped, and old commits are searched before you go online.
+- **Your work stays:** git commands that throw away unsaved work are refused, and an update must still open the data of the version before.
+- **The drawing is measured** before you approve it: text that is hard to read or cut off, buttons too small to tap, spaces off the grid, too many text sizes, two main buttons on one screen, no room for longer words.
 - **Screens are tested** on a small phone, in dark mode, with large text and, if needed, right to left; websites also on a computer.
 
 ## Licence

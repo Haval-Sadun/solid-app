@@ -29,7 +29,7 @@ Version: 0.1 · Status: DRAFT · Based on SPEC v{{x}} · Date: {{YYYY-MM-DD}}
 Font: {{Roboto / name, file in `design/fonts/`, licence}}
 
 ## 4. Parts
-> Every part that appears more than once, with its colours, sizes and states (normal, pressed, not available, loading; website: mouse over it, chosen by keyboard).
+> Every part that appears more than once, with its colours, sizes, variants (main, quiet, deleting) and states (normal, pressed, not available, loading; website: mouse over it, chosen by keyboard). An icon without a word: its name for reading aloud.
 
 - **Main button:** {{…}}
 

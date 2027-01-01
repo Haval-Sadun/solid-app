@@ -1,0 +1,55 @@
+# The plugin's own tests on all three systems, and a brand-new part of every technology.
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1' # new versions of Nuxt, Flutter, .NET and Django can break a kit without a change here
+permissions:
+  contents: read
+jobs:
+  scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        test: [rules, memory, adopt, secrets, review, pictures]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh tests/${{ matrix.test }}_test.sh
+  kits:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kit: web, os: ubuntu-latest }
+          - { kit: web, os: macos-latest }
+          - { kit: django, os: ubuntu-latest }
+          - { kit: django, os: macos-latest }
+          - { kit: flutter, os: ubuntu-latest }
+          - { kit: flutter, os: macos-latest }
+          - { kit: maui, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.kit == 'web'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - if: matrix.kit == 'django'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.14' }
+      - if: matrix.kit == 'flutter'
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with: { channel: stable }
+      - if: matrix.kit == 'maui'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { dotnet-version: 11.0.x }
+      - if: matrix.kit == 'maui'
+        run: dotnet workload install maui
+      - run: sh tests/kit_test.sh ${{ matrix.kit }}

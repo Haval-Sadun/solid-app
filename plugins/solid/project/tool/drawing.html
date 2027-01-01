@@ -1,0 +1,111 @@
+<style>*{transition:none!important;animation:none!important}</style>
+<script>
+// What can be measured in a drawing (added to a copy of the page by photo.sh): contrast, height of things to tap, text that is cut off; and of guides/look.md: spaces, text sizes, main buttons, room for longer words.
+document.fonts.ready.then(() => {
+  const found = new Set();
+  const colour = (text) => { const n = text.match(/[\d.]+/g).map(Number); return text.startsWith('color(') ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : [n[0], n[1], n[2], n[3] ?? 1]; };
+  const over = (top, ground, alpha) => [0, 1, 2].map(i => top[i] * alpha + ground[i] * (1 - alpha));
+  const light = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const visible = ({ style, box }) => box.width && box.height && style.visibility === 'visible';
+  const wordsOf = part => [...part.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
+  const inkOf = words => { const range = document.createRange(); range.setStart(words[0], 0); range.setEnd(words.at(-1), words.at(-1).length); return range.getBoundingClientRect(); };
+  const label = part => part.innerText?.trim().replace(/\s+/g, ' ').slice(0, 30);
+  const spaces = new Map(), sizes = { phone: new Set(), desktop: new Set() };
+  const hex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  for (const [number, frame] of document.querySelectorAll('.phone, .site').entries()) {
+    const edge = frame.getBoundingClientRect(), name = frame.id || `drawing ${number + 1}`, desktop = frame.classList.contains('desktop');
+    const parts = [frame, ...frame.querySelectorAll('*')].map(part => ({ part, style: getComputedStyle(part), box: part.getBoundingClientRect() }));
+    for (const [index, { part, style, box }] of parts.entries()) {
+      if (!box.width || !box.height || style.visibility !== 'visible' || part.closest('svg'))
+        continue;
+      const words = wordsOf(part), text = words.map(node => node.data.trim()).join(' ').slice(0, 30);
+      if (part.matches('button, a, input, select, textarea, summary, [role=button]') && style.display !== 'inline' && !part.parentElement.closest('button, a, label') && box.height < (desktop ? 24 : 47.5))
+        found.add(`${name}: "${part.innerText?.trim().slice(0, 30) || part.className || part.tagName}" is only ${Math.round(box.height)} high to tap`);
+      if (!words.length)
+        continue;
+      const ink = inkOf(words), chain = [];
+      for (let up = part; up !== frame.parentElement; up = up.parentElement) chain.push(getComputedStyle(up));
+      const scrolls = chain.some(up => /auto|scroll/.test(up.overflowX)), icon = part.classList.contains('icon');
+      if (!scrolls && (ink.right > edge.right + 1 || ink.left < edge.left - 1 || (style.overflowX === 'hidden' && style.textOverflow !== 'ellipsis' && part.scrollWidth > part.clientWidth + 1)))
+        found.add(`${name}: "${text}" is cut off at the side`);
+      if (part.closest('[disabled], [aria-disabled=true]') || (ink.top + ink.bottom) / 2 < edge.top || (ink.top + ink.bottom) / 2 > edge.bottom)
+        continue;
+      // The ground is everything drawn before the text at its middle; a picture or gradient there can't be judged.
+      const x = ink.x + ink.width / 2, y = ink.y + ink.height / 2;
+      let ground = [255, 255, 255], picture = false;
+      for (const under of parts.slice(0, index + 1)) {
+        if (x < under.box.left || x > under.box.right || y < under.box.top || y > under.box.bottom || under.style.visibility !== 'visible')
+          continue;
+        const fill = colour(under.style.backgroundColor);
+        if (fill[3] === 1)
+          picture = false;
+        ground = over(fill, ground, fill[3]);
+        if (under.style.backgroundImage !== 'none' || under.part.matches('img, svg, video, canvas'))
+          picture = true;
+      }
+      if (picture)
+        continue;
+      const pen = colour(style.color), ink2 = over(pen, ground, pen[3] * chain.reduce((all, up) => all * up.opacity, 1)), [a, b] = [light(ink2), light(ground)].sort((one, two) => two - one);
+      const contrast = (a + 0.05) / (b + 0.05), size = parseFloat(style.fontSize), least = icon || size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5;
+      if (contrast < least - 0.005)
+        found.add(`${name}: "${text}" is hard to read: contrast ${Math.floor(contrast * 100) / 100}, at least ${least} (${hex(ink2)} on ${hex(ground)})`);
+    }
+  }
+  for (const [number, frame] of document.querySelectorAll('.phone, .site').entries()) {
+    const name = frame.id || `drawing ${number + 1}`, desktop = frame.classList.contains('desktop'), edge = frame.getBoundingClientRect();
+    const parts = [frame, ...frame.querySelectorAll('*')].filter(part => !part.closest('svg')).map(part => ({ part, style: getComputedStyle(part), box: part.getBoundingClientRect() })).filter(visible);
+    for (const { part, style } of parts) {
+      // As written, not as computed: a margin of "auto" or a width in % is no space somebody chose.
+      const written = part.computedStyleMap();
+      for (const side of part === frame ? [] : ['margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'row-gap', 'column-gap']) {
+        const value = written.get(side);
+        if (value?.unit === 'px' && Math.abs(value.value) >= 4 && ![4, 12].includes(Math.abs(value.value)) && Math.abs(value.value / 8 - Math.round(value.value / 8)) > 0.01)
+          spaces.set(Math.round(value.value * 10) / 10, spaces.get(Math.round(value.value * 10) / 10) ?? `${name}, "${label(part) || part.className || part.tagName}"`);
+      }
+      if (wordsOf(part).length && !part.classList.contains('icon'))
+        sizes[desktop ? 'desktop' : 'phone'].add(Math.round(parseFloat(style.fontSize) * 10) / 10);
+    }
+    const sample = frame.appendChild(document.createElement('i'));
+    sample.style.cssText = 'background:var(--primary)';
+    const primary = getComputedStyle(sample).backgroundColor, main = new Set();
+    sample.remove();
+    for (const [index, { part, style, box }] of parts.entries()) {
+      if (colour(primary)[3] === 0 || style.backgroundColor !== primary || !part.matches('button, a, input[type=submit], [role=button]') || part.matches('[aria-selected], [aria-pressed], [aria-checked], [aria-current], [disabled], [role=tab]') || !/\p{L}{2}/u.test(part.innerText || part.value || '') || part.querySelector(':scope > .icon:only-child'))
+        continue;
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const below = parts.slice(index + 1).some(({ part: top, style: look, box: at }) => !part.contains(top) && x > at.left && x < at.right && y > at.top && y < at.bottom && colour(look.backgroundColor)[3] > 0); // a dialog lies over it
+      if (!below && y > edge.top && y < edge.bottom)
+        main.add(label(part) || part.value);
+    }
+    if (main.size > 1)
+      found.add(`${name}: ${main.size} main buttons ("${[...main].join('", "')}"): which one matters most? The others quieter`);
+    // The same page with words a third longer, as in another language: what fitted before and doesn't now?
+    const tight = () => new Set(parts.filter(({ part }) => wordsOf(part).length && !part.classList.contains('icon')).filter(({ part, style }) => {
+      const ink = inkOf(wordsOf(part)), button = part.closest('button, a, [role=button]'), around = button && getComputedStyle(button).display !== 'inline' ? button.getBoundingClientRect() : null;
+      for (let up = part; up !== frame; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowX)) return false;
+      if (style.textOverflow === 'ellipsis') return false;
+      return ink.right > edge.right + 1 || ink.left < edge.left - 1 || (/hidden|clip/.test(style.overflowX + style.overflowY) && (part.scrollWidth > part.clientWidth + 1 || part.scrollHeight > part.clientHeight + 1)) || (around && (ink.right > around.right + 1 || ink.left < around.left - 1 || ink.bottom > around.bottom + 1 || ink.top < around.top - 1));
+    }).map(({ part }) => part));
+    const before = tight(), old = new Map();
+    for (const { part } of parts) for (const node of part.classList.contains('icon') ? [] : wordsOf(part)) {
+      const words = node.data.trim();
+      if (!/\p{L}{3}/u.test(words)) continue;
+      old.set(node, node.data);
+      node.data = node.data.trimEnd() + (words.includes(' ') ? ' ' : '') + words.replace(/\s+/g, '').slice(0, Math.ceil(words.length * 0.3)) + (/\s$/.test(node.data) ? ' ' : '');
+    }
+    const after = tight();
+    for (const [node, data] of old) node.data = data;
+    for (const part of after) if (!before.has(part)) found.add(`${name}: "${label(part)}" has no room for words a third longer (another language, large text)`);
+  }
+  if (spaces.size)
+    found.add(`spaces off the grid of 8: ${[...spaces].sort((one, two) => one[0] - two[0]).map(([value, place]) => `${value} (${place})`).join('; ')}`);
+  for (const [kind, all] of Object.entries(sizes)) {
+    const list = [...all].sort((one, two) => one - two), close = list.filter((size, i) => i && size / list[i - 1] < 1.095).map(size => `${list[list.indexOf(size) - 1]} and ${size}`);
+    if (list.length > 6) found.add(`${list.length} text sizes on the ${kind}, at most 6: ${list.join(', ')}`);
+    if (close.length) found.add(`text sizes on the ${kind} that nobody can tell apart: ${close.join('; ')}`);
+  }
+  const list = document.createElement('pre');
+  list.textContent = [...found].map(line => `\nFOUND ${line.replace(/\s+/g, ' ')}`).join('') + '\nMEASURED\n';
+  document.body.replaceChildren(list);
+});
+</script>

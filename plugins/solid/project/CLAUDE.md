@@ -36,7 +36,9 @@ New features copy its structure, naming, error handling and test style. While em
 - Change behaviour by changing SPEC.md first, then DESIGN.md, then PLAN.md, then code.
 - Only the owner's clear yes approves a document or a decision.
 - One build-order row at a time; touch only the files it needs. Commit only on the owner's clear yes, only those
-  files (never `git add .`). Cite the IDs in commit messages.
+  files (never `git add .`). Cite the IDs in commit messages. `/solid:build all`: one yes for the pieces it names.
+- "Undo that piece" → show which commit it is and what goes away, and on a clear yes `git revert` it (its row is `todo` again by that), then the check.
+  Never `git reset`, never rewrite history. Later pieces build on it → say so first.
 - Write the least code that works. Before new code: does the language, the platform or an installed package already do it?
 - Comments are one short line, only for a reason the code can't show.
 - Tests come from the acceptance rows, written **before** the code. Test names cite the row (`f02_row3`, in the form of `docs/<kit>.md`).

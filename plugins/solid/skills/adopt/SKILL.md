@@ -25,10 +25,12 @@ Then run what the project itself has: linter, types, tests, a test build. A slow
 Report on one page: what the product is and does, for whom; what it is built with; its areas; what is green and what is red today (with the numbers); what you could not run.
 A spec in the form of this plugin already describes the whole product → no areas, take over all of it. Otherwise, with more than about 8 features or 100 source files → propose **areas**, and to record only one now: the one the owner wants to change next. The others get one line each. An area has about 6 features at most: a bigger one is split, and you say so. It keeps this session short and the answers few.
 Ask: "Is this right, and shall I set it up like this?" With what will happen: a branch of its own, `solid-adopt` (or the one the owner names); new files (`SPEC.md`, `DESIGN.md`, `PLAN.md`, `docs/own.md`, `solid/`, scripts in `tool/`), a few lines added to `.gitignore`,
-`.gitattributes` and `CLAUDE.md`, a check before each commit; the product itself stays as it is. No clear yes → end here.
+`.gitattributes` and `CLAUDE.md`, a check before each commit, and in `.claude/settings.json` a list of git commands that destroy work and are refused; the product itself stays as it is. No clear yes → end here.
 
 ## 2. Set up
 1. `git switch -c solid-adopt` (the owner named a branch → that one), then `sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --adopt`, exactly like that, in the main folder.
+   Then add the `deny` lines of `${CLAUDE_PLUGIN_ROOT}/settings-for-apps.json` to `.claude/settings.json`, only those and only the missing ones; what stands there stays. Refused → go on without.
+   `sh tool/secrets.sh --history` looks for keys in all old commits. One is found → tell the owner at once which file, never the value: it must be made invalid at its provider, deleting the file doesn't help. It becomes an `FB-..` row.
 2. `solid/project.sh`: fill `check`, `try` and `tests` with the project's own commands. `check` holds only what is **green today**, prints little, and ends red when one of its parts is red (`a && b`). What is red today stays out and becomes an `FB-..` row that says so.
    Prove it: `sh tool/check.sh solid` is green; then add a small new test file that must fail, see it red, and delete that file. Never touch an existing test for it.
 3. `docs/own.md`: fill it from the code, each line with a file that shows it. Two ways live side by side → name both and which one is newer (`git log`); the owner decides which one new code follows.
@@ -36,12 +38,7 @@ Ask: "Is this right, and shall I set it up like this?" With what will happen: a 
 ## 3. Write down what is there
 Forms: `${CLAUDE_PLUGIN_ROOT}/project/SPEC.md`, `PLAN.md` and `DESIGN.md`. Copy the headings and tables exactly, `sh tool/check.sh rules` reads them. More than about 12 features → `${CLAUDE_PLUGIN_ROOT}/guides/big.md`.
 
-**A document with that name is there already:**
-- It has the form of this plugin (`Status:` in its first lines, F.. and BR.. numbers) → keep it: IDs, wording and approval stay. Read it against the code, and add only what the form needs and it lacks.
-  Its build order uses other words than `todo`, `done` and `dropped` → don't rewrite its rows: change only its heading to "## Rows before the adoption", and write a new "## 7. Build order" under it, with one `done` row per finished feature and one `todo` row per open one; row numbers go on.
-- It is something else → propose a new name for it (`git mv DESIGN.md docs/design-notes.md`, and links to it), and use it as a source. On the owner's yes.
-- `CLAUDE.md` → stays word for word; add `${CLAUDE_PLUGIN_ROOT}/kits/own/claude.md` at its end and fill its last line. None → the same text under a heading with the name of the product.
-  Git ignores it (`git check-ignore CLAUDE.md`) → add the text all the same, and tell the owner that other computers and people don't get it.
+`SPEC.md`, `DESIGN.md`, `PLAN.md` or `CLAUDE.md` is there already → read `${CLAUDE_PLUGIN_ROOT}/guides/documents.md` first. No `CLAUDE.md` → write one: a heading with the name of the product, then `${CLAUDE_PLUGIN_ROOT}/kits/own/claude.md` with its last line filled.
 
 **SPEC.md**, of the chosen area:
 - One feature per goal of a user, its rows from what the code does: `Given | When | Then` with real values, limits and texts, at least one row that fails, and each row with a number of its own, because a test is named after it. Every rule with its numbers. Screens, data, what leaves the device or the server.
@@ -68,4 +65,5 @@ Use the question dialog (AskUserQuestion) if you have it. Save each answer at on
 Show on one page: what the product can do, its most important rules, what you were not sure of, how many rows have a test and how many don't, the faults you met, and the first steps you propose. "Is this your product? With your yes, spec, look and plan are approved."
 Only a clear yes sets the three to APPROVED and the decision row to Accepted. `sh tool/check.sh` once more, then the file list and "Commit?" with the message `Adopt: spec, look and plan as they are today`. Check in `git status` that no file of the product is in it.
 Commit only on a clear yes, only those files, on that branch. Whether and when it goes into the main branch is the owner's choice.
+`git remote` is empty → offer a copy once: `${CLAUDE_PLUGIN_ROOT}/guides/copy.md`.
 Then: "✅ Your project is taken over. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then: `/solid:build` for the first protecting tests, or `/solid:change` with your wish."

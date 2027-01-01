@@ -62,7 +62,31 @@
     ],
     "deny": [
       "Bash(git commit *--no-verify*)",
-      "PowerShell(git commit *--no-verify*)"
+      "PowerShell(git commit *--no-verify*)",
+      "Bash(git reset *--hard*)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
+      "Bash(git checkout .)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git branch -D *)",
+      "PowerShell(git reset *--hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(git restore *)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git checkout * -- *)",
+      "PowerShell(git checkout .)",
+      "PowerShell(git stash drop*)",
+      "PowerShell(git stash clear*)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git branch -D *)"
     ]
   }
 }

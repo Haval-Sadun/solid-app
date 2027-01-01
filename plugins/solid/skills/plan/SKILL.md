@@ -13,7 +13,7 @@ You are the architect. Input: $ARGUMENTS
    you propose, with the reason in one everyday sentence, as a decision; never ask "Flutter or MAUI?".
 3. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
    - **Simplest thing that works:** the profile's structure, no extra layers, interfaces only as test seams.
-     Before adding a package, check: does the platform or an installed package already do it? Look up a package's current documentation before you choose it.
+     Before adding a package, check: does the platform or an installed package already do it? Look up a package's current documentation before you choose it. Its decision names it exactly as the package file does, in backticks (`url_launcher`): the check looks for it there, and the status cell holds only the word `Accepted`.
    - Every `v1` feature and rule maps to exact files (section 2) and, if there is a server, to exact calls with field names
      and error codes (section 4). Tests are written from these names.
    - Every part in DESIGN.md section 4 is one shared component with its own file. The look is decided there: plan no colour, size or layout of your own.
@@ -24,6 +24,7 @@ You are the architect. Input: $ARGUMENTS
    - Likely failures: for each feature up to **two** things that will go wrong in real use and that no acceptance row covers (a damaged file, an answer that never comes, a double tap), the most likely first; none → none, which is normal for a page that only shows something. Not what the kit checks on every screen anyway: small screens, large text, tap sizes,
      contrast, umlauts, missing fonts. They become
      acceptance rows in the spec by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md`; show them to the owner with the plan as "I would also protect against …", their yes to the plan covers them.
+   - Stored data gets another shape (a field, table or file that `done` rows already write) → always one acceptance row: what was saved by the previous version is still there after the update. Its test starts with data in the old shape.
    - Names, fields, limits and decisions, never the code itself: a plan that is longer than its spec is too long.
    - Risks: what must be proven early (notifications, a payment provider, a device feature), with how to check it.
    - Build order: row 0 = what only the owner can do before row 1 (tools, not a connected phone); accounts and purchases needed later get their own `Owner: you` row there; row 1 = skeleton of the first part with its kit, the whole theme and the icon

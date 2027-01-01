@@ -3,16 +3,17 @@
 # What differs from project to project stands in solid/project.sh.
 cd .. || exit 1
 . solid/project.sh
+there() { tests | while read -r file; do if [ -f "$file" ]; then echo "$file"; fi; done | tr '\n' '\0' | xargs -0 cat; } # without tests deleted since the last commit
 case $1 in
   setup) echo 'For a project that is there already: /solid:adopt'; exit 64 ;;
   update) ;; # nothing beyond the copied files
   check) check ;;
   try) shift; try "$@" ;;
   reads_plan) # 1 = no test names a document; 2 = one does, so every document counts
-    if tests | tr '\n' '\0' | xargs -0 grep -qE '(SPEC|DESIGN|PLAN|CLAUDE|README|docs/[^ ]*|spec/[^ ]*|plan/[^ ]*)\.md' 2>/dev/null; then exit 2; else exit 1; fi ;;
+    if there | grep -qE '(SPEC|DESIGN|PLAN|CLAUDE|README|docs/[^ ]*|spec/[^ ]*|plan/[^ ]*)\.md' 2>/dev/null; then exit 2; else exit 1; fi ;;
   tests) # the text of all tests, and the rows that an older test with another name covers, as long as that test is there
     echo 'solid: no pictures'
-    tests | tr '\n' '\0' | xargs -0 cat
+    there
     tr -d '\r' < solid/covered.txt | grep '^f[0-9]' | while IFS='|' read -r row file name; do
       file=$(echo $file); name=$(printf %s "$name" | sed 's/^ *//; s/ *$//')
       if [ -n "$name" ] && grep -qF -- "$name" "$file" 2>/dev/null; then echo "$row "; fi

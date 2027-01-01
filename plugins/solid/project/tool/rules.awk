@@ -18,7 +18,7 @@ role == "spec" && /^\| *S[0-9]+ *\|/ { split($0, cell, "|"); screen[tolower(trim
 role == "design" && section ~ /^## 2\./ && /^\|/ { split($0, cell, "|"); name = trim(cell[2]); n = collect(toupper($0), "#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]", hex); for (i = 1; i <= n; i++) { wanted[hex[i]] = 1; colour[name " " hex[i]] = 1; colours++ } }
 role == "design" && section ~ /^## 3\./ && /^\| *`[A-Za-z0-9]+` *\| *-?[0-9.]+ *\|/ { split($0, cell, "|"); size[trim(cell[2])] = trim(cell[3]) + 0 }
 
-role == "plan" { planText = planText "\n" $0 }
+role == "plan" && /^\| *D[0-9]+ *\|.*\| *Accepted *\|/ { decided = decided $0 }
 role == "plan" && section ~ /Build order/ && /^\| *[0-9]+ *\|/ {
   n = split($0, cell, "|"); status = trim(cell[n - 1])
   if (status !~ /^(todo|done|dropped)$/) error("PLAN row " trim(cell[2]) ": the status is todo, done or dropped, not \"" status "\"")
@@ -53,7 +53,7 @@ END {
     for (name in wanted) if (!(name in used)) error(name " is in DESIGN.md, but not in the theme")
     for (name in size) if (!(name in named)) error(name " is in DESIGN.md section 3, but not in the theme")
   }
-  for (name in packages) if (index(planText, name) == 0) error("the package " name " is in no line of PLAN.md")
+  for (name in packages) if (!index(decided, "`" name "`") && !index(decided, "`" name " ") && !index(decided, "`" name "@")) error("the package " name " is in no accepted decision (D..) of PLAN.md; its name stands there as `" name "`")
   for (i = 1; i <= specRows; i++) {
     split(specRow[i], part, " ")
     if (!(part[1] in built) || part[1] in open) continue

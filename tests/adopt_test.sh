@@ -41,19 +41,31 @@ runs=$(wc -l < build/look.old); sh tool/check.sh > /dev/null; ok 'and remembered
 sed -i.old 's/^| 2 | nothing.*/&\n| 3 | cake | buy | 5 |/' SPEC.md; rm SPEC.md.old
 ok 'a new row without a test is red' "$(sh tool/check.sh rules | grep '^rules: F[0-9]')" 'rules: F01 row 3 has no test and no manual check'
 printf '# f01_row3\n' > test/cake_test.sh; ok 'its test makes it green' "$(result sh tool/check.sh)" green
+mv test/bread_test.sh bread.old; ok 'a deleted test: no error text' "$(sh tool/check.sh rules 2>&1 | grep -ci 'no such file')" 0; mv bread.old test/bread_test.sh
 echo 'price=4' > src/price; ok 'a mistake in the code is red' "$(result sh tool/check.sh)" red; echo 'price=3' > src/price
 mkdir spec; echo 'exit 1' > spec/x_test.sh; ok 'a changed test in spec/ is seen' "$(result sh tool/check.sh solid)" red; rm -r spec
 ok 'one test file' "$(result sh tool/try.sh solid test/bread_test.sh)" green
 sh tool/review.sh > /dev/null; ok 'the review shows the product, not the kit' "$(grep -c '^diff.*test/cake' build/review.md) $(grep -c '^diff.*tool/' build/review.md)" '1 0'
 ok 'pictures: a word instead of an error' "$(result sh tool/look.sh s01)" green
-four='tool/browser.sh tool/photo.sh tool/look.html tool/lines.html'
-ok 'no tools for pictures' "$(ls $four 2>/dev/null | wc -l | tr -d ' ')" 0
-mkdir design; echo x > design/preview.html; sh "$plugin/setup.sh" --update > /dev/null; ok 'they come with the first drawing' "$(ls $four | wc -l | tr -d ' ')" 4
-rm -r design; sh "$plugin/setup.sh" --update > /dev/null; ok 'and go again without one' "$(ls $four 2>/dev/null | wc -l | tr -d ' ')" 0
+pictures='tool/browser.sh tool/photo.sh tool/look.html tool/lines.html tool/drawing.html'
+ok 'no tools for pictures' "$(ls $pictures 2>/dev/null | wc -l | tr -d ' ')" 0
+mkdir design; echo x > design/preview.html; sh "$plugin/setup.sh" --update > /dev/null; ok 'they come with the first drawing' "$(ls $pictures | wc -l | tr -d ' ')" 5
+rm -r design; sh "$plugin/setup.sh" --update > /dev/null; ok 'and go again without one' "$(ls $pictures 2>/dev/null | wc -l | tr -d ' ')" 0
 ok 'the start message' "$(sh "$plugin/hooks/where.sh" . | grep -c 'Everything in the plan is built')" 1
+sed -i.bak '1,6s/Status: APPROVED/Status: DRAFT/' SPEC.md; ok 'an open wish leads back to change' "$(sh "$plugin/hooks/where.sh" . | grep -c 'comes next is /solid:change\.')" 1; mv SPEC.md.bak SPEC.md
+fresh=$(mktemp -d); (cd "$fresh" && sh "$plugin/templates.sh" > /dev/null; sed -i.bak '1,6s/DRAFT/APPROVED/' SPEC.md; rm SPEC.md.bak)
+ok 'a brand-new product has no older checks' "$(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'solid:design') $(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'older')" '1 0'; rm -r "$fresh"
+hint() { sh "$plugin/hooks/where.sh" . | grep -c "$1"; }
+ok 'the project knows its version' "$(cat tool/version) $(hint 'older')" "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$plugin/.claude-plugin/plugin.json") 0"
+mv tool/version version.keep; ok 'checks without a version are older' "$(hint 'checks are older.*/solid:update')" 1
+echo 0.6.10 > tool/version; ok 'so are those of 0.6.10' "$(hint 'checks are older.*/solid:update')" 1
+echo 99.0.0 > tool/version; ok 'an older plugin is named, not the project' "$(hint 'plugin on this computer is older') $(hint 'checks are older')" '1 0'; mv version.keep tool/version
 echo '# mine' >> docs/own.md; sh "$plugin/setup.sh" --update > /dev/null
 ok 'an update keeps the own files' "$(tail -1 docs/own.md) $(result sh tool/check.sh) $(tail -1 .githooks/pre-commit)" '# mine green echo mine'
-echo '# x' >> solid/kit.sh; ok 'a changed kit file is red' "$(result sh tool/check.sh rules)" red; sh "$plugin/setup.sh" --update > /dev/null
+echo '# x' >> solid/kit.sh; ok 'a changed kit file is red' "$(result sh tool/check.sh rules)" red
+cp PLAN.md plan.keep; echo '| D90 | Speed | kit.sh is slow | rule | Accepted |' >> PLAN.md; ok 'a decision that only mentions the file is not enough' "$(result sh tool/check.sh rules)" red
+echo '| D91 | kit ok: solid/kit.sh | why | rule | Proposed |' >> PLAN.md; ok 'a proposed one neither' "$(result sh tool/check.sh rules)" red
+echo '| D92 | kit ok: solid/kit.sh, it is slow | why | rule | Accepted |' >> PLAN.md; ok 'an accepted one for exactly this file is' "$(result sh tool/check.sh rules)" green; mv plan.keep PLAN.md; sh "$plugin/setup.sh" --update > /dev/null
 # Without a hook of its own the project gets the one of the plugin.
 git rm -qf --cached .githooks/pre-commit; rm .githooks/pre-commit; sh "$plugin/setup.sh" --update > /dev/null; git config core.hooksPath .githooks; git add -A
 ok 'the hook lets green through' "$(result git commit -qm adopt)" green

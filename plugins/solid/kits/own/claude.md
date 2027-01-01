@@ -8,4 +8,5 @@ This project was taken over with `/solid:adopt`. Where this section and the rest
 - **Nothing that works is rebuilt.** An area marked "not recorded" in SPEC.md → `/solid:adopt <area>` before you change it (only the owner can type it).
 - One build-order row at a time, only the files it needs. Tests come from the acceptance rows, before the code, and are seen red once.
 - Never skip or weaken a check, never add a line to `solid/known.txt`. Only the owner's clear yes approves a document, a decision or a commit.
+- "Undo that piece" → show its commit and what goes away; on a clear yes `git revert` it, then the check. Never `git reset`.
 - Reference feature: {{files of the best existing feature, chosen with a reason}}

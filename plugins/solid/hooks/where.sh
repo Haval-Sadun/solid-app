@@ -4,7 +4,8 @@ cd "${1:-.}" 2>/dev/null || exit 0
 status() { sed -n '1,6s/.*Status: \([A-Z]*\).*/\1/p' "$1" 2>/dev/null | head -1; }
 if [ -z "$(status SPEC.md)" ] || { [ ! -f design/base.css ] && [ ! -f solid/kit.sh ]; }; then exit 0; fi
 row=
-if [ "$(status SPEC.md)" != APPROVED ]; then fact='The spec is not finished.'; next=/solid:new
+if [ "$(status SPEC.md)" != APPROVED ] && [ "$(status PLAN.md)" = APPROVED ]; then fact='A change of the spec waits for a yes.'; next=/solid:change
+elif [ "$(status SPEC.md)" != APPROVED ]; then fact='The spec is not finished.'; next=/solid:new
 elif [ "$(status DESIGN.md)" != APPROVED ]; then fact='The spec is approved, the design is not finished.'; next=/solid:design
 elif [ "$(status PLAN.md)" != APPROVED ]; then fact='Spec and design are approved, the plan is not finished.'; next=/solid:plan
 elif planned=$(sed -n '1,6s/.*Based on SPEC v\([0-9.]*[0-9]\).*/\1/p' PLAN.md | head -1); spec=$(sed -n '1,6s/.*Version: \([0-9.]*[0-9]\).*/\1/p' SPEC.md | head -1); [ -n "$planned" ] && [ -n "$spec" ] && [ "$planned" != "$spec" ]; then
@@ -24,6 +25,14 @@ fi
 if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents
   case $next in /solid:new|/solid:design) next=/solid:adopt ;; esac
   if [ "$(status PLAN.md)" != APPROVED ]; then next=/solid:adopt; elif [ -z "$row" ] && [ $next = /solid:build ]; then fact='Everything in the plan is built.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
+fi
+# Older checks, or an older plugin than the one the project was last brought up to date with.
+if [ -f tool/kit.sum ]; then # before the first part is set up there is nothing to update
+  here=$(tr -d '\r' 2>/dev/null < tool/version); now=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$(dirname "$0")/../.claude-plugin/plugin.json")
+  case $(echo "${here:-0} $now" | awk '{ split($1, a, "."); split($2, b, "."); for (i = 1; i <= 3; i++) if (a[i] + 0 != b[i] + 0) { print (a[i] + 0 < b[i] + 0 ? "project" : "plugin"); exit } }') in
+    project) fact="$fact The checks are older than the plugin ($now): /solid:update brings the new ones." ;;
+    plugin) fact="$fact The plugin on this computer is older ($now) than the project's checks ($here): update the plugin." ;;
+  esac
 fi
 changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
 if [ "$changed" != 0 ]; then fact="$fact Files not committed yet: $changed."; fi
