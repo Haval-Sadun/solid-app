@@ -78,7 +78,7 @@ case $1 in
     if ! ours; then exit 0; fi
     answer=$(mktemp); trap 'rm -f "$answer"' EXIT
     ask() { gh "$@" > "$answer" 2>/dev/null & asked=$!; for second in 1 2 3 4 5 6 7 8 9 10; do if ! kill -0 $asked 2>/dev/null; then tr -d '\r' < "$answer"; return; fi; sleep 1; done; kill $asked 2>/dev/null; }
-    run=$(ask run list --workflow check.yml --branch "$(git branch --show-current)" --limit 1 --json databaseId,status,conclusion,headSha,url --jq '.[0] | [.databaseId, .status, .conclusion // "", .headSha[0:7], .url] | join("|")')
+    run=$(ask run list --workflow check.yml --event push --branch "$(git branch --show-current)" --limit 1 --json databaseId,status,conclusion,headSha,url --jq '.[0] | [.databaseId, .status, .conclusion // "", .headSha[0:7], .url] | join("|")')
     case $run in
       '') ;;
       *'|success|'*) echo "GitHub: green for $(echo "$run" | cut -d'|' -f4)" ;;

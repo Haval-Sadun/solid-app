@@ -29,7 +29,7 @@ Is the product better, and what does it cost in time, tokens and questions?
 
 ## The judge
 
-- **The list:** 20 points that can be seen in the running product, each yes or no. Somebody who doesn't know solid writes it from the idea and the answers alone, **before** the first run. It is committed here as `list.md` before any result.
+- **The list:** 20 points that can be seen in the running product, each yes or no. Somebody who doesn't know solid writes it from the idea **alone**, **before** the first run: the answers are only given when asked for, so a point that stands only there would favour the way that asks more. It is committed here as `list.md` before any result.
 - The judge gets the two running products as "A" and "B", drawn by lot, never the files and never the conversation.
 
 ## What is measured

@@ -13,17 +13,19 @@ case "$way $server $place" in
   ftp*) echo 'FTP sends the password openly: ask the host for SSH'; exit 1 ;;
   *) echo 'deploy/place: "ssh user@address /path/to/the/web/folder" or "cloudflare name"'; exit 1 ;;
 esac
-far() { ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$server" "$@"; }
+. ../tool/ssh.sh
 sums() { find . -type f -exec cksum {} + | LC_ALL=C sort -k 3; }
-cloudflare() { # cloudflare <folder>
-  printf '{ "name": "%s", "compatibility_date": "2026-12-01", "assets": { "directory": "%s", "not_found_handling": "404-page" } }\n' "$server" "$(cd "$1" && { pwd -W 2> /dev/null || pwd; })" > ../build/wrangler.json
+cloudflare() { # cloudflare <folder>: the address is connected by it too
+  domain=$(address | sed 's|^[a-z]*://||; s|/.*||')
+  printf '{ "name": "%s", "compatibility_date": "2026-12-01", "routes": [{ "pattern": "'"$domain"'", "custom_domain": true }], "assets": { "directory": "%s", "not_found_handling": "404-page" } }\n' "$server" "$(cd "$1" && { pwd -W 2> /dev/null || pwd; })" > ../build/wrangler.json
   npx --yes wrangler@4.177.0 deploy --config ../build/wrangler.json
 }
 address() { sed -n "s/.*url: '\(http[^']*\)'.*/\1/p" app/utils/site.ts; }
 case $1 in
   package)
     if grep -rn PLACEHOLDER app public 2> /dev/null; then echo "These are still placeholders"; exit 1; fi
-    STATE='' sh kit.sh pages || exit 1
+    # The pages that were checked, if they are still there; else made now from the same files
+    STATE=$(part=$(basename "$PWD"); cd .. && . tool/state.sh && state "$part"); export STATE; sh kit.sh pages || exit 1
     cp -R .output/public "$PACKAGE/site" || exit 1
     echo "$VERSION $COMMIT" > "$PACKAGE/site/version.txt" # so that an old copy in between is noticed
     for file in index.html 404.html; do if [ ! -f "$PACKAGE/site/$file" ]; then echo "$file is missing"; exit 1; fi; done
@@ -39,7 +41,8 @@ case $1 in
     fi
     mkdir -p "$kept" && rm -rf "$kept/v$VERSION" && cp -R "$PACKAGE/site" "$kept/v$VERSION"
     (cd "$kept" && ls -t | tail -n +4 | while read -r old; do rm -rf "$old"; done) ;;
-  look) node deploy/look.mjs "$(address)" "$kept/v$VERSION" ;;
+  look) if [ -z "$SINCE" ]; then LOOK_ROUNDS=${LOOK_ROUNDS:-120}; export LOOK_ROUNDS; fi # the first time a provider needs some minutes for the certificate
+    node deploy/look.mjs "$(address)" "$kept/v$VERSION" ;;
   back)
     # after a failed upload (auto) the broken version is forgotten, so that --back never brings it
     if [ "$way" = ssh ]; then far "before=\$(cat $place.releases/before 2> /dev/null); [ -n \"\$before\" ] && [ -d \"\$before\" ] || { echo 'There is no version before'; exit 1; }; cd $place.releases && readlink $place > before.new && touch \"\$before\" && rm -f next && ln -s \"\$before\" next && { mv -T next $place 2> /dev/null || mv -h next $place; } && mv before.new before && { if [ '$2' = auto ]; then rm -rf \"\$(cat before)\" before; mv before.old before 2> /dev/null; fi; true; } && echo \"Online again: \${before##*/}\""

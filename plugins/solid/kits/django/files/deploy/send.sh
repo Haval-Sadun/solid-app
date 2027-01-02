@@ -8,8 +8,9 @@ $(grep -v '^#' deploy/server | tr -d '\r' | head -1)
 END
 case "$server $place" in -* | *[!A-Za-z0-9@.:_\ /-]* | *' ') echo 'deploy/server: one line "user@address folder"'; exit 1 ;; esac
 # An unknown or changed server is refused, and nobody is asked for a password: the key lies in the owner's ssh-agent
-far() { ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 "$server" "$@"; }
-hide() { sed 's/[A-Za-z0-9._%+-]*@[A-Za-z0-9.-]*[A-Za-z0-9]/<email>/g'; } # names and addresses of people are not for the AI
+. ../tool/ssh.sh
+# Names and addresses of people are not for the AI; the database puts whole rows behind "DETAIL"
+hide() { sed 's/[A-Za-z0-9._%+-]*@[A-Za-z0-9.-]*[A-Za-z0-9]/<email>/g; s/DETAIL: .*/DETAIL: <hidden>/; s/Failing row contains.*/<hidden>/; s/\(Key ([^)]*)=\)(.*/\1<hidden>/'; }
 there='$(cat current)' # the version that runs, asked in the folder there
 follow() { # until the line "exit …"; a broken connection doesn't stop the server
   seen=0; lost=0
@@ -29,12 +30,13 @@ case $1 in
   package) # only what is saved in git arrives: no .env, no data, no half-finished piece
     git -c core.autocrlf=false -c core.eol=lf archive --format=tar HEAD . > "$PACKAGE/code.tar" || exit 1
     if tar -tf "$PACKAGE/code.tar" | sed 's|^\./||' | grep -qE '^\.(env$|database)|\.dump$|sqlite3$'; then echo "Secrets or data are in git"; exit 1; fi
+    if git grep -nE 'models\.(File|Image)Field\(' -- '*.py' ':(exclude)*/migrations/*'; then echo "Uploaded files have no place on this server yet, and no backup: a piece of its own before this goes online (/solid:change)."; exit 1; fi
     if [ -n "$SINCE" ] && ! git diff --name-only "$SINCE" HEAD -- . | grep -q '/migrations/'; then echo "The database stays as it is: visitors notice nothing."
     else echo "The database changes: for about a minute visitors see a friendly page."; fi
     # What is online or on people's phones was made for the server of its day: does it still work with this one?
     python=.venv/bin/python; if [ -d .venv/Scripts ]; then python=.venv/Scripts/python.exe; fi
-    for part in $(git tag --merged HEAD --list '*-v[0-9]*' | sed 's/-v[0-9.]*$//' | sort -u); do
-      tag=$(git tag --merged HEAD --list "$part-v[0-9]*" --sort=-v:refname | head -1); then=$(mktemp -d)
+    for part in $(git tag --merged HEAD --list '*-v[0-9]*' | grep -v 'back$' | sed 's/-v[0-9.]*$//' | sort -u); do
+      tag=$(git tag --merged HEAD --list "$part-v[0-9]*" --sort=-v:refname | grep -v 'back$' | head -1); then=$(mktemp -d)
       if git archive --format=tar "$tag" . 2> /dev/null | tar -xf - -C "$then" 2> /dev/null && [ -f "$then/manage.py" ]; then
         gone=$($python deploy/calls.py "$then" 2> /dev/null) || echo "Could not compare the calls with those of $tag: compare them by hand"
         if [ -n "$gone" ]; then echo "BREAKS what people have since $tag:"; echo "$gone"; fi
@@ -46,7 +48,10 @@ case $1 in
     start "$COMMIT" "$COMMIT" ;;
   look) # from here, like a visitor
     address=$(far "sed -n 's/^ALLOWED_HOSTS=//p' $place/.env | cut -d, -f1" | tr -d '\r ')
-    if [ "$(curl -sS -m 20 "https://$address/api/health" | tr -d ' ')" = '{"status":"ok"}' ]; then echo "https://$address answers"; else echo "https://$address does not answer from here"; exit 1; fi ;;
+    for _ in 1 2 3 4 5 6; do # one lost answer says nothing
+      if [ "$(curl -sS -m 20 "https://$address/api/health" | tr -d ' ')" = '{"status":"ok"}' ]; then echo "https://$address answers"; exit 0; fi; sleep 5
+    done
+    echo "https://$address does not answer from here"; exit 1 ;;
   back) start "$there" "--back $2" ;;
   status) far "cd $place && sh releases/$there/deploy/release.sh --status" | hide ;;
 esac

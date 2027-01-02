@@ -34,13 +34,16 @@ fill() {
   inside pg_restore -U postgres --exit-on-error --no-owner --role="$owner" -d "$2" "/backups/$1.dump" < /dev/null || { echo "The backup $1 is damaged"; return 1; }
   sql -d "$2" < "$here/deploy/count.sql" > "$PLACE/counted" && inside cat "/backups/$1.counts" < /dev/null | cmp -s - "$PLACE/counted" || { echo "The backup $1 does not hold the same number of rows"; return 1; }
 }
-# swap: what fill put into <name>_new becomes the real data. What was there stays as <name>_broken until the next good upload
+# swap <name for what was there>: what fill put into <name>_new becomes the real data. What was there is never dropped here, only after the next good upload
+there() { [ "$(echo "SELECT 1 FROM pg_database WHERE datname = '$1';" | sql)" = 1 ]; }
+aside() { echo "${database}_old_$(date -u +%Y%m%d%H%M%S)"; }
+tidy() { echo "SELECT datname FROM pg_database WHERE datname LIKE '${database}\_old\_%';" | sql | while read -r gone; do drop "$gone" < /dev/null; done; }
+password() { echo "ALTER ROLE $owner LOGIN PASSWORD '$(setting DATABASE_PASSWORD | sed "s/'/''/g")';" | sql; }
 swap() {
-  drop "${database}_broken" || return 1
   sql > /dev/null <<END
 SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$database';
 BEGIN;
-ALTER DATABASE $database RENAME TO ${database}_broken;
+ALTER DATABASE $database RENAME TO $1;
 ALTER DATABASE ${database}_new RENAME TO $database;
 COMMIT;
 END

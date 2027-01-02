@@ -56,7 +56,7 @@ fi
 if [ -n "$GITHUB_ACTIONS" ] && [ "$here" = maui-MINGW ]; then
   mkdir -p app/deploy; echo windows > app/deploy/place
   ok "maui: the version for Windows" "$(result package app) $(ls build/package/app)" 'green Water-1.0.0-windows.zip'
-  unzip -q build/package/app/*.zip -d build/try && (cd build/try/Water && env -u DOTNET_ROOT ./Water.exe > /dev/null 2>&1 & program=$!; sleep 15; if kill -0 $program 2> /dev/null; then echo runs; kill $program; else echo ended; fi) > "$log" 2>&1
+  mkdir -p build/try && "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf build/package/app/*.zip -C build/try && (cd build/try/Water && env -u DOTNET_ROOT ./Water.exe > /dev/null 2>&1 & program=$!; sleep 15; if kill -0 $program 2> /dev/null; then echo runs; kill $program; else echo ended; fi) > "$log" 2>&1
   ok "maui: unpacked it starts and goes on running" "$(tail -1 "$log")" runs
 fi
 if [ "$1" = django ]; then # a product from before, still on SQLite, gets the new checks and stays green

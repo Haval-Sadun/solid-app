@@ -24,7 +24,7 @@ Before anything else: `sh tool/secrets.sh --history`. A key is found → the own
 10. **Updates:** security updates of Django every month: `sh kit.sh lock --upgrade` in the server's folder, `sh tool/check.sh`, commit, then "Every upload".
 
 ## Every upload (the first one too)
-**Way A:** `sh tool/upload.sh backend` shows what would go online and why not, if something is missing. Tell the owner in everyday words, with whether visitors see the friendly page for a minute, and ask: "Shall I put this online now?" Only a clear yes, for this one time → the command it printed. It says ASK THE OWNER → explain both ways and wait. `--status` tells how it stands, `--back` brings the version before. Broken → `/solid:fix` for the cause afterwards.
+**Way A:** `sh tool/upload.sh backend` shows what would go online and why not, if something is missing. Tell the owner in everyday words, with whether visitors see the friendly page for a minute, and ask: "Shall I put this online now?" Only a clear yes, for this one time → the command it printed. It says ASK THE OWNER → explain both ways and wait. `--status` tells how it stands, `--back` brings the version before; if data would get lost it says so first. What people entered in the meantime is put aside on the server until the next good upload. Broken → `/solid:fix` for the cause afterwards.
 
 **Way B:**
 1. Before: a backup of the data, and a way back to the version that runs now; note it in `PLAN.md` section 8.

@@ -28,6 +28,6 @@ if [ "$1" = key ] && [ "$(basename "$0")" = phone.sh ]; then
   printf 'Once more: '; read -r second; echo
   if [ "$first" != "$second" ] || [ ${#first} -lt 12 ]; then echo "Not the same twice, or too short. Nothing was made."; exit 1; fi
   printf %s "$first" > "$place/password"
-  keytool -genkeypair -keystore "$(path "$place/upload.jks")" -storetype PKCS12 -storepass:file "$(path "$place/password")" -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=$2" || { rm -rf "$place"; exit 1; }
+  keytool -genkeypair -keystore "$(path "$place/upload.jks")" -storetype PKCS12 -storepass:file "$(path "$place/password")" -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=$2" || { rm -f "$place/upload.jks" "$place/password"; exit 1; }
   echo "Done. Now copy the folder ~/.signing/$2 to two safe places, for example a password manager and a USB stick."
 fi

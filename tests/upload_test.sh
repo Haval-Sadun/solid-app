@@ -60,6 +60,10 @@ END
 chmod +x "$tools"/*; mkdir "$tools/home"; PATH=$tools:$PATH; FAR=$far; HOME=$tools/home; LOOK_WAIT=50; export PATH FAR HOME LOOK_WAIT
 save start; echo "- [x] Security look: PASS $(git rev-parse --short HEAD)" >> PLAN.md; save look
 
+echo '| FB-01 | today | owner | anybody gets in | bug (risky) | done | x |' >> PLAN.md; save 'FB-01: x'; run backend; ok "a risky repair since the security look" "$? $(has 'look again first')" '1 yes'; git reset -q --hard HEAD~1
+# A piece that is saved closes its slip by itself; one with a commit and no check is still open
+mkdir -p build; here=$(git rev-parse HEAD~1); printf '1|start piece|F01 x|%s\n2|check|green|\n' "$here" > build/job.txt; run backend; ok "right after saving a piece" "$? $([ -f build/job.txt ] && echo open)" '0 '
+printf '1|start piece|F01 x|%s\n' "$here" > build/job.txt; run backend; ok "a piece that was never checked" "$? $(has 'still open')" '1 yes'; rm build/job.txt
 run nothing; ok "an unknown part" "$? $(has 'no part')" '1 yes'
 echo x > loose.txt; run backend; ok "something is not saved" "$? $(has 'Not everything is saved')" '1 yes'; rm loose.txt
 says() { GITHUB_SAYS=$1; export GITHUB_SAYS; }
@@ -102,7 +106,7 @@ echo second > web/app/text.txt; save 'F02 x'
 CUT=1; export CUT; put web; ok "cut off in the middle: nothing changes" "$? $(has 'Nothing was changed') $(online)" '1 yes <title>index.html first</title>'; unset CUT
 before=$(whole)
 put web; ok "the next version" "$? $(online) $(has 'pages, all new')" '0 <title>index.html second</title> yes'; save note
-run web --back; ok "back, file by file the same" "$? $([ "$(whole)" = "$before" ] && echo same)" '0 same'; save note
+run web --back; ok "back, file by file the same" "$? $([ "$(whole)" = "$before" ] && echo same) $(grep -c 'online: web-v1.0.0, brought back' PLAN.md)" '0 same 1'; save note
 echo third > web/app/text.txt; save 'F03 x'
 # It arrives, but the real place shows something else: here another server answers
 kill $server; sleep 1; mkdir "$tools/old" && cp -R "$far/www/." "$tools/old/"; serve "$tools/old"

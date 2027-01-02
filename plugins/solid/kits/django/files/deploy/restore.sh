@@ -14,10 +14,11 @@ version=$(running)
 fill "$name" "${database}_new" || { say "$name can't be restored. Nothing was changed"; exit 1; } # before the visitors notice anything
 closed on
 compose "$version" stop server
-if swap && compose "$version" run --rm -T trial python manage.py migrate --noinput < /dev/null && compose "$version" up -d --wait --wait-timeout 120 server; then
+kept=$(aside)
+if swap "$kept" && compose "$version" run --rm -T trial python manage.py migrate --noinput < /dev/null && compose "$version" up -d --wait --wait-timeout 120 server; then
   closed off
-  say "restored: $name. The data before is kept as ${database}_broken until the next good upload"
+  say "restored: $name. The data before is kept as $kept until the next good upload"
 else
-  say "RESTORING FAILED: $name. The friendly page stays on. The data before: ${database}_broken, or still ${database}"
+  say "RESTORING FAILED: $name. The friendly page stays on. The data before: $kept, or still ${database}"
   exit 1
 fi

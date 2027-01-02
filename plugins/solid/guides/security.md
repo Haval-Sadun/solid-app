@@ -1,6 +1,6 @@
 # The security look before going online
 
-For the `solid:reviewer` agent with the target `security`. When: before the product goes online for the first time, and before every upload that holds a row with "(risky)" in its name.
+For the `solid:reviewer` agent with the target `security`. When: before the product goes online for the first time, and before every upload that holds a row or a repair with "(risky)" in its name. Projects taken over with `/solid:adopt` too: `sh tool/upload.sh solid` refuses without it.
 
 **Only against the copy on this computer**: start it as `docs/<kit>.md` says, on `localhost`, with data you made up; remember its process number and stop exactly that one at the end. It can't be stopped → the number stands in the report. Never send a request to the real address, a provider or anybody else's server, not even a harmless one.
 Look at the whole product, not at one change: `SPEC.md` (who may do what, which data), `PLAN.md` (calls, decisions), then the code.

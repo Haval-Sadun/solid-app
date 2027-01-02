@@ -17,7 +17,10 @@ failed() { say "BACKUP FAILED: $*"; exit 1; } # no sign of life → the watcher 
 inside mv "/backups/$name.part" "/backups/$name.dump" < /dev/null || failed "the copy could not be saved"
 fill "$name" "${database}_check" || failed "the copy can't be restored"
 drop "${database}_check"
-inside sh -c 'cd /backups && ls -r *.dump | tail -n +6 | while read -r old; do rm -f "$old" "${old%.dump}.counts"; done; rm -f *.part' < /dev/null
+# The newest five, and always the one that the way back needs
+needed=$(cat "$PLACE/changed" "$PLACE/halfway" 2> /dev/null | grep -oE '[0-9]{8}-[0-9]{6}-[a-z]+' | tr '\n' ' ')
+# shellcheck disable=SC2016
+inside sh -c 'cd /backups && ls -r *.dump | tail -n +6 | while read -r old; do case " $1" in *" ${old%.dump} "*) ;; *) rm -f "$old" "${old%.dump}.counts" ;; esac; done; rm -f *.part' sh "$needed" < /dev/null
 if [ "$1" = nightly ]; then
   far() { compose "$(running)" run --rm -T far "$@" < /dev/null; }
   grep -q '^RESTIC_REPOSITORY=.' "$PLACE/.backup.env" 2> /dev/null || failed "no other place for the backups in .backup.env"

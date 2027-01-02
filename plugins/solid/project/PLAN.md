@@ -76,6 +76,7 @@ The one contract between app or website and server. Names here are exact; tests 
 ## Feedback log
 > Logged before anyone acts on it. **bug** / **polish** → `/solid:fix` · **unclear** / **new wish** → `/solid:change` ·
 > **later** → "later" in SPEC · **covered** → already in SPEC.
+> A repair that touches money, logins, rights, personal data or stored data gets "(risky)" behind its type; repaired → Outcome `done`.
 
 | ID | Date | From | Their words | Type | Outcome | Link |
 |---|---|---|---|---|---|---|

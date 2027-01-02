@@ -8,9 +8,10 @@ const get = path => fetch(`${address}${path}${path.includes('?') ? '&' : '?'}loo
 const wanted = readFileSync(join(folder, 'version.txt'), 'utf8').trim()
 const faults = []
 
-for (let round = 0; round < 12; round++) { // the net of a provider needs a moment
+const rounds = Number(process.env.LOOK_ROUNDS ?? 12)
+for (let round = 0; round < rounds; round++) { // the net of a provider needs a moment
   if ((await (await get('/version.txt')).text()).trim() === wanted) break
-  if (round === 11) faults.push(`the new version did not arrive: ${wanted}`)
+  if (round === rounds - 1) faults.push(`the new version did not arrive: ${wanted}`)
   else await wait(Number(process.env.LOOK_WAIT ?? 5000))
 }
 const pages = readdirSync(folder, { recursive: true }).map(String).map(path => path.replaceAll('\\', '/')).filter(path => path.endsWith('index.html'))

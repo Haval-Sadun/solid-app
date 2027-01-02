@@ -67,6 +67,8 @@ sh tool/upload.sh backend > "$log" 2>&1; ok "no security look: refused" "$? $(ha
 echo "- [x] Security look: PASS $(git rev-parse --short HEAD)" >> PLAN.md; save look
 sh tool/upload.sh backend > "$log" 2>&1; ok "shown, nothing online" "$? $(has 'Nothing is online yet') $(ls "$far/shop/releases" 2> /dev/null)" '0 yes '
 sh tool/upload.sh backend --yes 1234567890 > "$log" 2>&1; ok "another code than the shown one" $? 1
+sed -i 's/^application = /raise RuntimeError("never") if __import__("os").environ["DATABASE_NAME"] == "shop" else None\napplication = /' backend/shop_api/wsgi.py; save 'F01 x'
+upload; ok "the first upload fails after the doors were opened" "$? $(has 'no version before') $(docker ps --format '{{.Names}}' | grep -c caddy)" '1 yes 1'; git reset -q --hard HEAD~1
 upload; ok "the first time online" "$? $(visit https://shop.localhost/api/health) $(visit https://shop.localhost/admin/login/) $(visit https://shop.localhost/api/docs) $(visit http://shop.localhost/ --resolve shop.localhost:80:127.0.0.1)" '0 200 200 404 308'
 ok "tag and note" "$(git tag) $(grep -c '^- `backend` online: v1.0.0' PLAN.md)" 'backend-v1.0.0 1'
 first=$(version)
@@ -110,8 +112,20 @@ broken "a second one at the same time" 'Another upload or backup is running'; fl
 
 migration 0002 pass; blind; save 'F03 x'
 upload; ok "changed and broken outside: nobody decides but the owner" "$? $(has 'ASK THE OWNER') $([ "$(version)" != "$third" ] && echo new)" '1 yes new'
+later() { compose exec -T database psql -q -U postgres -d shop -c "INSERT INTO auth_user (password, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined) VALUES ('x', false, 'later', '', '', '', false, true, now())" < /dev/null; }; later
+kept() { compose exec -T database sh -c "for one in \$(psql -U postgres -Atc \"SELECT datname FROM pg_database WHERE datname LIKE 'shop\\_old\\_%'\"); do psql -U postgres -d \$one -Atc \"SELECT 'kept' FROM auth_user WHERE username = 'later'\"; done" < /dev/null; }
+for n in 1 2 3 4 5 6; do sh "$far/shop/releases/$(version)/deploy/backup.sh" before > /dev/null 2>&1; done
+backup=$(cut -d' ' -f1 "$far/shop/changed"); ok "six backups later the one for the way back is still there" "$(compose exec -T database sh -c "ls /backups/*.dump | grep -c . ; ls /backups/$backup.dump | grep -c ." < /dev/null | tr '\n' ' ')" '6 1 '
+compose exec -T database mv "/backups/$backup.dump" /backups/away < /dev/null; now=$(version)
+sh tool/upload.sh backend --back lose > "$log" 2>&1; ok "its backup is gone: nothing is touched" "$? $(has 'Nothing was changed') $([ "$(version)" = "$now" ] && echo same) $(docker ps --format '{{.Names}}' | grep -c server) $([ -e "$far/shop/halfway" ] && echo halfway)" '1 yes same 1 '
+compose exec -T database mv /backups/away "/backups/$backup.dump" < /dev/null
 sh tool/upload.sh backend --back > "$log" 2>&1; ok "going back says what gets lost" "$? $(has 'loses what was entered')" '1 yes'
-sh tool/upload.sh backend --back lose > "$log" 2>&1; ok "going back" "$? $(version) $(visit https://shop.localhost/api/health) $([ "$(data)" = "$full" ] && echo same)" "0 $third 200 same"
+# The old version doesn't start the first time: nothing is lost, and the second try ends at the same place
+docker tag "shop:$third" shop:saved; printf 'FROM shop:saved\nCMD ["false"]\n' | docker build -q -t "shop:$third" - > /dev/null
+sh tool/upload.sh backend --back lose > "$log" 2>&1; ok "the way back fails: said, and what was entered is kept" "$? $(has 'does not start') $(kept)" '1 yes kept'
+docker tag shop:saved "shop:$third"; docker rmi shop:saved > /dev/null
+sh tool/upload.sh backend --back lose > "$log" 2>&1; ok "once more: the right version, and it is still kept" "$? $(kept) $([ -e "$far/shop/halfway" ] && echo halfway)" '0 kept '
+ok "going back" "0 $(version) $(visit https://shop.localhost/api/health) $([ "$(data)" = "$full" ] && echo same)" "0 $third 200 same"
 git reset -q --hard "$good"
 
 echo '# cut' >> backend/shop/admin.py; save 'F03 cut'; sh tool/upload.sh backend > "$log" 2>&1; code=$(sed -n 's/.*--yes //p' "$log")
@@ -133,7 +147,10 @@ compose exec -T database rm -f "$name" < /dev/null
 run restore latest restore; ok "deleted data come back from the other place" "$? $([ "$(data)" = "$full" ] && echo same) $(visit https://shop.localhost/api/health)" '0 same 200'
 sed -i 's/right/wrong/' "$far/shop/.backup.env"; run backup nightly; ok "a wrong key is said" "$? $(has '12 = wrong key')" '1 yes'
 
-sed -i 's/^DATABASE_PASSWORD=.*/DATABASE_PASSWORD=another one/' "$far/shop/.env"; echo '# password' >> backend/shop/admin.py; save 'FB-01 password'; upload; ok "a new password of the database needs only an upload" "$? $(visit https://shop.localhost/api/health)" '0 200'
+sed -i 's/^DATABASE_PASSWORD=.*/DATABASE_PASSWORD=another one/' "$far/shop/.env"; good=$(git rev-parse HEAD); third=$(version)
+echo 'raise RuntimeError("does not start")' >> backend/shop_api/wsgi.py; save 'F03 x'; broken "a new password and a failed trial: the old version goes on" 'does not work with the data'
+ok "and it can still open new connections" "$(compose exec -T server python manage.py shell -c 'from django.db import connection; connection.ensure_connection(); print("open")' < /dev/null 2> /dev/null | tail -1)" open
+echo '# password' >> backend/shop/admin.py; save 'FB-01 password'; upload; ok "a new password of the database needs only an upload" "$? $(visit https://shop.localhost/api/health)" '0 200'
 docker rm -f shop-database-1 > /dev/null; compose up -d --wait database > /dev/null 2>&1; ok "a new container of the database finds the data" "$([ "$(data)" = "$full" ] && echo same)" same
 sudo systemctl restart docker
 for n in $(seq 40); do if [ "$(visit https://shop.localhost/api/health)" = 200 ]; then break; fi; sleep 2; done

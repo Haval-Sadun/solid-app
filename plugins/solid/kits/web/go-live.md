@@ -13,7 +13,7 @@ page before you name one. The owner does these alone: accounts, payments, contra
 4. **Hosting:** the site is a folder of files, `.output/public`; every web host can show it, many for free. Offer two or three that suit the owner's country, with price and who can see the visitors' data. HTTPS always on; `404.html` as error page.
    `tool/upload.sh` knows two ways; the place stands in `deploy/place` (one line, see `deploy/place.example`; commit it, no password in it):
    - **A web host with SSH:** `ssh user@address /path/to/the/web/folder`. That folder becomes a link to the newest version: a real one that is there is renamed once by the owner. Key with a passphrase and the first login by the owner, as in steps 3 and 6 of `kits/django/server.md`.
-   - **Cloudflare:** `cloudflare <name>`. The owner logs in once with `npx wrangler login`, and connects the domain on its page (Workers, the name, Domains). A first look at a phone, before the domain: the address ending in `workers.dev`.
+   - **Cloudflare:** `cloudflare <name>`. The owner logs in once with `npx wrangler login`. The domain must be managed by Cloudflare in the same account (its page, Add a domain); the upload then connects it by itself. An older website at this address → first ask what shall happen to it.
    Another host → its own way by hand. FTP only if it is encrypted (SFTP/FTPS).
 5. **An old website exists** → list its addresses and lead each to its new page (301), else its place in the search results is lost.
 6. **Being found:** the owner registers the site with Google Search Console and hands in `/sitemap.xml`; a business with an address also has its Google Business profile.

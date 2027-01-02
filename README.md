@@ -175,7 +175,7 @@ This is an early version, tried out mostly on Windows.
   packages nobody decided on.
 - **Several pairs of eyes:** one reads the spec without knowing the conversation, one writes the tests of risky parts without seeing the code, one reviews every piece, one looks for the cause when a repair failed twice, and before a website goes online a "customer" tries it who knows nothing about it.
 - **GitHub checks every upload too,** if you want a private copy there: on a clean machine, not only on yours.
-- **Going online takes one yes, each time.** You see what would go out; exactly that goes out. It looks at the real address afterwards, and a website or server that doesn't work goes back to the version before. Only an app on a phone can't be taken back.
+- **Going online takes one yes, each time.** You see what would go out; exactly that goes out. It looks at the real address afterwards, and the version before comes back if the new one doesn't work. Two exceptions: if stored data was changed, you decide first, because what people entered since then would be taken out; and an app on a phone can't be taken back.
 - **Passwords and keys stay out of git:** a commit that holds one is stopped, and old commits are searched before you go online.
 - **Your work stays:** with the settings from step 1, the usual git commands that throw away unsaved work are blocked, and an update must still open the data of the version before.
 - **The drawing is measured** before you approve it: text that is hard to read or cut off, buttons too small to tap, spaces off the grid, too many text sizes, two main buttons on one screen, no room for longer words.

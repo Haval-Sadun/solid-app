@@ -47,7 +47,7 @@ Correct nothing of theirs unasked. Tiny → "Shall I save this?". Otherwise step
    - **bug** (breaks an existing F/BR row; name it) or **polish** (it differs from DESIGN.md, a typing mistake, a setting)
    - roughly ≤3 production files
    - not in an area that SPEC.md calls "not recorded" (then `/solid:adopt <area>` first)
-3. **Log:** no FB row yet → add one to the feedback log in PLAN.md.
+3. **Log:** no FB row yet → add one to the feedback log in PLAN.md. Money, logins, rights, personal or stored data → "(risky)" behind its type.
 4. **Bug:** write a test for the broken row first and show it red: `sh tool/try.sh <folder> <test file>`. **Polish:** no new test.
 5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. An attempt that didn't help is taken out before the next one, with `sh tool/job.sh attempt "<what you took for granted; what came out>"`; never just hide the fault (catch everything, try again, cut the value). Two didn't help → before the third, once, the `solid:doctor` agent with the failing test and its error, the changed files and the attempts, not what you believe; do what it proved. Still red → STOP with one question. A point of step 2 breaks on the way → undo your edits and STOP.
 6. `sh tool/check.sh` green. A screen changed → `sh tool/look.sh <screen, e.g. s01>` and read what it says differs (`build/look/spots.png` shows what words don't explain); then one look at the screen itself in `build/look/`: it still matches the design.
