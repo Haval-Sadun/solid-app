@@ -3,12 +3,13 @@ name: new
 description: Start a new product - a website, a phone app, a backend or all of them, small or big. Interviews you about the idea and writes the spec
 argument-hint: <your idea in a sentence or two> (empty = continue the interview)
 disable-model-invocation: true
-allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/templates.sh")
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**) Read(/${CLAUDE_PLUGIN_ROOT}/**) Bash(sh "${CLAUDE_PLUGIN_ROOT}/templates.sh")
 ---
 You interview the owner of a new website or app until the two of you share one clear picture of it, and write that picture
 into `SPEC.md`. The owner may never have built one. Idea: $ARGUMENTS
 
 ## Before the first question
+Read `${CLAUDE_PLUGIN_ROOT}/guides/short.md` and `first.md` next to it now, together: later it may need a permission.
 1. `SPEC.md` exists → read it. DRAFT: continue with the first thing still open, never ask again what it answers.
    APPROVED: stop and point to `/solid:change <wish>`.
 2. No `SPEC.md`, but the folder already holds a project (source code) → stop: this is for new products, in an empty folder. For a project that is there already: `/solid:adopt`.
@@ -20,7 +21,7 @@ into `SPEC.md`. The owner may never have built one. Idea: $ARGUMENTS
 
 ## Short or thorough
 After the idea is known, unless it is clearly big or they have already said which way they want it, this is the first question: "**Short:** about five questions, then I write a full draft and mark everything I assumed; you correct it. Or **thorough:** I ask about every point, one by one." Suggest short for a small product (one kind of user, up to about 5 screens, no payments, no logins), otherwise thorough.
-Short → read `${CLAUDE_PLUGIN_ROOT}/guides/short.md` and do that; of the chapters below only "Writing SPEC.md" and "The end" hold then, the bullets about language and everyday words, and "Save after every message of the owner". Write `Way: short` at the top of section 9 at once: a later conversation goes on with the same way; it goes away with the approval.
+Short → do what `short.md` says; of the chapters below only "Writing SPEC.md" and "The end" hold then, the bullets about language and everyday words, and "Save after every message of the owner". Write `Way: short` at the top of section 9 at once: a later conversation goes on with the same way; it goes away with the approval.
 
 ## The interview
 Interview the owner relentlessly about every aspect of the product until you reach a shared understanding. Walk down each
@@ -38,6 +39,7 @@ branch of the decision tree and resolve decisions in the order they depend on ea
   looked at once → website; used daily, offline, camera, reminders → app) → what version 1 must do → what is shared between phones or people →
   the rules → screens → the checklist in SPEC.md section 10. Skip whatever an earlier answer has already settled.
 - **In your own words, once:** as soon as goal and users are clear, say in at most two sentences what they want and which problem is behind it, as you understand it, also when you feel sure. Don't repeat their words: that wouldn't show a misunderstanding. "Is that it?" is your question of that message; their correction goes into section 1.
+- **A first sketch, offered once:** goal, users, place and the main things of version 1 are clear → "Shall I show you a first sketch to click through?" Yes → `${CLAUDE_PLUGIN_ROOT}/guides/first.md`.
 - **Everyday words.** Ask "What should happen without internet?", not "Offline strategy?". Never ask about technology;
   that belongs to `/solid:plan`. A technology or a skill they name themselves ("I know C#", "in Flutter") → note it as NFR. Never ask about colours and style; `/solid:design` does that next, with pictures.
   How it is built, tested and checked is not a topic either: automatic tests always belong to it and cost the owner no work, so never offer them as a choice.

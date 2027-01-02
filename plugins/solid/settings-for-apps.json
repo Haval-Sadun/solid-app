@@ -4,6 +4,7 @@
     "allow": [
       "Edit(/**)",
       "WebSearch",
+      "Read(~/.claude/plugins/cache/solid-app/**)",
       "Skill(solid:design)",
       "Skill(solid:plan)",
       "Skill(solid:build)",
@@ -44,6 +45,9 @@
       "Bash(open design/*)",
       "Bash(start design/*)",
       "Bash(xdg-open design/*)",
+      "Bash(open build/first.html)",
+      "Bash(start build/first.html)",
+      "Bash(xdg-open build/first.html)",
       "PowerShell(flutter analyze *)",
       "PowerShell(flutter test *)",
       "PowerShell(flutter pub get)",
@@ -64,7 +68,8 @@
       "PowerShell(git status *)",
       "PowerShell(git diff *)",
       "PowerShell(git log *)",
-      "PowerShell(Start-Process design/*)"
+      "PowerShell(Start-Process design/*)",
+      "PowerShell(Start-Process build/first.html)"
     ],
     "ask": [
       "Edit(/tool/**)",

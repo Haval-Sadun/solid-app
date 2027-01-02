@@ -36,6 +36,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 - First you choose: **short** (about five questions, then a full draft with every assumption marked) or **thorough** (every point, one by one).
 - Claude asks one question at a time and suggests an answer each time. Small questions at the end may come together.
 - Reply "yes", give your own answer, or say "you decide".
+- On the short way, after the third question, a **first sketch** opens in your browser: grey, with your own words, to click through. You say what is wrong or missing. On the thorough way it is offered.
 - It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): Claude then runs the usual build and test commands without asking each time (they run the code of your project), git commands that throw away work are blocked, and it takes the model Sonnet, which uses up your limit more slowly. No works too.
 
 **At the end** a second agent that hasn't heard your conversation reads the result and looks for gaps and contradictions. Then you get a one-page summary and say yes to it. Saved in `SPEC.md`.

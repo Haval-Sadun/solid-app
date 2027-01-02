@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<!-- The frame of the first sketch, guides/first.md. "app" on <body>: one phone; "website": the whole width. Each <section> is a screen, a button is a link to its id. Everything in it is an example. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sketch: Glasses of water</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; color: #222; font: 17px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+  .banner { margin: 0; padding: 8px 16px; background: #444; color: #fff; text-align: center; }
+  section { display: none; margin: 0 auto; padding: 24px 16px; background: #fff; }
+  section:target, body:not(:has(section:target)) section:first-of-type { display: block; }
+  .app section { max-width: 360px; min-height: 640px; margin-block: 16px; border: 1px solid #888; border-radius: 16px; }
+  .website section { max-width: 960px; min-height: 100vh; }
+  h1 { margin: 0 0 16px; font-size: 26px; line-height: 1.25; }
+  p, ul { margin: 0 0 16px; }
+  ul { padding: 0; list-style: none; border-top: 1px solid #bbb; }
+  li { padding: 12px 0; border-bottom: 1px solid #bbb; }
+  label { display: block; margin-bottom: 16px; }
+  input, select, textarea { display: block; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #777; border-radius: 8px; background: #fff; color: #222; font: inherit; }
+  .button { display: block; min-height: 48px; margin-bottom: 12px; padding: 11px 16px; border: 1px solid #555; border-radius: 8px; background: #555; color: #fff; text-align: center; text-decoration: none; }
+  .website .button { max-width: 360px; }
+  li .button { display: inline-block; margin: 8px 0 0; }
+  small { display: block; color: #666; font-size: 15px; }
+  .second { background: #fff; color: #222; }
+  .picture { display: grid; place-items: center; min-height: 160px; margin-bottom: 16px; padding: 16px; background: #e6e6e6; color: #444; }
+  .mine::after { content: " (" attr(data-mark) ")"; color: #666; font-size: 15px; font-style: italic; }
+</style>
+<body class="app">
+<p class="banner">Sketch: colours come later</p>
+
+<section id="today">
+  <h1>Today</h1>
+  <p>3 of 8 glasses</p>
+  <a class="button" href="#done">Drink a glass</a>
+  <a class="button second" href="#goal"><span class="mine" data-mark="my suggestion">Change my goal</span></a>
+</section>
+
+<section id="done">
+  <h1>4 of 8 glasses</h1>
+  <ul>
+    <li>08:10 <small>two glasses at once</small></li>
+    <li>10:45<br><a class="button second" href="#today">Take back</a></li>
+    <li>12:30</li>
+    <li>15:05</li>
+  </ul>
+  <a class="button" href="#today">Back to today</a>
+</section>
+
+<section id="goal">
+  <h1 class="mine" data-mark="my suggestion">My goal</h1>
+  <label>Glasses per day <input type="number" value="8"></label>
+  <a class="button" href="#today">Save</a>
+</section>
+</body>
+</html>

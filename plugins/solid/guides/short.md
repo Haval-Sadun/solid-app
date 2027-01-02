@@ -6,6 +6,7 @@ For a small product. The owner sends at most about ten messages until the spec i
 1. What is it for, who uses it, and what annoys them today? Say it back in your own words, in one sentence.
 2. Where do they meet it: a website, an app on the phone, or both?
 3. What must version 1 be able to do? Offer the 3 to 6 things you would put in, and 2 or 3 you would leave for later.
+   Then, before question 4, the first sketch: `${CLAUDE_PLUGIN_ROOT}/guides/first.md`.
 4. The rules with their real numbers, as one example: "Show me one normal day, with real names, times or prices."
 5. What must never happen, or what goes wrong today?
 

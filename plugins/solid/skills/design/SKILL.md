@@ -14,6 +14,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/guides/look.md` before you draw: it holds for the sk
 **The spec has no screens at all** (only a server) → ask nothing about colours: delete everything in `DESIGN.md` under its status line, write "No screens: <what it is instead>" there, and ask for the yes of step 5 in one sentence; it ends as there.
 The input is `review`, or the owner asks whether the look is good or wants an older product brought up to the principles → read `${CLAUDE_PLUGIN_ROOT}/guides/older.md` and do that instead of steps 1–3.
 
+`build/first.html`, the grey sketch of the interview: use its order and its words, never its look.
 Speak the owner's language, in everyday words ("rounder corners", not "border radius"). One question per message = one decision, with your
 suggestion and a short reason. Save each answer in `DESIGN.md` before the next question.
 
