@@ -36,6 +36,7 @@ jobs:
           - { kit: web, os: macos-latest }
           - { kit: django, os: ubuntu-latest }
           - { kit: django, os: macos-latest }
+          - { kit: django, os: windows-latest }
           - { kit: flutter, os: ubuntu-latest }
           - { kit: flutter, os: macos-latest }
           - { kit: maui, os: windows-latest }
@@ -66,3 +67,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/yaml" || python -m venv "$RUNNER_TEMP/yaml"
           run=$RUNNER_TEMP/yaml/bin/python; if [ -d "$RUNNER_TEMP/yaml/Scripts" ]; then run=$RUNNER_TEMP/yaml/Scripts/python.exe; fi; "$run" -m pip install -q pyyaml
           CI_RUN=$run sh tests/kit_test.sh ${{ matrix.kit }}
+  deploy: # a server part goes online with Docker, breaks in every planned way and comes back
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.14' }
+      - run: sh tests/deploy_test.sh

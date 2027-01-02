@@ -1,0 +1,31 @@
+# Gets and renews the certificate by itself. Kit file, replaced by updates.
+{
+	admin off
+	import /etc/caddy/extra*.caddy
+}
+
+{$SITE} {
+	request_body {
+		max_size 10MB
+	}
+	# The file `closed` switches the friendly page on
+	@closed file {
+		root /etc/caddy
+		try_files closed
+	}
+	handle @closed {
+		root * /etc/caddy
+		rewrite * /closed.html
+		header Cache-Control no-store
+		header Retry-After 60
+		file_server {
+			status 503
+		}
+	}
+	handle {
+		# While the new version starts, visitors wait some seconds instead of seeing an error
+		reverse_proxy server:8000 {
+			lb_try_duration 30s
+		}
+	}
+}

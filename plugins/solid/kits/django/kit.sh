@@ -69,6 +69,7 @@ END
     exit $failed ;;
   try) shift; ready || exit 1; $python -m pytest -q --no-header --tb=short "$@" ;;
   stop) if postgres; then $python database.py stop; fi ;;
+  package | publish | look | back | status) sh deploy/send.sh "$@" ;; # for tool/upload.sh
   reads_plan) ;; # its tests compare the calls with PLAN.md
   tests) find tests -name '*.py' ! -name 'test_kit_*' -exec cat {} + ;;
   theme) ;; # no look of its own
