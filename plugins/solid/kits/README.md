@@ -7,7 +7,7 @@ For `/solid:plan`: choose by what the product needs, and tell the owner the reas
 | `web` | `web/` | Every website and web app in the browser: Nuxt, prerendered pages, found by search engines | its address, like `www.linasalon.example` |
 | `flutter` | `app/` | Android and iPhone app; the choice when nothing speaks for MAUI | app ID, like `com.linasalon.booking` |
 | `maui` | `app/` | Android, iPhone and Windows app in C#; the choice when the owner or their team knows C#/.NET, or .NET code must be reused | app ID, like `com.linasalon.booking` |
-| `django` | `backend/` | A server of one's own: shared data, logins, bookings, emails, an office page for the owner (Django admin) | a short name in small letters, like `salon` |
+| `django` | `backend/` | A server of one's own, with PostgreSQL: shared data, logins, bookings, emails, an office page for the owner (Django admin) | a short name in small letters, like `salon` |
 
 - `own` is not a choice for something new: `/solid:adopt` uses it for a project that was there before, with its own folders and tools. A new part of such a project is chosen as above.
 - **A server only if data is shared** between people or devices, something must be sent (email), or a secret key is used. Until then: no backend.

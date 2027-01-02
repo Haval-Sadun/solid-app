@@ -4,10 +4,12 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 if (BASE_DIR / ".env").exists():
-    for line in (BASE_DIR / ".env").read_text().splitlines():
+    for line in (BASE_DIR / ".env").read_text("utf8").splitlines():  # a value is taken as it stands, with every $ # = and quotation mark
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             os.environ.setdefault(key.strip(), value.strip())
@@ -17,8 +19,14 @@ def _list(name: str) -> list[str]:
     return [part.strip() for part in os.environ.get(name, "").split(",") if part.strip()]
 
 
+def _must(name: str) -> str:
+    if not os.environ.get(name):
+        raise ImproperlyConfigured(f"{name} is missing: in .env on this computer, in the settings of the host online. .env.example says what it is.")
+    return os.environ[name]
+
+
 DEBUG = os.environ.get("DEBUG") == "1"
-SECRET_KEY = os.environ["SECRET_KEY"]
+SECRET_KEY = _must("SECRET_KEY")
 ALLOWED_HOSTS = _list("ALLOWED_HOSTS")
 CORS_ALLOWED_ORIGINS = _list("WEBSITE_ORIGINS") or (["http://localhost:3000", "http://localhost:4173"] if DEBUG else [])
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
@@ -65,10 +73,14 @@ TEMPLATES = [
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DATABASE_PATH") or BASE_DIR / "db.sqlite3",
-        # Writers wait for each other instead of failing; two people at once never both win.
-        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20, "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;"},
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _must("DATABASE_NAME"),
+        "USER": _must("DATABASE_USER"),
+        "PASSWORD": _must("DATABASE_PASSWORD"),
+        "HOST": _must("DATABASE_HOST"),
+        "PORT": _must("DATABASE_PORT"),
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

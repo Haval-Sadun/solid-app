@@ -2,5 +2,7 @@
 .env
 __pycache__/
 *.sqlite3*
+.database/
+.database.log
 staticfiles/
 media/

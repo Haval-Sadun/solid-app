@@ -8,13 +8,13 @@ Before anything else: `sh tool/secrets.sh --history`. A key is found → the own
 
 `settings.py` has no `HSTS_SECONDS` or no `axes` → a project from before 0.9: first a row "Safer settings" that takes both over from `kits/django/start/` of this plugin (settings, `core/caller.py`, `tests/test_office_login.py`, `requirements.txt`, `migrate`).
 
-1. **Where:** offer two or three hosts that suit the owner's country, with price, who looks after updates, and where the data lies. SQLite needs a disk that stays (a small server or a host with a volume); a host that starts several copies needs PostgreSQL.
-2. **Settings** at the host, typed in by the owner: `SECRET_KEY` (new, long, only there), `ALLOWED_HOSTS`, `WEBSITE_ORIGINS`, `DATABASE_PATH`, email access, and `NUM_PROXIES`: how many servers the host puts in front (usually 1; 0 when the product is reached directly). `DEBUG` and `HSTS_SECONDS` stay empty.
+1. **Where:** offer two or three hosts that suit the owner's country, with price, who looks after updates, and where the data lies. It has PostgreSQL in the main version that `database.py` names, or a newer one with a test run on it. (An older product on SQLite needs a disk that stays.)
+2. **Settings** at the host, typed in by the owner: `SECRET_KEY` (new, long, only there), `ALLOWED_HOSTS`, `WEBSITE_ORIGINS`, `DATABASE_…` (five lines, the host names them), email access, and `NUM_PROXIES`: how many servers the host puts in front (usually 1; 0 when the product is reached directly). `DEBUG` and `HSTS_SECONDS` stay empty.
    Limits like "10 an hour" are counted in the memory of each worker of `gunicorn`: with 3 workers up to three times as many get through. That matters (a login, something that costs money) → a shared cache (`CACHES`, with the database) as a `D..` row.
    **Prove it** at the real address: call a limited address too often → 429, also when the call brings a made-up `X-Forwarded-For`. `/api/docs` answers 404.
 3. **Start:** `pip install -r requirements.lock`, `python manage.py migrate`, `python manage.py collectstatic --noinput`, `gunicorn NAME_api.wsgi`. HTTPS in front of it. `/api/health` answers `{"status": "ok"}`.
 4. **Email:** its own sender address; SPF and DKIM at the domain, else mail lands in spam. Send one real mail to two different providers.
-5. **Backup** every night to another place: `sqlite3 db.sqlite3 ".backup copy.sqlite3"`, plus uploaded files. **Restore it once** and look at the data; a backup that was never restored doesn't count.
+5. **Backup** every night to another place: `pg_dump --format=custom` with the tool of the same version, plus uploaded files. **Restore it once** and look at the data; a backup that was never restored doesn't count.
 6. **Office page:** the owner logs in with a long password of their own; nobody shares a login. **Prove the limit** at the real address with a made-up name: the sixth wrong password answers 429.
 7. **Personal data:** the scheduled command that deletes old data runs; the contract about data processing with the host is the owner's.
 8. **Watching:** a free check that calls `/api/health` and mails the owner; where the log can be read.

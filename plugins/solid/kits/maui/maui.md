@@ -61,7 +61,7 @@ Texts in a view-model: `Localizer.Get("Key")`, with values `Localizer.Format("Ke
   `MaterialIcons`. `Button` and `Entry` bring their own heights and borders: set them in `Styles.xaml` so that they are those of the design.
 
 ## Data
-- On the phone: a `D..` row (`Preferences` for settings; SQLite for lists). Changes of the table shape are numbered steps that never delete data.
+- On the phone: `Preferences` for settings, SQLite for lists (the package is a `D..` row), passwords and login keys only in `SecureStorage`. The tables have a version; each change is a numbered step that never deletes data, with a test that opens the data of the version before.
 - Server: one service per area, `HttpClient` from `ResilientHttp.Create()`. An answer with an `error_code` becomes a sentence from the spec. Keys inside an app can be read by anybody; real secrets stay on the server.
 - Login tokens: `SecureStorage`. Never log personal data, full addresses or tokens.
 

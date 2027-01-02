@@ -1,6 +1,7 @@
 """python tests/ci_run.py <kit> <part> [job suffix]: in a fresh copy of a project, does the commands of kits/<kit>/ci.yml one after the other, as GitHub would in the owner's project.
 What `uses:` brings (Node, Python, .NET, Java) must be there already. Started by test.yml."""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,7 +26,7 @@ for step in yaml.safe_load(text)[part + suffix]["steps"]:
         continue
     begun = time.time()
     print("::group::" + step["run"].splitlines()[0], flush=True)
-    code = subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], cwd=step.get("working-directory", "."), env=env).returncode
+    code = subprocess.run([shutil.which("bash"), "-eo", "pipefail", "-c", step["run"]], cwd=step.get("working-directory", "."), env=env).returncode
     print("::endgroup::")
     print(f"{'ok  ' if code == 0 else 'BAD '} {time.time() - begun:.0f}s {step['run'].splitlines()[0]}", flush=True)
     failed |= code != 0

@@ -35,7 +35,7 @@ Who may import whom: `views` → `viewModels` → `repositories` → `services` 
 - **Memory:** every controller, focus node, timer and subscription is kept in a field and closed in `dispose()`/`close()`.
 
 ## Data
-- Local storage and API client: decided per project in PLAN.md (decision row). Changes of its shape are numbered steps that never delete data.
+- On the phone: small settings in `shared_preferences`, lists in SQLite, passwords and login keys only in the phone's safe store (`flutter_secure_storage`); each package is a `D..` row, the API client too. The tables have a version; each change is a numbered step that never deletes data, with a test that opens the data of the version before.
 - **Shared between phones** → the app needs a hosted service (e.g. Firebase or Supabase, both with an official Flutter package), as a
   `D..` row with its cost. Who may read and write what is enforced by the service, never only in the app, and has its own tests.
   Two people grabbing the same thing at once is decided by the service too (transaction or unique key).

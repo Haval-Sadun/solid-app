@@ -19,6 +19,8 @@ ok "$1: check" "$(result sh tool/check.sh $folder)" green
 ok "$1: remembered" "$(result sh tool/check.sh $folder; grep -c 'green before' "$log")" "green
 1"
 if [ "$1" = django ]; then
+  ok "$1: no way back to SQLite" "$(grep -rl sqlite backend --include='*.py' --exclude-dir=.venv | tr '\n' ' ')$(sed -i.old '/DATABASE_PORT/d' backend/.env; sh tool/check.sh backend 2>&1 | grep -c 'DATABASE_PORT is missing' | sed 's/[1-9][0-9]*/said/'; mv backend/.env.old backend/.env)" said
+  (cd backend && sh kit.sh stop); ok "$1: the database was off: the tests start it" "$(result sh tool/try.sh backend tests/test_health.py)" green
   python=backend/.venv/bin/python; if [ -d backend/.venv/Scripts ]; then python=backend/.venv/Scripts/python.exe; fi
   https() { (cd backend && DEBUG=0 HSTS_SECONDS=$1 DJANGO_SETTINGS_MODULE=water_api.settings "../$python" -c 'from django.conf import settings as s; print(s.SECURE_HSTS_SECONDS, s.SECURE_HSTS_INCLUDE_SUBDOMAINS, s.SECURE_HSTS_PRELOAD)' | tr -d '\r'); }
   ok "$1: HTTPS is asked for one hour at first, never for other sites" "$(https '') $(https 31536000)" '3600 False False 31536000 False False'
@@ -31,5 +33,21 @@ if [ -n "$CI_RUN" ]; then
   case $1-$(uname) in *-Linux) job= ;; maui-MINGW*) job=_windows ;; flutter-Darwin) job=_iphone ;; *) job=none ;; esac
   if [ "$job" != none ]; then git clone -q . copy && (cd copy && "$CI_RUN" "$plugin/../../tests/ci_run.py" "$1" $folder $job) || failed=1; fi
 fi
+if [ "$1" = django ]; then # a product from before, still on SQLite, gets the new checks and stays green
+  (cd backend && sh kit.sh stop && "../$python" - <<'END'
+import re
+from pathlib import Path
+
+place = Path('water_api/settings.py')
+old = 'DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}\n'
+place.write_text(re.sub(r'DATABASES = \{.*?\n\}\n', lambda _: old, place.read_text('utf8'), flags=re.S), 'utf8')
+place = Path('manage.py')
+place.write_text(re.sub(r'    import database\n\n|    if settings.*?start\(\)[^\n]*\n|    from django.conf import settings\n', '', place.read_text('utf8'), flags=re.S), 'utf8')
+place = Path('.env')
+place.write_text(''.join(line for line in place.read_text('utf8').splitlines(True) if 'DATABASE' not in line), 'utf8')
+END
+  )
+  ok "$1: an older product on SQLite stays as it is" "$(result sh "$plugin/setup.sh" --update) $(result sh tool/check.sh $folder) $(grep -c sqlite3 backend/water_api/settings.py)" 'green green 1'
+  for one in backend copy/backend; do if [ -d $one ]; then (cd $one && "$work/$python" database.py stop > /dev/null 2>&1); fi; done; fi
 cd / && rm -rf "$work" "$log"
 exit $failed
