@@ -29,7 +29,7 @@ mkdir -p "$far/shop/caddy"; chmod 755 "$far/shop/caddy"; echo local_certs > "$fa
 printf 'SECRET_KEY=%s\nALLOWED_HOSTS=shop.localhost\nDATABASE_NAME=shop\nDATABASE_USER=shop\nDATABASE_PASSWORD=%s\n' "$(od -An -N40 -tx1 /dev/urandom | tr -d ' \n')" "$word" > "$far/shop/.env"; chmod 600 "$far/shop/.env"
 echo 'owner@shop.example shop' > backend/deploy/server
 
-save() { git add -A && git -c core.hooksPath=/dev/null commit -qm "$1"; }
+save() { git add -A && git -c core.hooksPath=/dev/null commit -qm "$1" > /dev/null; }
 upload() { # the first call shows, the second one is the yes
   sh tool/upload.sh backend > "$log" 2>&1 || return 1
   code=$(sed -n 's/.*--yes //p' "$log"); sh tool/upload.sh backend --yes "$code" > "$log" 2>&1; result=$?

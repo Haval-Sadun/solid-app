@@ -51,6 +51,8 @@ What a check doesn't cover it says itself, and it goes into "Manual checks" of `
 | `packages` | Prints the packages that the conventions don't already name; each needs a line in `PLAN.md` |
 | `pictures [s01 …]` | Saves the real screens as `../build/look/app/<id as in the preview>.png`; double size → write `2` into `../build/look/app/scale` |
 
+| `package` · `publish` · `look` · `back` · `status` | Only if the kit can bring its part online; started by `tool/upload.sh` with `PACKAGE` (a folder for the finished thing), `VERSION`, `COMMIT`, `SINCE` (the tag that is online). `publish`: 0 = online, 7 = online but the owner must decide, 8 = now in the hands of the owner (stores), 9 = not known, else the old one stays. `number` and `raise`: only a kit whose product holds its own number |
+
 - `STATE` is set for `check`, `try` and `pictures`: one number for all files as they are now, or empty. A kit may keep a result under it (as `web` does with its pages), never when it is empty.
 - A name that only the owner knows stands as `NAME` in the paths of `files/`; `kit.sh update` puts the real one in, only under such paths, never in the product's own files.
 - **Also to extend for a new kit:** the list of package files at the end of `project/tool/review.sh` (a change there asks for a test build), the commands in `settings-for-apps.json`, `tests/kit_test.sh`, and the list of kits in `.github/workflows/test.yml`.

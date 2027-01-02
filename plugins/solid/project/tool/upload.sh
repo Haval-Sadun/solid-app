@@ -98,17 +98,17 @@ for part in $parts; do
   VERSION=$(awk -v part="$part" '$1 == part { print $2 }' build/package.txt); export VERSION
   if [ -z "$VERSION" ]; then echo "$part was not shown"; exit 1; fi
   kit "$part" publish; result=$?
-  if [ $result = 0 ]; then
-    if kit "$part" look; then
+  if [ $result = 0 ] || [ $result = 8 ]; then # 8 = in the owner's hands now, there is nothing to look at yet
+    if [ $result = 8 ] || kit "$part" look; then
       if ! git rev-parse -q --verify "refs/tags/$part-v$VERSION" > /dev/null; then git tag -a "$part-v$VERSION" -m "$part $VERSION online, package $yes"; fi
-      note "$part" "v$VERSION ($COMMIT)"; echo "$part: v$VERSION IS ONLINE"; continue
+      if [ $result = 8 ]; then note "$part" "v$VERSION ($COMMIT), handed to the owner"; echo "$part: v$VERSION IS IN THE OWNER'S HANDS"; else note "$part" "v$VERSION ($COMMIT)"; echo "$part: v$VERSION IS ONLINE"; fi; continue
     fi
     echo "$part: it does not work as it should. The version before comes back."
     kit "$part" back auto || echo "$part: IT DID NOT COME BACK BY ITSELF: the owner decides now."
   elif [ $result = 7 ]; then echo "$part: it is online, but something is wrong, and people may have entered something already. ASK THE OWNER: repair it, or go back and lose that (--back lose)."
   elif [ $result = 9 ]; then echo "$part: nobody knows yet how it ended: --status tells it"
   else echo "$part: NOT ONLINE, the version before stays."; fi
-  rest=$(echo "$parts" | sed "1,/^$part\$/d"); if [ -n "$rest" ]; then echo "Not started: $(echo $rest)"; fi
+  rest=$(echo "$parts" | awk -v part="$part" 'after; $0 == part { after = 1 }'); if [ -n "$rest" ]; then echo "Not started: $(echo $rest)"; fi
   exit 1
 done
 rm -rf build/package build/package.txt

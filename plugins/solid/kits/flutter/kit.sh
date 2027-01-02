@@ -31,5 +31,19 @@ case $1 in
     elif [ -d test/views ]; then flutter test --no-pub --dart-define=PICTURES=true --reporter failures-only test/views; failed=$?; fi
     if [ -d build/pictures ]; then cp build/pictures/*.png ../build/look/app/ && echo 2 > ../build/look/app/scale; fi
     exit ${failed:-0} ;;
+  number) sed -nE 's/^version: *([0-9.]+)\+.*/\1/p' pubspec.yaml | tr -d '\r' ;;
+  raise) awk -F'[ .+]+' '/^version:/ { $0 = "version: " $2 "." $3 "." $4 + 1 "+" $5 + 1 } { print }' pubspec.yaml > pubspec.new && mv pubspec.new pubspec.yaml ;;
+  package) # the signed file for Google Play, and one to try on a phone over the version before
+    cd .. && . tool/phone.sh && cd - > /dev/null || exit 1
+    id=$(sed -nE 's/.*applicationId *=? *"([^"]+)".*/\1/p' android/app/build.gradle* | head -1); signing "$id" || exit 1
+    if [ -n "$SINCE" ] && [ "$(git show "$SINCE:./pubspec.yaml" | sed -n 's/^version:.*+//p' | tr -d '\r')" -ge "$(sed -n 's/^version:.*+//p' pubspec.yaml | tr -d '\r')" ]; then echo 'pubspec.yaml: the number behind the + must be higher than last time'; exit 1; fi
+    for kind in appbundle apk; do
+      env "ORG_GRADLE_PROJECT_android.injected.signing.store.file=$store" "ORG_GRADLE_PROJECT_android.injected.signing.store.password=$(cat "$password")" "ORG_GRADLE_PROJECT_android.injected.signing.key.alias=$alias" "ORG_GRADLE_PROJECT_android.injected.signing.key.password=$(cat "$password")" flutter build $kind --release > build-release.log 2>&1 || { tail -30 build-release.log; rm -f build-release.log; exit 1; }
+    done; rm -f build-release.log
+    cp build/app/outputs/bundle/release/app-release.aab "$PACKAGE/$id-$VERSION.aab" && cp build/app/outputs/flutter-apk/app-release.apk "$PACKAGE/$id-$VERSION-try.apk" && signed "$PACKAGE/$id-$VERSION.aab" || exit 1
+    echo "Before the yes: $id-$VERSION-try.apk (build/package) on a phone over the version before. It starts, and the data is still there?" ;;
+  publish) cd .. && . tool/phone.sh && cd - > /dev/null || exit 1
+    for file in "$PACKAGE"/*.aab "$PACKAGE"/*-try.apk; do hand_over "$file" ''; done
+    echo 'The owner uploads the .aab in the Play Console: Test and release, internal test. Later from there to a small share of people, then to all. A phone app can not be taken back: repaired is forward.'; exit 8 ;;
   *) echo "Not known: $1"; exit 64 ;;
 esac

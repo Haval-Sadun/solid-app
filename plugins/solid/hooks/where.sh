@@ -30,6 +30,9 @@ fi
 if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents and has them approved together
   if [ "$next" = /solid:new ] || { [ "$(status DESIGN.md)" != APPROVED ] && [ "$(status PLAN.md)" != APPROVED ]; }; then next=/solid:adopt; elif [ -z "$row" ] && [ "$next" = /solid:build ]; then fact='Everything in the plan is built. Write your wish, or what is wrong, behind the command.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
 fi
+# A server gets security updates only by an upload.
+online=$(sed -n 's/^- `\(.*\)` online: .*, \([0-9]*\)-\([0-9]*\)-\([0-9]*\)$/\1 \2 \3 \4/p' PLAN.md 2>/dev/null | while read -r part year month day; do if grep -q '^# kit=django' "$part/kit.sh" 2>/dev/null && [ "$(date "+%Y %m %d" | awk -v y="$year" -v m="$month" -v d="$day" '{ print int(($1 - y) * 365.25 + ($2 - m) * 30.44 + $3 - d) }')" -gt 35 ]; then echo "$part"; fi; done)
+if [ -n "$online" ]; then extra="$extra The server ($online) got no update for over a month: go-live.md of its kit, Updates."; fi
 # Older checks, or an older plugin than the one the project was last brought up to date with.
 if [ -f tool/kit.sum ]; then # before the first part is set up there is nothing to update
   here=$(tr -d '\r' 2>/dev/null < tool/version); now=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$(dirname "$0")/../.claude-plugin/plugin.json")

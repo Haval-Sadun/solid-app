@@ -12,4 +12,4 @@ Stop the program you started before you change a file, check or commit: it uses 
    Then end with this, in the owner's language, as the last thing of the message: "✅ Piece <row number>, <what it is>, is finished and saved: <n> of <all> done. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go` for the next piece: <what it is>." (Count the rows of the build order in PLAN: `done`, and all that are not `dropped`.)
    Two or more rows are left and "Reference feature" is filled in → add one sentence: with `/solid:build all` the next pieces are built and saved one after the other, and you only ask when you need them.
    You cannot run `/clear` yourself. The owner says "go on" without it → do what they want, without asking again.
-4. No row left → the go-live checklist in PLAN.md, with the owner, one step per message; `kits/<kit>/go-live.md` of this plugin says how.
+4. No row left → the go-live checklist in PLAN.md, with the owner, one step per message; `kits/<kit>/go-live.md` of this plugin says how. Several parts: all in one call, `sh tool/upload.sh <part> <part>`; it starts with the server.

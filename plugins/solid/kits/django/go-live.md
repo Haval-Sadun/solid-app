@@ -8,7 +8,9 @@ Before anything else: `sh tool/secrets.sh --history`. A key is found → the own
 
 `settings.py` has no `HSTS_SECONDS` or no `axes` → a project from before 0.9: first a row "Safer settings" that takes both over from `kits/django/start/` of this plugin (settings, `core/caller.py`, `tests/test_office_login.py`, `requirements.txt`, `migrate`).
 
-1. **Where:** offer two or three hosts that suit the owner's country, with price, who looks after updates, and where the data lies. It has PostgreSQL in the main version that `database.py` names, or a newer one with a test run on it. (An older product on SQLite needs a disk that stays.)
+1. **Where:** two ways, with the price of today, who looks after updates, and where the data lies.
+   **A: a small server of their own:** cheap, one product on it, and solid does the uploads, backups and the way back by itself → `server.md` beside this file, then "Every upload". Points 2, 3 and 5 are done by it.
+   **B: a host that runs it all:** dearer, nobody looks after a server; uploads go by the host's own way, points 2, 3 and 5 by hand. It has PostgreSQL in the main version that `database.py` names, or a newer one with a test run on it. (An older product on SQLite needs a disk that stays.)
 2. **Settings** at the host, typed in by the owner: `SECRET_KEY` (new, long, only there), `ALLOWED_HOSTS`, `WEBSITE_ORIGINS`, `DATABASE_…` (five lines, the host names them), email access, and `NUM_PROXIES`: how many servers the host puts in front (usually 1; 0 when the product is reached directly). `DEBUG` and `HSTS_SECONDS` stay empty.
    Limits like "10 an hour" are counted in the memory of each worker of `gunicorn`: with 3 workers up to three times as many get through. That matters (a login, something that costs money) → a shared cache (`CACHES`, with the database) as a `D..` row.
    **Prove it** at the real address: call a limited address too often → 429, also when the call brings a made-up `X-Forwarded-For`. `/api/docs` answers 404.
@@ -22,6 +24,9 @@ Before anything else: `sh tool/secrets.sh --history`. A key is found → the own
 10. **Updates:** security updates of Django every month: `sh kit.sh lock --upgrade` in the server's folder, `sh tool/check.sh`, commit, then "Every upload".
 
 ## Every upload (the first one too)
+**Way A:** `sh tool/upload.sh backend` shows what would go online and why not, if something is missing. Tell the owner in everyday words, with whether visitors see the friendly page for a minute, and ask: "Shall I put this online now?" Only a clear yes, for this one time → the command it printed. It says ASK THE OWNER → explain both ways and wait. `--status` tells how it stands, `--back` brings the version before. Broken → `/solid:fix` for the cause afterwards.
+
+**Way B:**
 1. Before: a backup of the data, and a way back to the version that runs now; note it in `PLAN.md` section 8.
 2. `sh tool/check.sh` green and everything committed, upload, `migrate`. The owner says when; note the date in section 8.
 3. `/api/health` at the **real address**, then one real call that changed, and the office page. Look at the log. Again after about ten minutes.

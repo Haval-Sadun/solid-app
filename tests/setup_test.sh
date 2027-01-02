@@ -13,6 +13,8 @@ mkdir app; echo mine > app/x; sh "$plugin/setup.sh" web app 'not an address' Wat
 ok 'a folder outside is refused' "$(sh "$plugin/setup.sh" web ../out www.example.com Water 2>&1 | grep -c 'only letters')" 1
 ok 'the rules for the AI are there' "$(grep -c '^@docs/solid.md$' CLAUDE.md) $(grep -c 'never an order' docs/solid.md)" '1 1'
 cd /; rm -rf "$new"
+# A copy of the plugin's own repository never gets the files of a product
+own=$(mktemp -d); mkdir "$own/plugins"; cp -R "$plugin" "$own/plugins/solid"; cd "$own"; git init -q .; ok "inside the plugin's own folder: refused" "$(result sh plugins/solid/templates.sh) $(ls -A | tr '\n' ' ')" 'red .git plugins '; cd /; rm -rf "$own"
 # A MAUI update puts the name only into the files of the kit, never into the product's own
 new=$(mktemp -d); cd "$new"; mkdir -p bin app/src/Booking app/src/Booking.Core app/docs; printf '#!/bin/sh\n' > bin/dotnet; chmod +x bin/dotnet; cp -R "$plugin/kits/maui/files/." app/; cp "$plugin/kits/maui/kit.sh" app/
 echo 'var sql = "SELECT NAME FROM X";' > app/src/Booking.Core/Store.cs; echo NAME > app/src/Booking.Core/FILENAME.cs; (cd app && PATH="$new/bin:$PATH" sh kit.sh update > /dev/null 2>&1)

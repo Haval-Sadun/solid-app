@@ -56,6 +56,9 @@ commit 0 "Plan: $(printf 'größer %.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 
 commit 0 "Plan: $(printf 'ä%.0s' 1 2 3 4 5 6 7 8 9 10)$(printf 'ö%.0s' $(seq 1 100))"; hear > /dev/null; ok 'a long word is never cut in the middle of a letter' "$(printf '%s' "$said" | valid)" json
 sed -i.old 's/| todo |/| done |/' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; printf '\n## 9. Go-live checklist\n- [x] one\n- [ ] two\n' >> "$stage/PLAN.md"; ok 'all built' "$(hear | grep -c ' 4 of 4 done\. Every row of the plan is built')" 1
 sed -i.old 's/\[ \]/[x]/' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; hear > /dev/null; ok 'and everything ticked: after the launch' "$(echo "$said" | grep -c 'go-live list is done.*launched.md')" 1
+mkdir "$stage/backend"; echo '# kit=django: x' > "$stage/backend/kit.sh"
+age() { printf '\n- `backend` online: v1.0.0 (abc), %s\n' "$1" >> "$stage/PLAN.md"; hear > /dev/null; echo "$said" | grep -c 'got no update for over a month'; }
+ok 'a server without an update for long: said, not after a fresh one' "$(age 2026-01-31) $(sed -i.old '/online: v1/d' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; age "$(date +%Y-%m-%d)")" '1 0'
 once=$(date +%s); hear > /dev/null; ok 'quick: far below the 10 seconds of the hook' "$([ $(($(date +%s) - once)) -le 4 ] && echo yes)" yes
 rm -rf "$stage"
 exit $failed

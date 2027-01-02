@@ -21,5 +21,7 @@ case $1 in
   theme) ;; # its look is described, not compared
   packages) ;; # those that were there are no decision; new ones are, see docs/own.md
   pictures) echo 'No automatic pictures in a project that was there before. Compare the texts, colours and sizes in the code with DESIGN.md, and put "look at <screen>" into the manual checks of your report.' ;;
+  package) git archive --format=tar HEAD | git hash-object --stdin > "$PACKAGE/commit.txt"; echo 'It goes the way docs/own.md names under "upload it".' ;;
+  publish) echo 'Now go the way docs/own.md names, step by step, and look at the real place.'; exit 8 ;;
   *) echo "Not known: $1"; exit 64 ;;
 esac

@@ -33,6 +33,32 @@ if [ -n "$CI_RUN" ]; then
   case $1-$(uname) in *-Linux) job= ;; maui-MINGW*) job=_windows ;; flutter-Darwin) job=_iphone ;; *) job=none ;; esac
   if [ "$job" != none ]; then git clone -q . copy && (cd copy && "$CI_RUN" "$plugin/../../tests/ci_run.py" "$1" $folder $job) || failed=1; fi
 fi
+package() { # package <part> [<tag that is online>]: what tool/upload.sh would bring online
+  rm -rf "$work/build/package"; mkdir -p "$work/build/package/$1"; (cd "$1" && PACKAGE=$work/build/package/$1 VERSION=1.0.0 COMMIT=abc SINCE=$2 sh kit.sh package); }
+here=$1-$(uname -s | cut -c1-5)
+if [ "$1" = web ]; then
+  echo 'ssh a@example.com /www' > web/deploy/place
+  ok "web: the package for the upload" "$(result package web) $(cat build/package/web/site/version.txt) $(ls build/package/web/site | grep -cE '^(index|404).html$')" 'green 1.0.0 abc 2'
+fi
+if [ "$1" = django ]; then
+  echo 'a@example.com shop' > backend/deploy/server; git tag -a app-v1.0.0 -m x
+  ok "django: no call is gone" "$(result package backend app-v1.0.0) $(grep -c BREAKS "$log")" 'green 0'
+  sed -i.old 's/^@router.get("\/health")/@router.get("\/healthy")/' backend/water/endpoints/health.py; rm backend/water/endpoints/health.py.old; git -c core.hooksPath=/dev/null commit -qam gone
+  ok "django: a call that the app on the phones still needs" "$(result package backend app-v1.0.0) $(grep -c 'GET /api/health is gone' "$log")" 'green 1'
+  git reset -q --hard HEAD~1
+fi
+# The finished apps, only at GitHub: the key goes into the home folder
+if [ -n "$GITHUB_ACTIONS" ] && { [ "$here" = flutter-Linux ] || [ "$here" = maui-Linux ]; }; then
+  printf 'a secret word 1\na secret word 1\n' | sh tool/phone.sh key com.example.water > "$log" 2>&1
+  ok "$1: signed with the owner's key, and one to try" "$(result package app) $(ls build/package/app | tr '\n' ' ')$(grep -c 'secret word' "$log")" 'green com.example.water-1.0.0-try.apk com.example.water-1.0.0.aab 0'
+  before=$(cd app && sh kit.sh number); (cd app && sh kit.sh raise); ok "$1: the next number" "$before $(cd app && sh kit.sh number)" "$(if [ "$1" = flutter ]; then echo '1.0.0 1.0.1'; else echo '1.0 1.1'; fi)"; git checkout -q app
+fi
+if [ -n "$GITHUB_ACTIONS" ] && [ "$here" = maui-MINGW ]; then
+  mkdir -p app/deploy; echo windows > app/deploy/place
+  ok "maui: the version for Windows" "$(result package app) $(ls build/package/app)" 'green Water-1.0.0-windows.zip'
+  unzip -q build/package/app/*.zip -d build/try && (cd build/try/Water && env -u DOTNET_ROOT ./Water.exe > /dev/null 2>&1 & program=$!; sleep 15; if kill -0 $program 2> /dev/null; then echo runs; kill $program; else echo ended; fi) > "$log" 2>&1
+  ok "maui: unpacked it starts and goes on running" "$(tail -1 "$log")" runs
+fi
 if [ "$1" = django ]; then # a product from before, still on SQLite, gets the new checks and stays green
   (cd backend && sh kit.sh stop && "../$python" - <<'END'
 import re

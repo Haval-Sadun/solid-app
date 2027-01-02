@@ -87,6 +87,10 @@
     ],
     "deny": [
       "Read(**/.env)",
+      "Read(~/.signing/**)",
+      "Bash(*.signing/*)",
+      "Bash(sh tool/phone.sh*)",
+      "PowerShell(sh tool/phone.sh*)",
       "Bash(*docker compose config*)",
       "PowerShell(*docker compose config*)",
       "Bash(*docker inspect*)",

@@ -34,6 +34,8 @@ case $1 in
     npm audit --omit=dev --json > build-holes.json; sh kit.sh packages > build-own.txt
     node -e 'const fs = require("fs"), own = fs.readFileSync("build-own.txt", "utf8").split(/\s+/), all = JSON.parse(fs.readFileSync("build-holes.json", "utf8")).vulnerabilities; if (!all) { console.log("npm audit gave no answer"); process.exit(1) }; const names = Object.keys(all), red = names.filter(name => /^(vue|vue-router|@vue\/.*)$/.test(name) || own.includes(name)); console.log(`Only for building, no hurry: ${names.filter(name => !red.includes(name)).join(", ") || "none"}`); if (red.length) console.log(`In the product: ${red.join(", ")}`); process.exitCode = red.length ? 1 : 0'; result=$?
     rm -f build-holes.json build-own.txt; exit $result ;;
+  pages) pages ;;
+  package | publish | look | back | status) sh deploy/send.sh "$@" ;; # for tool/upload.sh
   pictures)
     shift
     pages || exit 1

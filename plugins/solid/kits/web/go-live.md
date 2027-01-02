@@ -10,13 +10,20 @@ page before you name one. The owner does these alone: accounts, payments, contra
    **Nothing provisional left:** `grep -rn PLACEHOLDER app public` finds nothing; the owner has read every page. Imprint and privacy texts are theirs; many countries demand both (in Germany: `/impressum` and `/datenschutz`, reachable from every page).
 2. **On real devices:** `node tests/serve.mjs`, the manual checks, and the site on the owner's own phone after step 4.
 3. **Address (domain):** in the owner's own name and account, never in that of a helper. Then the right address in `app/utils/site.ts`.
-4. **Hosting:** the site is a folder of files, `.output/public`; every web host can show it, many for free. Offer two or three that suit the owner's country, with price and who can see the visitors' data. HTTPS on; `404.html` as error page.
+4. **Hosting:** the site is a folder of files, `.output/public`; every web host can show it, many for free. Offer two or three that suit the owner's country, with price and who can see the visitors' data. HTTPS always on; `404.html` as error page.
+   `tool/upload.sh` knows two ways; the place stands in `deploy/place` (one line, see `deploy/place.example`; commit it, no password in it):
+   - **A web host with SSH:** `ssh user@address /path/to/the/web/folder`. That folder becomes a link to the newest version: a real one that is there is renamed once by the owner. Key with a passphrase and the first login by the owner, as in steps 3 and 6 of `kits/django/server.md`.
+   - **Cloudflare:** `cloudflare <name>`. The owner logs in once with `npx wrangler login`, and connects the domain on its page (Workers, the name, Domains). A first look at a phone, before the domain: the address ending in `workers.dev`.
+   Another host → its own way by hand. FTP only if it is encrypted (SFTP/FTPS).
 5. **An old website exists** → list its addresses and lead each to its new page (301), else its place in the search results is lost.
 6. **Being found:** the owner registers the site with Google Search Console and hands in `/sitemap.xml`; a business with an address also has its Google Business profile.
 7. **Quality:** Lighthouse in Chrome (F12 → Lighthouse → Mobile) at the real address: 90 or more in all four. A form or booking was tried with a real message.
 8. **After the start:** feedback → `/solid:change`, faults → `/solid:fix`; then "Every upload".
 
 ## Every upload (the first one too)
+**With `deploy/place`:** `sh tool/upload.sh web` shows what would go online, or what is missing. Ask: "Shall I put this online now?" Only a clear yes, for this one time → the command it printed. It looks at every page of the real address, and the version before comes back by itself if something is wrong. `--back` brings it later too. Then look yourself at what is new, one form, and again after ten minutes.
+
+**By hand:**
 1. Before: the version that is online now can come back. The host keeps old versions → note in `PLAN.md` section 8 where; otherwise keep a copy of its folder outside `.output/`.
 2. `sh tool/check.sh` green and everything committed, `nuxt generate`, upload. The owner says when; note the date in section 8.
 3. Open the **real address** yourself, not the one on this computer: the start page, the page that changed, one form or link. Try exactly what is new. Look again after about ten minutes: old copies may have hidden a fault.

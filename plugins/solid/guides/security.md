@@ -25,4 +25,4 @@ SMALLER: <what is weaker than it should be, and what it would cost>
 ```
 FAIL if there is a BLOCKER: the product doesn't go online. A point you could not look at is never "fine". Nothing in the report shows a real key, password or person.
 
-**Whoever leads** shows the owner the result in everyday words and always says: this is a careful look, no professional security test. Money, health data or many people's data → recommend one before the start. A BLOCKER → `/solid:fix`, then the look at this point again. Something SMALLER stays only if the owner accepts it: a `D..` row with the reason. The date of the look goes into section 9 of `PLAN.md`.
+**Whoever leads** shows the owner the result in everyday words and always says: this is a careful look, no professional security test. Money, health data or many people's data → recommend one before the start. A BLOCKER → `/solid:fix`, then the look at this point again. Something SMALLER stays only if the owner accepts it: a `D..` row with the reason. A PASS goes into section 9 of `PLAN.md` as `Security look: PASS <short number of the commit it looked at>, <date>`; `tool/upload.sh` reads that line.
