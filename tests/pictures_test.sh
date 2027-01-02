@@ -69,6 +69,15 @@ look "$good$(for size in 12 14 18 20 28 32; do echo "<p style=\"font-size:${size
 look "$good</div><div class=\"phone large\"><p style=\"font-size:17px;margin:8px\">x</p>"; ok 'look, quiet: the sizes of a page with large text' "$(cat build/out.txt)" ''
 look "$good<i class=\"icon\">home</i>"; ok 'look, found: an icon name the font does not know' "$(grep -c '"home" is no icon' build/out.txt) $(wc -l < build/out.txt | tr -d ' ')" '1 1'
 look "$good<i class=\"icon\">home_baseline</i>"; ok 'look, quiet: a real icon' "$(cat build/out.txt)" ''
+field() { look "$good<input placeholder=\"Name\" style=\"display:block;height:48px;margin:8px;font-size:16px;$1\">"; }
+field 'background:#fff;border:1px solid #d9d3c8'; ok 'look, found: the edge of a field is faint' "$(grep -c 'the field "Name" has an edge.*contrast 1.4' build/out.txt) $(wc -l < build/out.txt | tr -d ' ')" '1 1'
+field 'background:#fff;border:1px solid #767676'; ok 'look, quiet: a clear edge' "$(cat build/out.txt)" ''
+field 'background:#fff;border:0;border-bottom:1px solid #767676'; ok 'look, quiet: a field with a line below' "$(cat build/out.txt)" ''
+look "$good<div style=\"margin:8px;border:1px solid #767676\"><input placeholder=\"Name\" style=\"height:48px;border:0;background:none;font-size:16px\"></div>"; ok 'look, quiet: the edge is around the field' "$(cat build/out.txt)" ''
+pair() { look "$good<div style=\"margin:8px\"><button aria-pressed=\"true\" style=\"$1\">$2One of it</button><button aria-pressed=\"false\" style=\"background:#fff\">Two of it</button></div>"; }
+pair 'background:#dce9fb' ''; ok 'look, found: the chosen one differs only by a soft colour' "$(grep -c '"One of it" is chosen, but looks almost like "Two of it": contrast 1.2' build/out.txt)" 1
+pair 'background:#1565c0;color:#fff' ''; ok 'look, quiet: chosen with a strong colour' "$(cat build/out.txt)" ''
+pair 'background:#dce9fb' '<i class="icon">check_baseline</i>'; ok 'look, quiet: chosen with a tick' "$(cat build/out.txt)" ''
 look "$good<button class=\"main\">Share it</button>"; ok 'look, found: two main buttons' "$(grep -c '2 main buttons ("Drink a glass", "Share it")' build/out.txt)" 1
 look "$good<div style=\"position:absolute;inset:0;background:#0008\"></div><div style=\"position:absolute;top:200px;left:16px;background:#fff\"><button class=\"main\">Delete it</button></div>"; ok 'look, quiet: a dialog above the main button' "$(grep -c 'main buttons' build/out.txt)" 0
 look "$good<button style=\"width:100px;padding:0;white-space:nowrap\">Reservieren</button>"; ok 'look, found: no room for longer words' "$(grep -c '"Reservieren" has no room' build/out.txt)" 1

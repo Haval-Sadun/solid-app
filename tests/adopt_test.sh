@@ -47,9 +47,9 @@ mkdir spec; echo 'exit 1' > spec/x_test.sh; ok 'a changed test in spec/ is seen'
 ok 'one test file' "$(result sh tool/try.sh solid test/bread_test.sh)" green
 sh tool/review.sh > /dev/null; ok 'the review shows the product, not the kit' "$(grep -c '^diff.*test/cake' build/review.md) $(grep -c '^diff.*tool/' build/review.md)" '1 0'
 ok 'pictures: a word instead of an error' "$(result sh tool/look.sh s01)" green
-pictures='tool/browser.sh tool/photo.sh tool/look.html tool/lines.html tool/drawing.html'
+pictures='tool/browser.sh tool/photo.sh tool/look.html tool/lines.html tool/drawing.html tool/words.js tool/changes.sh tool/changes.html'
 ok 'no tools for pictures' "$(ls $pictures 2>/dev/null | wc -l | tr -d ' ')" 0
-mkdir design; echo x > design/preview.html; sh "$plugin/setup.sh" --update > /dev/null; ok 'they come with the first drawing' "$(ls $pictures | wc -l | tr -d ' ')" 5
+mkdir design; echo x > design/preview.html; sh "$plugin/setup.sh" --update > /dev/null; ok 'they come with the first drawing' "$(ls $pictures | wc -l | tr -d ' ')" 8
 rm -r design; sh "$plugin/setup.sh" --update > /dev/null; ok 'and go again without one' "$(ls $pictures 2>/dev/null | wc -l | tr -d ' ')" 0
 ok 'the start message' "$(sh "$plugin/hooks/where.sh" . | grep -c 'Everything in the plan is built')" 1
 sed -i.bak '1,6s/Status: APPROVED/Status: DRAFT/' SPEC.md; ok 'an open wish leads back to change' "$(sh "$plugin/hooks/where.sh" . | grep -c 'comes next is /solid:change\.')" 1; mv SPEC.md.bak SPEC.md

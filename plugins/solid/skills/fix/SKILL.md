@@ -23,7 +23,7 @@ Take the smallest that fits. It turns out bigger on the way → go up one size, 
 **Tiny:** a typing mistake, a text that says something else than the spec, a colour, size or space that differs from `DESIGN.md`. No logic, no new wording to decide, at most 2 product files (the same text in several languages counts as one). Never a price, a legal text, a login, or anything about personal or stored data.
 1. Search for the old text or value in the whole project, in one search, and read only the lines around it.
 2. Change it everywhere it is wrong, in one message: the product, and the same typing mistake in the tests, `SPEC.md`, `DESIGN.md` and the drawing. Send `sh tool/check.sh` in the same message, after the changes, **in the background** (`run_in_background`): nobody waits for it. Red → look why; not because of a text or value → go up one size.
-   A colour, size or space was changed → also `sh tool/look.sh <screen>`, and open that one picture.
+   A colour, size or space was changed → also `sh tool/look.sh <screen>`: read what it says differs, and open that one picture once.
 3. Don't wait for the check: show the line before and after at once, say that the check is still running, and ask "Commit?" once, as in step 8 below, with the message `polish: <what>`. Their yes counts for when it is green: save then, without asking again. Red: nothing is saved, whatever they said. No row in the feedback log, no review, no other step of this file.
 
 **"I fixed it myself"** (the owner changed files by hand) → `sh tool/review.sh` and read `build/review.md`, then `sh tool/check.sh`, both in one message. Say in everyday words what the change does, whether it does what they wanted, and what else it broke: a red check, a row of the spec or a place in `DESIGN.md` that now says something else, the same fault elsewhere.
@@ -47,7 +47,7 @@ Correct nothing of theirs unasked. Tiny → "Commit?". Otherwise steps 2 and 3 f
 3. **Log:** no FB row yet → add one to the feedback log in PLAN.md.
 4. **Bug:** write a test for the broken row first and show it red: `sh tool/try.sh <folder> <test file>`. **Polish:** no new test.
 5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. An attempt that didn't help is taken out before the next one; never just hide the fault (catch everything, try again, cut the value). A point of step 2 breaks on the way → undo your edits and STOP.
-6. `sh tool/check.sh` green. A screen changed → `sh tool/look.sh <screen, e.g. s01>` and look at its pictures in `build/look/`: it still matches the design.
+6. `sh tool/check.sh` green. A screen changed → `sh tool/look.sh <screen, e.g. s01>` and read what it says differs (`build/look/spots.png` shows what words don't explain); then one look at the screen itself in `build/look/`: it still matches the design.
 7. `sh tool/review.sh`, then start the `solid:reviewer` agent with the FB ID, the changed files, and the word `light` if that is the size. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP.
    The same **kind** of mistake for the second time in the feedback log → offer one test of the project's own that looks for it everywhere; show it red on the old mistake first.
 8. `sh tool/review.sh` named existing tests that were changed, deleted or switched off → say which and why.

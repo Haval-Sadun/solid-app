@@ -22,7 +22,7 @@ drawings() { # the tools for pictures: not in a project that was there before, a
   ls design/*.html > /dev/null 2>&1 || ! grep -q '^# kit=own' solid/kit.sh 2>/dev/null || [ "$(ls */kit.sh | wc -l)" -gt 1 ]; }
 shared() { mkdir -p tool .githooks; for file in "$plugin"/project/tool/*; do
     name=tool/$(basename "$file")
-    case $name in tool/browser.sh | tool/photo.sh | tool/look.html | tool/lines.html | tool/drawing.html) if ! drawings; then if grep -q " $name\$" tool/kit.sum 2>/dev/null; then rm -f "$name"; fi; continue; fi ;; esac
+    case $name in tool/browser.sh | tool/photo.sh | tool/look.html | tool/lines.html | tool/drawing.html | tool/words.js | tool/changes.*) if ! drawings; then if grep -q " $name\$" tool/kit.sum 2>/dev/null; then rm -f "$name"; fi; continue; fi ;; esac
     cp "$file" tool/; done; add_lines "$plugin/project/.gitattributes" .gitattributes
   if ! other_hook; then cp "$plugin/project/.githooks/pre-commit" .githooks/; chmod +x .githooks/pre-commit; fi; rmdir .githooks 2>/dev/null; }
 seal() { # the sums of all kit files, so that tool/check.sh sees when one was changed to get green

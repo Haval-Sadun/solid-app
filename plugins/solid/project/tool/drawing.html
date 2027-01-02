@@ -1,6 +1,6 @@
 <style>*{transition:none!important;animation:none!important}</style>
 <script>
-// What can be measured in a drawing (added to a copy of the page by photo.sh): contrast, height of things to tap, text that is cut off; and of guides/look.md: spaces, text sizes, main buttons, room for longer words.
+// What can be measured in a drawing (added to a copy of the page by photo.sh): contrast, edges of fields, whether the chosen one of several stands out, height of things to tap, text that is cut off; and of guides/look.md: spaces, text sizes, main buttons, room for longer words and for Android's large text, gaps and edges that are nearly the same.
 document.fonts.ready.then(() => {
   const found = new Set();
   const colour = (text) => { const n = text.match(/[\d.]+/g).map(Number); return text.startsWith('color(') ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : [n[0], n[1], n[2], n[3] ?? 1]; };
@@ -12,6 +12,23 @@ document.fonts.ready.then(() => {
   const label = part => part.innerText?.trim().replace(/\s+/g, ' ').slice(0, 30);
   const spaces = new Map(), sizes = { phone: new Set(), desktop: new Set() };
   const hex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  // The ground is everything drawn there; a picture or gradient can't be judged: null.
+  const groundAt = (parts, x, y) => {
+    let ground = [255, 255, 255], picture = false;
+    for (const under of parts) {
+      if (x < under.box.left || x > under.box.right || y < under.box.top || y > under.box.bottom || under.style.visibility !== 'visible')
+        continue;
+      const fill = colour(under.style.backgroundColor);
+      if (fill[3] === 1)
+        picture = false;
+      ground = over(fill, ground, fill[3]);
+      if (under.style.backgroundImage !== 'none' || under.part.matches('img, svg, video, canvas'))
+        picture = true;
+    }
+    return picture ? null : ground;
+  };
+  const apart = (one, two) => { const [a, b] = [light(one), light(two)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+  const chosenOne = '[aria-selected=true], [aria-pressed=true], [aria-checked=true], [aria-current]:not([aria-current=false])';
   for (const [number, frame] of document.querySelectorAll('.phone, .site').entries()) {
     const edge = frame.getBoundingClientRect(), name = frame.id || `drawing ${number + 1}`, desktop = frame.classList.contains('desktop');
     const parts = [frame, ...frame.querySelectorAll('*')].map(part => ({ part, style: getComputedStyle(part), box: part.getBoundingClientRect() }));
@@ -21,6 +38,33 @@ document.fonts.ready.then(() => {
       const words = wordsOf(part), text = words.map(node => node.data.trim()).join(' ').slice(0, 30);
       if (part.matches('button, a, input, select, textarea, summary, [role=button]') && style.display !== 'inline' && !part.parentElement.closest('button, a, label') && box.height < (desktop ? 24 : 47.5))
         found.add(`${name}: "${part.innerText?.trim().slice(0, 30) || part.className || part.tagName}" is only ${Math.round(box.height)} high to tap`);
+      if (part.matches('input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=hidden]), select, textarea, [role=textbox]') && !part.closest('[disabled], [aria-disabled=true]')) {
+        // The edge can belong to a box around the field.
+        let at = index;
+        for (let up = part, i = 0; i < 3 && up !== frame; up = up.parentElement, i++) {
+          const look = getComputedStyle(up);
+          if (colour(look.backgroundColor)[3] > 0 || parseFloat(look.borderBottomWidth) > 0) { at = parts.findIndex(one => one.part === up); break; }
+        }
+        const own = parts[at], around = groundAt(parts.slice(0, at), own.box.left - 2, own.box.top + own.box.height / 2);
+        if (around && own.style.boxShadow === 'none') {
+          const fill = colour(own.style.backgroundColor), line = colour(own.style.borderBottomColor);
+          const best = Math.max(apart(over(fill, around, fill[3]), around), parseFloat(own.style.borderBottomWidth) > 0 ? apart(over(line, around, line[3]), around) : 1);
+          if (best < 2.995)
+            found.add(`${name}: the field "${part.innerText?.trim().slice(0, 30) || part.value || part.placeholder || part.className || part.tagName}" has an edge that is hard to see: contrast ${Math.floor(best * 100) / 100}, at least 3`);
+        }
+      }
+      if (part.matches(chosenOne) && !part.closest('[disabled], [aria-disabled=true]')) {
+        const other = [...part.parentElement.children].find(one => one !== part && one.tagName === part.tagName && one.getAttribute('role') === part.getAttribute('role') && !one.matches(chosenOne)), at = parts.findIndex(one => one.part === other);
+        const ground = at < 0 ? null : groundAt(parts.slice(0, index), box.x + box.width / 2, box.y + box.height / 2);
+        if (ground) {
+          const theirs = parts[at].style, mine = [style, theirs].map(look => { const fill = colour(look.backgroundColor); return over(fill, ground, fill[3]); });
+          const icons = one => [...one.querySelectorAll('.icon')].map(icon => icon.textContent).join(), inks = [part, other].map(one => { const words = [one, ...one.querySelectorAll('*')].find(at => wordsOf(at).length && !at.classList.contains('icon')); return words && getComputedStyle(words); });
+          const sign = icons(part) !== icons(other) || part.querySelectorAll('*').length !== other.querySelectorAll('*').length || Math.abs((inks[0]?.fontWeight ?? 0) - (inks[1]?.fontWeight ?? 0)) >= 200 || ['Top', 'Bottom', 'Left'].some(side => parseFloat(style[`border${side}Width`]) - parseFloat(theirs[`border${side}Width`]) >= 1);
+          const best = Math.max(apart(...mine), inks[0] && inks[1] ? apart(...inks.map(look => colour(look.color))) : 1);
+          if (!sign && best < 2.995)
+            found.add(`${name}: "${label(part)}" is chosen, but looks almost like "${label(other)}": contrast ${Math.floor(best * 100) / 100}, at least 3, or a sign such as a tick`);
+        }
+      }
       if (!words.length)
         continue;
       const ink = inkOf(words), chain = [];
@@ -35,23 +79,11 @@ document.fonts.ready.then(() => {
         found.add(`${name}: "${text}" is cut off at the side`);
       if (part.closest('[disabled], [aria-disabled=true]') || (ink.top + ink.bottom) / 2 < edge.top || (ink.top + ink.bottom) / 2 > edge.bottom)
         continue;
-      // The ground is everything drawn before the text at its middle; a picture or gradient there can't be judged.
-      const x = ink.x + ink.width / 2, y = ink.y + ink.height / 2;
-      let ground = [255, 255, 255], picture = false;
-      for (const under of parts.slice(0, index + 1)) {
-        if (x < under.box.left || x > under.box.right || y < under.box.top || y > under.box.bottom || under.style.visibility !== 'visible')
-          continue;
-        const fill = colour(under.style.backgroundColor);
-        if (fill[3] === 1)
-          picture = false;
-        ground = over(fill, ground, fill[3]);
-        if (under.style.backgroundImage !== 'none' || under.part.matches('img, svg, video, canvas'))
-          picture = true;
-      }
-      if (picture)
+      const ground = groundAt(parts.slice(0, index + 1), ink.x + ink.width / 2, ink.y + ink.height / 2);
+      if (!ground)
         continue;
-      const pen = colour(style.color), ink2 = over(pen, ground, pen[3] * chain.reduce((all, up) => all * up.opacity, 1)), [a, b] = [light(ink2), light(ground)].sort((one, two) => two - one);
-      const contrast = (a + 0.05) / (b + 0.05), size = parseFloat(style.fontSize), least = icon || size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5;
+      const pen = colour(style.color), ink2 = over(pen, ground, pen[3] * chain.reduce((all, up) => all * up.opacity, 1));
+      const contrast = apart(ink2, ground), size = parseFloat(style.fontSize), least = icon || size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5;
       if (contrast < least - 0.005)
         found.add(`${name}: "${text}" is hard to read: contrast ${Math.floor(contrast * 100) / 100}, at least ${least} (${hex(ink2)} on ${hex(ground)})`);
     }
@@ -101,6 +133,40 @@ document.fonts.ready.then(() => {
     const after = tight();
     for (const [node, data] of old) node.data = data;
     for (const part of after) if (!before.has(part)) found.add(`${name}: "${label(part)}" has no room for words a third longer (another language, large text)`);
+    // Gaps between neighbours that are nearly the same: meant to be one, or clearly two (about double)?
+    const boxed = ({ style }) => colour(style.backgroundColor)[3] > 0 || parseFloat(style.borderTopWidth) > 0;
+    const inside = new Map();
+    for (const one of parts) if (one.part !== frame && !one.part.classList.contains('icon') && !/absolute|fixed/.test(one.style.position)) inside.set(one.part.parentElement, [...(inside.get(one.part.parentElement) ?? []), one]);
+    for (const row of inside.values()) for (const [start, end, way] of [['top', 'bottom', 'below'], ['left', 'right', 'beside']]) {
+      const gaps = row.slice(1).map((next, i) => ({ one: row[i], next, gap: next.box[start] - row[i].box[end], alike: next.part.className && next.part.className === row[i].part.className })).filter(({ one, next, gap, alike }) => gap > 1 && (alike || (boxed(one) && boxed(next))));
+      const pair = gaps.flatMap((a, i) => gaps.slice(i + 1).map(b => [a, b])).find(([a, b]) => Math.abs(a.gap - b.gap) > 0.9 && Math.abs(a.gap - b.gap) < 4.5);
+      if (pair) found.add(`${name}: gaps nearly the same: ${pair.map(({ one, next, gap }) => `${Math.round(gap)} between "${label(one.part) || one.part.className}" and "${label(next.part) || next.part.className}"`).join(', ')}: make them one`);
+    }
+    // Texts that start a line, at edges nobody can tell apart.
+    const rtl = getComputedStyle(frame).direction === 'rtl', inks = parts.filter(({ part }) => wordsOf(part).length && !part.classList.contains('icon') && !part.closest('button, [role=button], [role=tab], nav')).map(({ part, style }) => ({ part, style, ink: inkOf(wordsOf(part)) }));
+    const starts = inks.filter(({ part, style, ink }) => {
+      if (/center|end/.test(style.textAlign) || style.textAlign === (rtl ? 'left' : 'right') || inks.some(other => other.part !== part && other.ink.top < ink.bottom && other.ink.bottom > ink.top && (rtl ? other.ink.left > ink.left : other.ink.left < ink.left))) return false;
+      for (let up = part.parentElement; up && up !== frame.parentElement; up = up.parentElement) { const box = up.getBoundingClientRect(); if (Math.abs(ink.left - box.left - (box.right - ink.right)) < 1.5) return false; }
+      return true;
+    }).map(({ part, ink }) => ({ part, at: rtl ? edge.right - ink.right : ink.left - edge.left })).sort((one, two) => one.at - two.at);
+    const crooked = starts.findIndex((one, i) => i && one.at - starts[i - 1].at > 0.9 && one.at - starts[i - 1].at < 4.5);
+    if (crooked > 0) found.add(`${name}: texts start at nearly the same edge: ${[starts[crooked - 1], starts[crooked]].map(({ part, at }) => `"${label(part)}" at ${Math.round(at)}`).join(', ')}: make it one`);
+    // The same phone with Android's large text (150 %): small text grows more than big text (the table of Android itself).
+    if (!frame.classList.contains('phone') || frame.classList.contains('large')) continue;
+    const steps = [[0, 0], [8, 12], [10, 15], [12, 18], [14, 22], [18, 24], [20, 26], [24, 28], [30, 30], [1e4, 1e4]];
+    const grown = size => { const i = steps.findIndex(([from]) => from >= size), [a, b] = steps[Math.max(0, i - 1)], [c, d] = steps[i]; return b + (size - a) / (c - a || 1) * (d - b); };
+    const texts = parts.filter(({ part }) => wordsOf(part).length && !part.classList.contains('icon'));
+    const dots = () => new Set(texts.filter(({ part, style }) => style.textOverflow === 'ellipsis' && part.scrollWidth > part.clientWidth + 1).map(({ part }) => part));
+    const layer = part => { for (let up = part; up !== frame; up = up.parentElement) if (/absolute|fixed|sticky/.test(getComputedStyle(up).position)) return up; return frame; };
+    const layers = new Map(texts.map(({ part }) => [part, layer(part)]));
+    const overlaps = () => { const all = texts.map(({ part }) => [part, inkOf(wordsOf(part))]), pairs = new Map(); all.forEach(([one, a], i) => all.slice(i + 1).forEach(([two, b]) => { if (layers.get(one) === layers.get(two) && !one.contains(two) && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) pairs.set(`"${label(one)}" and "${label(two)}"`, 1); })); return pairs; };
+    const shortBefore = dots(), lapBefore = overlaps(), sized = texts.map(({ part, style }) => [part, parseFloat(style.fontSize), style.lineHeight === 'normal' ? 0 : parseFloat(style.lineHeight) / parseFloat(style.fontSize)]), kept = sized.map(([part]) => part.getAttribute('style'));
+    for (const [part, size, line] of sized) { part.style.setProperty('font-size', `${grown(size)}px`, 'important'); if (line) part.style.setProperty('line-height', line, 'important'); }
+    for (const part of tight()) if (!before.has(part) && !after.has(part)) found.add(`${name}: "${label(part)}" is cut off with large system text`);
+    const shortened = [...dots()].filter(part => !shortBefore.has(part)).map(part => `"${label(part)}"`);
+    if (shortened.length) found.add(`${name}: with large system text these end in "…": ${[...new Set(shortened)].join(', ')}: right only for names and titles of content`);
+    for (const pair of overlaps().keys()) if (!lapBefore.has(pair)) found.add(`${name}: ${pair} lie over each other with large system text`);
+    sized.forEach(([part], i) => kept[i] === null ? part.removeAttribute('style') : part.setAttribute('style', kept[i]));
   }
   if (spaces.size)
     found.add(`spaces off the grid of 8: ${[...spaces].sort((one, two) => one[0] - two[0]).map(([value, place]) => `${value} (${place})`).join('; ')}`);

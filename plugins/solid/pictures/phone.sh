@@ -22,7 +22,8 @@ trap restore EXIT; trap 'exit 1' INT TERM
 front() { # nothing is tapped or photographed while another app is in front
   look=0
   while [ $look -lt "$tries" ]; do
-    case $(a shell dumpsys window | grep mCurrentFocus) in *" $app/"*) return ;; esac
+    now_on=$(a shell dumpsys window | grep mCurrentFocus); case $now_on in *" $app/"*) return ;; esac
+    if [ -z "$now_on" ]; then case $(tree) in *" package=\"$app\""*) return ;; esac; fi # a freshly started emulator may not answer; the list of the page names its app too
     look=$((look + 1)); sleep $((wait * 2))
   done
   echo "$app is not in front (closed, a question of the system, or another app): stopped at \"$page\""; exit 1; }
@@ -77,7 +78,9 @@ for mode in light dark large; do
     if ! go "$steps"; then page=; continue; fi
     before=; try=0
     while [ $try -lt 5 ]; do after=$(tree); if [ -n "$after" ] && [ "$after" = "$before" ]; then break; fi; before=$after; try=$((try + 1)); sleep "$wait"; done
-    front; a exec-out screencap -p > "$now/${page}_$mode.png"; echo "$after" | nodes > "$now/${page}_$mode.txt"; page=
+    front; try=0
+    while [ $try -lt "$tries" ] && a shell dumpsys window | grep -q "Splash Screen $app"; do try=$((try + 1)); sleep "$wait"; done # the list can be there while the start logo still covers the page
+    a exec-out screencap -p > "$now/${page}_$mode.png"; echo "$after" | nodes > "$now/${page}_$mode.txt"; page=
   done 3< "$pages"
 done
 # What can be measured. Parts at the edge of a list are only half in view and don't count; what lies under a bar belongs to another list.

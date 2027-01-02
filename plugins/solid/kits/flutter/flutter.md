@@ -58,7 +58,7 @@ service or repository. `core/` wires everything together and is the only excepti
 - `test/flutter_test_config.dart` (kit) makes a widget test fail when app code does not dispose something; `leak_check_test.dart` proves that this check is alive. Fix failing
   tests first: a test that breaks off reports leaks that are none.
 - Every page gets one `checkPage(…)` call (`test/page_checks.dart`, kit): small phone, dark, right-to-left, 200 % text,
-  tap size, labels for screen readers, contrast. The name is the one in `design/preview.html`, without
+  tap size, labels for screen readers, contrast (icons too), edges of fields, the chosen one of several, text sizes nearly the same, buttons less than 8 apart, lines too long to read. The name is the one in `design/preview.html`, without
   light/dark: `checkPage('s01', …)`, `checkPage('s01_empty', …)`; the check misses none. Drawn as a tablet → `size: tablet`. `sh tool/look.sh` puts the pictures next to the design. The app has an Arabic, Persian or similar language → pass `rightToLeft:`.
 - What only a phone or a real AI answer can show goes into PLAN.md "Manual checks", never silently left out.
 

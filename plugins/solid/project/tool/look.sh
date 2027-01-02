@@ -1,7 +1,8 @@
 #!/bin/sh
 # sh tool/look.sh s01 s02   puts each picture of the real product next to the approved design: design | product | difference (black = the same).
 # Writes build/look/index.html and one picture per state, build/look/<state>.png. Without names: every screen.
-# Behind each picture stands how far its worst small square is off; "OPEN" = more than soft letter edges.
+# Behind each picture stands how far its worst small square is off; "OPEN" = more than soft letter edges. Below it, in words, what differs;
+# only what the words don't explain is shown, all such places together on one small picture: build/look/spots.png (design | product).
 # Pictures made from exactly these files are not made again.
 cd "$(dirname "$0")/.." || exit 1
 . tool/state.sh
@@ -25,7 +26,20 @@ scores() { # one line per wanted picture: how far its worst small square is off 
     case $fresh in *" $state "*) old= ;; *) old=' (unchanged)' ;; esac
     awk -v s="$state" -v old="$old" '$1 == "SCORE" && $2 == s { score = $3; place = $4 "," $5 } $1 == "SHORT" && $2 == s { short = ", the design goes on below the end of the product" }
       END { print "build/look/" s ".png" old (score == "" ? "  not measured: OPEN" : score >= 20 || short ? "  OPEN: " score " % off near " place short : "  " score " % off: letter edges") }' build/look/scores.txt 2>/dev/null || echo "build/look/$state.png$old  not measured: OPEN"
+    sed -n "s/^WORDS $state /    /p; s/^SPOT $state [0-9]* [0-9]* [0-9]* [0-9]* \\(.*\\)/    \\1: look at build\\/look\\/spots.png/p" build/look/scores.txt 2>/dev/null | awk '!seen[$0]++'
   done
+}
+spots() { # the places that the words don't explain, side by side, in full size
+  if ! grep -q '^SPOT' build/look/scores.txt; then return; fi
+  size=$(while read -r kind state x y w h name; do if [ "$kind" != SPOT ]; then continue; fi
+    read -r _ _ w1 w0 <<END
+$(od -An -tu1 -j16 -N4 "build/look/$state.png")
+END
+    wide=$(((w1 * 256 + w0 - 32) / 3)); echo "$w $h"
+    { echo "<p>$state: $(echo "$name" | sed 's/&/\&amp;/g; s/</\&lt;/g')</p><div>"; for left in $x $((x + wide + 16)); do echo "<i style=\"width:${w}px;height:${h}px;background:url($state.png) -${left}px -${y}px\"></i>"; done; echo '</div>'; } >> build/look/spots.new
+  done < build/look/scores.txt | awk '{ if ($1 > w) w = $1; h += $2 + 32 } END { print (w * 2 + 16 < 360 ? 360 : w * 2 + 16), h }')
+  { echo '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#999}p{margin:0;font:14px/24px sans-serif;background:#fff}div{display:flex;gap:16px;margin-bottom:8px}</style>'; cat build/look/spots.new; } > build/look/spots.html; rm build/look/spots.new
+  photograph "file:///${root#/}/build/look/spots.html" "$root/build/look/spots.png" ${size% *} ${size#* } || echo 'No picture of the places that are open: open the pictures themselves'
 }
 finish() { # the lines of the design that the product lacks, of the wanted states
   for item in $wanted; do if grep "^${item#*:}:" build/look/lacks.txt 2>/dev/null; then failed=1; fi; done
@@ -74,9 +88,9 @@ for item in $wanted; do
   states=${states:+$states,}$state
 done
 if [ -n "$states" ]; then
-  page_text "file:///${root#/}/tool/lines.html?$states" "$root/build/look/lines.txt" || { echo "The pictures could not be measured: open every one"; drawn=1; }
+  page_text "file:///${root#/}/tool/lines.html?$states&$(cd design && ls preview*.html | sed 's/\.html$//' | tr '\n' ',' | sed 's/,$//')" "$root/build/look/lines.txt" || { echo "The pictures could not be measured: open every one"; drawn=1; }
   { cat build/look/lacks.txt 2>/dev/null; grep '^LINE\|>LINE' build/look/lines.txt | sed 's/.*LINE //; s/<.*//'; } | sort -u > build/look/lacks.new; mv build/look/lacks.new build/look/lacks.txt
-  sed 's/.*<pre>//' build/look/lines.txt | grep -E '^(SCORE|SHORT) s' >> build/look/scores.txt; scores
+  sed 's/.*<pre>//' build/look/lines.txt | grep -E '^(SCORE|SHORT|WORDS|SPOT) s' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' >> build/look/scores.txt; spots; scores
 fi
 if [ $drawn = 0 ] && [ -n "$STATE" ] && [ "$STATE" = "$(state)" ]; then echo "$STATE" > build/look/state; fi
 finish

@@ -33,8 +33,8 @@ a failure that looks like "nothing there", the change to summer time, a second t
 3. **No drift:** no behaviour, field, call or screen without an ID; nothing from "Out of scope" or `later`.
    Names of calls and error codes exactly as in PLAN.md section 4.
 4. **Decisions + structure:** every "Rule for the AI" in PLAN.md holds; structure and conventions match `docs/<kit>.md`; its memory and security rules hold in every changed file.
-5. **Look** (targets with a screen): run `sh tool/look.sh <all screens of the target, e.g. s01 s02>` once and open those marked "OPEN" and the normal state of each screen in `build/look/`: approved design, product,
-   difference (black = the same). The others differ only in soft letter edges. Boxes instead of letters are a BLOCKER. Order, parts, colours, sizes, texts, every state. A difference a user would notice is a MAJOR; soft edges of letters are not.
+5. **Look** (targets with a screen): run `sh tool/look.sh <all screens of the target, e.g. s01 s02>` once. Under each one marked "OPEN" it says in words what differs; what words don't explain is on one small picture, `build/look/spots.png`: open that, and a whole picture of `build/look/` (approved design, product,
+   difference, black = the same) only where the two leave a doubt. Then the normal state of each screen, once: numbers don't see everything. The others differ only in soft letter edges. Boxes instead of letters are a BLOCKER. Order, parts, colours, sizes, texts, every state. A difference a user would notice is a MAJOR; soft edges of letters are not.
    No approved drawing for a new or changed screen → judge it by `${CLAUDE_PLUGIN_ROOT}/guides/look.md` and by the product's other screens; only what a user would notice.
 6. **Security & privacy:** no secrets in code, no personal data in logs or URLs, shared data protected by rules on the
    server (not only in the app or page), nothing sent to a third party that the spec does not name.

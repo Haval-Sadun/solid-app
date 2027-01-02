@@ -10,7 +10,7 @@ cat > bin/adb <<'A'
 echo "$*" >> adb.log
 if [ "$1" != -s ] || [ "$2" != emulator-5554 ]; then echo 'wrong device' >> bad.log; fi
 shift 2; kind=$1; shift
-node() { echo "<node text=\"$1\" resource-id=\"\" class=\"v\" content-desc=\"$2\" clickable=\"$3\" scrollable=\"$4\" bounds=\"$5\"$6>"; }
+node() { echo "<node text=\"$1\" resource-id=\"\" class=\"v\" package=\"$(if [ "$(cat page)" = away ]; then echo com.other; else echo com.example.app; fi)\" content-desc=\"$2\" clickable=\"$3\" scrollable=\"$4\" bounds=\"$5\"$6>"; }
 case "$kind $*" in
   *'font_scale 1.5'*) echo 1.5 > font ;;
   *'put system font_scale'*) echo "$*" | sed 's|.* ||' > font ;;
@@ -21,7 +21,9 @@ case "$kind $*" in
   *'wm density'*) echo 'Physical density: 320' ;;
   *force-stop*) echo away > page ;;
   *monkey*) if [ -e first ]; then rm first; else echo home > page; fi ;; # "first": the first start gets lost
-  *'dumpsys window'*) if [ "$(cat page)" = away ]; then echo 'mCurrentFocus=Window{1 u0 com.other/.Main}'; else echo 'mCurrentFocus=Window{1 u0 com.example.app/.Main}'; fi ;;
+  *'dumpsys window'*) if [ -e hung ]; then echo 'Service dumps disabled due to hung system process.'; exit; fi
+    if [ -e logo ]; then echo 'Window{2 u0 Splash Screen com.example.app}'; if grep -q splash adb.log; then rm logo; fi; echo splash >> adb.log; fi
+    if [ "$(cat page)" = away ]; then echo 'mCurrentFocus=Window{1 u0 com.other/.Main}'; else echo 'mCurrentFocus=Window{1 u0 com.example.app/.Main}'; fi ;;
   *'input tap 100 1950'*) echo settings > page ;;
   *'input tap 500 1950'*) echo away > page ;;
   *'input keyevent 4'*) echo home > page ;;
@@ -38,7 +40,7 @@ case "$kind $*" in
       node 'Under the bar' '' false false "[0,1910][200,$((1930 + height))]" /
     else node "Page two" '' false false "[0,200][300,$((200 + height))]" /; fi
     echo '</node></hierarchy>' ;;
-  *screencap*) printf 'picture of %s %s %s' "$(cat page)" "$(cat night)" "$(cat font)" ;;
+  *screencap*) if [ -e logo ]; then printf logo; exit; fi; printf 'picture of %s %s %s' "$(cat page)" "$(cat night)" "$(cat font)" ;;
 esac
 A
 chmod +x bin/adb; PATH="$work/bin:$PATH"; export PATH SOLID_NO_SHEET=1 SOLID_WAIT=0 SOLID_TRIES=2
@@ -58,7 +60,14 @@ ok 'quiet: half in view, behind a bar, growing text, icons, a word that is there
 ok 'each hit once' "$(grep -c 'home: "Close it' out.txt)" 1
 ok 'the phone is as before' "$(cat font) $(cat night)" '1.15 no'
 ok 'only the named emulator' "$(cat bad.log 2>/dev/null)" ''
-printf 'shop | Shop > Buy\n' > pages.txt; : > adb.log
+printf 'home |\n' > pages.txt; : > logo; sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1
+ok 'the start logo is never the picture' "$(cat build/design/now/home_light.png)" 'picture of home no 1.0'
+: > hung; sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1; code=$?
+ok 'the emulator does not say what is in front: the page does' "$code $(ls build/design/now/*.png | wc -l | tr -d ' ')" '0 3'
+printf 'shop | Shop > Buy\n' > pages.txt
+sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1; code=$?
+ok 'and another app in front still stops it' "$code $(grep -c 'not in front' out.txt)" '1 1'; rm hung
+: > adb.log
 sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1; code=$?
 ok 'another app in front: stops, and says so' "$code $(grep -c 'not in front' out.txt) $(grep -c 'input tap' adb.log)" '1 1 1'
 ok 'the phone is as before, after a stop too' "$(cat font) $(cat night)" '1.15 no'

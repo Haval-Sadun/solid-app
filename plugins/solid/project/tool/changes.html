@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><pre></pre>
+<script src="words.js"></script>
+<script>
+// What was changed from one drawing to another, as a list to apply to the product: only what somebody wrote (sizes, spaces, colours), not what moved because of it.
+// A part is found again by its data-from (the place in the code it was drawn from) or its kind, and its words.
+const files = location.search.slice(1).split('&');
+for (const file of files) document.write(`<iframe src="../design/${file}.html" style="width:1600px;height:900px"></iframe>`);
+const OF_TEXT = ['color', 'font-size', 'font-weight', 'line-height', 'text-align', 'white-space'];
+const sides = (start, end = '') => ['top', 'right', 'bottom', 'left'].map(side => `${start}-${side}${end}`);
+const OWN = ['display', 'flex-direction', 'justify-content', 'align-items', 'width', 'height', 'min-width', 'min-height', ...sides('padding'), ...sides('margin'), 'row-gap', 'column-gap', 'background-color', ...sides('border', '-width'), ...sides('border', '-color'), 'border-top-left-radius', 'opacity', 'box-shadow'];
+window.onload = () => {
+  const lists = [...document.querySelectorAll('iframe')].map(({ contentDocument }) => [...contentDocument.querySelectorAll('.phone, .site')].map((frame, number) => {
+    const parts = new Map(), count = new Map();
+    for (const part of [frame, ...frame.querySelectorAll('*')]) {
+      if (part.parentElement.closest('svg') || part.matches('style, script')) continue;
+      const from = part.dataset.from, own = [...part.childNodes].some(node => node.nodeType === 3 && node.data.trim());
+      const kind = part === frame ? 'the whole page' : from ?? `${part.tagName} ${own ? nameOf(part) : part.className}`, same = count.get(kind) ?? 0;
+      count.set(kind, same + 1);
+      parts.set(`${kind} ${same}`, { part, name: part === frame ? 'the whole page' : nameOf(part), from: from ?? part.closest('[data-from]')?.dataset.from, style: part.computedStyleMap(), line: parseFloat(contentDocument.defaultView.getComputedStyle(part).borderTopWidth) });
+    }
+    return { id: frame.id || `drawing ${number + 1}`, parts };
+  }));
+  const plain = value => (value?.toString() ?? '').replace(/rgba?\(([\d., ]+)\)/g, (all, n) => { const v = n.split(',').map(Number); return v[3] === 0 ? 'none' : hexOf(v) + (v[3] < 1 ? ` ${Math.round(v[3] * 100)} %` : ''); });
+  const lines = [];
+  for (const { id, parts } of lists[1]) {
+    const before = lists[0].find(frame => frame.id === id)?.parts, changed = new Map();
+    if (!before) { lines.push(`${id}: a new page`); continue; }
+    const say = (name, from, what) => lines.push(`${id} ${name}${from ? ` [${from}]` : ''}: ${what}`);
+    for (const [key, { part, name, from, style, line }] of parts) {
+      const old = before.get(key);
+      if (!old) { if (!parts.size || ![...parts.values()].some(other => other.part === part.parentElement && !before.has([...parts].find(([, value]) => value === other)[0]))) say(name, from, 'is new'); continue; }
+      const now = new Map();
+      for (const key of [...OWN, ...OF_TEXT]) if (plain(old.style.get(key)) !== plain(style.get(key))) now.set(key, `${plain(old.style.get(key))} → ${plain(style.get(key))}`);
+      changed.set(part, now);
+      for (const key of OF_TEXT) if (now.has(key) && changed.get(part.parentElement)?.get(key) === now.get(key)) now.set(key, null); // it only inherits it
+      const said = [], used = new Set();
+      for (const [key, change] of now) {
+        if (used.has(key) || (key.startsWith('border-') && key.endsWith('-color') && !line) || change === null) continue;
+        const group = key.replace(/-(top|right|bottom|left)(?=-|$)/, ''), four = key === 'border-top-left-radius' || group === key ? [] : [...now].filter(([other, same]) => other.replace(/-(top|right|bottom|left)(?=-|$)/, '') === group && same === change).map(([other]) => other);
+        for (const other of four) used.add(other);
+        said.push(`${key === 'border-top-left-radius' ? 'corners' : four.length === 4 ? group : four.length > 1 ? `${group} (${four.map(other => other.match(/top|right|bottom|left/)[0]).join(', ')})` : key} ${change}`);
+      }
+      for (const [key, change] of now) if (change === null) now.set(key, changed.get(part.parentElement).get(key));
+      if (said.length) say(name, from, said.join('; '));
+    }
+    for (const [key, { part, name, from }] of before) if (!parts.has(key) && ![...before].some(([other, value]) => value.part === part.parentElement && !parts.has(other))) say(name, from, 'is gone');
+  }
+  document.querySelector('pre').textContent = '\n' + [...lines, 'COMPARED'].join('\n') + '\n';
+};
+</script>

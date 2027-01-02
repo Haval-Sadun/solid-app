@@ -1,12 +1,14 @@
 <!doctype html><meta charset="utf-8"><pre></pre>
+<script src="words.js"></script>
 <script>
 // 1. LINE: Every thin line across the whole screen in the design (a border, a divider) must be in the product too, at most 6 pixels away.
-// 2. SCORE: how far the worst small square (24 × 24) of the product is off the design, in percent; a pixel counts only if no neighbour has its colour, so soft letter edges don't.
-//    A whole square in a slightly different colour is 100, and so is a straight edge of 40 pixels that the other picture lacks (a border). look.html paints the lowest corner magenta when the design is longer than the product.
+// 2. SCORE: how far the worst small square (24 × 24) of the product is off the design, in percent (words.js says how). look.html paints the lowest corner magenta when the design is longer than the product.
+// 3. WORDS: what differs in a picture that is off, by the parts of the drawing; SPOT: a place that the words don't explain (left top width height).
 // Pictures as look.sh makes them: design | 16 | product | 16 | difference.
-const states = location.search.slice(1).split(',');
+const [states, drawings] = location.search.slice(1).split('&').map(list => list.split(','));
 for (const state of states) document.write(`<img id="${state}" src="../build/look/${state}.png">`); // the browser prints the page after they are loaded
-window.onload = () => { document.querySelector('pre').textContent = states.map(state => {
+for (const drawing of drawings) document.write(`<iframe src="../design/${drawing}.html" style="width:1600px;height:900px"></iframe>`);
+window.onload = async () => { for (const { contentDocument } of document.querySelectorAll('iframe')) await contentDocument.fonts.ready; document.querySelector('pre').textContent = states.map(state => {
   const image = document.getElementById(state), width = Math.round((image.naturalWidth - 32) / 3), height = image.naturalHeight, canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth; canvas.height = height;
   const pen = canvas.getContext('2d', { willReadFrequently: true });
@@ -19,28 +21,17 @@ window.onload = () => { document.querySelector('pre').textContent = states.map(s
     for (let i = y * width * 4; i < (y + 1) * width * 4; i += 4) same += Math.abs(picture[i] - design[colour]) + Math.abs(picture[i + 1] - design[colour + 1]) + Math.abs(picture[i + 2] - design[colour + 2]) < 60;
     return same / width;
   };
-  const near = (one, two, i, j) => Math.abs(one[i] - two[j]) + Math.abs(one[i + 1] - two[j + 1]) + Math.abs(one[i + 2] - two[j + 2]) < 90;
-  const lost = (one, two, x, y) => {
-    for (let v = Math.max(0, y - 1); v <= Math.min(height - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(width - 1, x + 1); u++) if (near(one, two, (y * width + x) * 4, (v * width + u) * 4)) return false;
-    return true;
-  };
-  const size = 24, columns = Math.ceil(width / size), squares = new Uint16Array(columns * Math.ceil(height / size)), shades = new Uint16Array(squares.length), edges = new Set();
-  const down = new Uint16Array(width);
-  for (let y = 0; y < height; y++) for (let x = 0, along = 0; x < width; x++) {
-    const i = (y * width + x) * 4, square = Math.floor(y / size) * columns + Math.floor(x / size);
-    if (Math.abs(design[i] - product[i]) + Math.abs(design[i + 1] - product[i + 1]) + Math.abs(design[i + 2] - product[i + 2]) > 5) shades[square]++;
-    if (!near(design, product, i, i) && (lost(design, product, x, y) || lost(product, design, x, y))) {
-      squares[square]++; along++; down[x]++;
-      if (along === 40 || down[x] === 40) edges.add(square);
-    }
-    else along = down[x] = 0;
-  }
-  shades.forEach((count, square) => { if (count > size * size * 0.9) squares[square] = size * size; });
-  for (const square of edges) squares[square] = size * size;
-  const worst = squares.indexOf(Math.max(...squares));
-  let report = `SCORE ${state} ${Math.round(squares[worst] / size / size * 100)} ${worst % columns * size} ${Math.floor(worst / columns) * size}\n`;
+  const { squares, columns } = squaresOf(design, product, width, height), worst = squares.indexOf(Math.max(...squares));
+  let report = `SCORE ${state} ${Math.round(squares[worst] / SQUARE / SQUARE * 100)} ${worst % columns * SQUARE} ${Math.floor(worst / columns) * SQUARE}\n`;
   const corner = ((height - 3) * width + 3) * 4;
   if (design[corner] === 255 && !design[corner + 1] && design[corner + 2] === 255) report += `SHORT ${state}\n`;
+  const frame = [...document.querySelectorAll('iframe')].map(({ contentDocument }) => contentDocument.getElementById(state)).find(Boolean);
+  if (frame && squares[worst] >= SQUARE * SQUARE * 0.2) {
+    const { words, spots, much } = explain(design, product, width, height, partsOf(frame));
+    for (const line of words) report += `WORDS ${state} ${line}\n`;
+    if (much) report += `WORDS ${state} most of the page differs: open the picture\n`;
+    else for (const { x, y, w, h, name } of spots) report += `SPOT ${state} ${x} ${y} ${w} ${h} ${name}\n`;
+  }
   for (let y = 6; y < height - 6; y++) {
     if (share(design, y, y) < 0.95 || share(design, y - 6, y) > 0.3 || share(design, y + 6, y) > 0.3)
       continue;
