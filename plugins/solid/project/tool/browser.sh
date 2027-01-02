@@ -1,7 +1,10 @@
-# Used by photo.sh and look.sh, with the installed Chrome or Edge: photograph <address> <picture> <width> <height>; page_text <address> <file> = the page after its scripts ran.
+# Used by photo.sh, look.sh and the plugin's sheet.sh, with the installed Chrome or Edge: photograph <address> <picture> <width> <height>; page_text <address> <file> = the page after its scripts ran.
 folder() { pwd -W 2>/dev/null || pwd; }
 photograph() { browse "$1" "$2" --window-size="$3,$4" --screenshot="$2"; }
 page_text() { browse "$1" "$2" --dump-dom; }
+cutout() { # <address of a picture> <new picture> <left> <top> <width> <height>, in full size
+  echo "<!doctype html><body style=\"margin:0;overflow:hidden\"><img src=\"$1\" style=\"display:block;margin:-$4px 0 0 -$3px\">" > "$2.html"
+  photograph "file:///${2#/}.html" "$2" "$5" "$6"; }
 browse() { # <address> <file that proves it worked> <options>
   address=$1; proof=$2; shift 2
   # A browser that hangs is stopped after a minute and started once more. macOS has no "timeout", but perl.

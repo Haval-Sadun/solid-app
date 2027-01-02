@@ -71,8 +71,8 @@ each value comes from: the owner's words, an example, the chosen palette or styl
 
 ## 5. Approval
 `tool/photo.sh` is missing (a project from `/solid:adopt`) → `sh "${CLAUDE_PLUGIN_ROOT}/setup.sh" --update` brings it, once the first page is written to `design/`.
-Look at **every** page yourself before you show it, sketches too: `sh tool/photo.sh preview 1600 1500` (page, width, height) writes `build/design/preview.png`,
-open it. It also measures the page and names text that is hard to read or cut off, things too low to tap, and where it leaves the measured rules of `look.md`: correct each one, or have a reason (a swipe row that goes on, a switched-off button; for a rule of `look.md` the reason stands in `DESIGN.md`).
+Look at **every** page yourself before you show it, sketches too: `sh tool/photo.sh preview 1600 1500` (page, width, height) writes `build/design/preview.png`, a long page in pieces that can be read;
+open what it names. It also measures the page and names text that is hard to read or cut off, things too low to tap, and where it leaves the measured rules of `look.md`: correct each one, or have a reason (a swipe row that goes on, a switched-off button; for a rule of `look.md` the reason stands in `DESIGN.md`).
 A design that was approved before is not rebuilt for it: only what you change now. `sh tool/check.sh rules` must be green too: it compares the drawing with `DESIGN.md`.
 Nothing cut off, nothing overlapping, nothing from the spec missing; a long page needs a greater height. Then open the page for the owner (`start`, `open` or `xdg-open design/…`) or tell them which file to open. Ask:
 "Does it look like this? With your yes, the design is approved." Anything else → change it and show it again.
