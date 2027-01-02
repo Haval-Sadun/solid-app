@@ -54,7 +54,7 @@ rm -r design; sh "$plugin/setup.sh" --update > /dev/null; ok 'and go again witho
 ok 'the start message' "$(sh "$plugin/hooks/where.sh" . | grep -c 'Everything in the plan is built')" 1
 sed -i.bak '1,6s/Status: APPROVED/Status: DRAFT/' SPEC.md; ok 'an open wish leads back to change' "$(sh "$plugin/hooks/where.sh" . | grep -c 'comes next is /solid:change\.')" 1; mv SPEC.md.bak SPEC.md
 fresh=$(mktemp -d); (cd "$fresh" && sh "$plugin/templates.sh" > /dev/null; sed -i.bak '1,6s/DRAFT/APPROVED/' SPEC.md; rm SPEC.md.bak)
-ok 'a brand-new product has no older checks' "$(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'solid:design') $(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'older')" '1 0'; rm -r "$fresh"
+ok 'a brand-new product has no older checks' "$(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'comes next is /solid:design\.') $(sh "$plugin/hooks/where.sh" "$fresh" | grep -c 'older')" '1 0'; rm -r "$fresh"
 hint() { sh "$plugin/hooks/where.sh" . | grep -c "$1"; }
 ok 'the project knows its version' "$(cat tool/version) $(hint 'older')" "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$plugin/.claude-plugin/plugin.json") 0"
 mv tool/version version.keep; ok 'checks without a version are older' "$(hint 'checks are older.*/solid:update')" 1

@@ -32,4 +32,5 @@ A `spec/` folder exists, or the project has outgrown one file (about 12 features
 5. **Show the effect:** what changes for users, and which rows already built are affected. Ask:
    "Is this right? With your yes, the spec is approved." Only a clear yes sets Status back to APPROVED. They don't want it after all → take out exactly what you wrote, and set it back.
 
-End with the next step: `/solid:fix FB-NN` for a bug or polish, `/solid:design …` for a changed look, or a new or changed screen; otherwise `/solid:plan`.
+A new or changed screen, and `DESIGN.md` is APPROVED → with the yes set it to DRAFT, with a line "Open: <screen IDs>, <what>" under its status: then the design is what comes next, otherwise the plan.
+End with the next step: "✅ Written down. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go`: <the look | the plan> comes next." A bug, polish or another look that you only logged → offer to go on with it at once (`solid:fix FB-NN`, `solid:design …`).

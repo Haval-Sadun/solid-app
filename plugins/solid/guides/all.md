@@ -1,7 +1,7 @@
 # Several pieces in one go: `/solid:build all`
 
 The owner says yes once; then one piece after the other is built, each by a fresh `solid:builder` agent, checked, reviewed and committed, until the plan is done or something needs the owner.
-You only lead: never build, fix or review yourself, never open the code. So this conversation stays small, and nobody has to type `/clear` between the pieces.
+You only lead: never build, fix or review yourself, never open the code. So this conversation stays small, and nobody has to empty it between the pieces.
 
 ## Before the start
 1. SPEC.md, DESIGN.md and PLAN.md are APPROVED. Only approved documents are uncommitted → ask to save them first, as a commit of their own (`Plan: <what>`): no piece may carry them along. `git status` shows uncommitted files → a run was probably cut off (a used-up limit, a closed window): do they belong to the next `todo` row, or to a `done` row that was never committed?

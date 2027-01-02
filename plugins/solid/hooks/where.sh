@@ -22,9 +22,8 @@ else
   elif [ "$row" = blocked ]; then fact='The rows that are left wait for each other or for something dropped: look at "Depends on" in PLAN.md.'; next=/solid:plan
   else fact="Spec, design and plan are approved. Next row of the plan: $row."; next=/solid:build; fi
 fi
-if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents
-  case $next in /solid:new|/solid:design) next=/solid:adopt ;; esac
-  if [ "$(status PLAN.md)" != APPROVED ]; then next=/solid:adopt; elif [ -z "$row" ] && [ $next = /solid:build ]; then fact='Everything in the plan is built.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
+if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents and has them approved together
+  if [ $next = /solid:new ] || { [ "$(status DESIGN.md)" != APPROVED ] && [ "$(status PLAN.md)" != APPROVED ]; }; then next=/solid:adopt; elif [ -z "$row" ] && [ $next = /solid:build ]; then fact='Everything in the plan is built. Write your wish, or what is wrong, behind the command.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
 fi
 # Older checks, or an older plugin than the one the project was last brought up to date with.
 if [ -f tool/kit.sum ]; then # before the first part is set up there is nothing to update
@@ -39,4 +38,5 @@ if grep -qE '^(exec )?sh tool/check\.sh \$' .githooks/pre-commit 2>/dev/null && 
 changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
 if [ "$changed" != 0 ]; then fact="$fact Files not committed yet: $changed."; fi
 fact=$(printf %s "$fact" | tr '\n' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')
-printf '{"systemMessage":"solid: %s → %s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Product made with the solid plugin. %s The step that comes next is %s."}}\n' "$fact" "$next" "$fact" "$next"
+# The owner needs one command, Claude the exact step.
+printf '{"systemMessage":"solid: %s → /solid:go","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Product made with the solid plugin. %s The step that comes next is %s. The owner only types /solid:go for it."}}\n' "$fact" "$fact" "$next"

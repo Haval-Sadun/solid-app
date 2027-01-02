@@ -11,7 +11,7 @@ You are the architect. Input: $ARGUMENTS
    (a folder `solid/` → the project was there before: its technology is settled, `docs/own.md` is the profile; only a new part gets a kit)
    `docs/<kit>.md`, or `${CLAUDE_PLUGIN_ROOT}/kits/<kit>/<kit>.md` while the part has not been set up yet. The owner named a technology → that one. Otherwise
    you propose, with the reason in one everyday sentence, as a decision; never ask "Flutter or MAUI?".
-3. Set Status to DRAFT, in the same edit as the first change. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
+3. Set Status to DRAFT, in the same edit as the first change; a line "Open: …" under it says what the design or a wish has changed, and goes away with the approval. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
    - **Simplest thing that works:** the profile's structure, no extra layers, interfaces only as test seams.
      Before adding a package, check: does the platform or an installed package already do it? Look up a package's current documentation before you choose it. Its decision names it exactly as the package file does, in backticks (`url_launcher`): the check looks for it there, and the status cell holds only the word `Accepted`.
    - Every `v1` feature and rule maps to exact files (section 2) and, if there is a server, to exact calls with field names
@@ -45,4 +45,4 @@ You are the architect. Input: $ARGUMENTS
    "Shall we build it like this? With your yes, the plan is approved and the decisions are accepted."
    Only a clear yes sets Status to APPROVED and the shown decisions to Accepted, and writes the likely failures into `SPEC.md` (version, "Changes"; the same version behind "Based on SPEC v").
 6. There is git already, with at least one commit → `sh tool/check.sh rules`, show the files of the documents (spec, design and plan together) and ask "Shall I save these documents?" Only on a clear yes, only those files, message `Plan: <what>`. Before the first skeleton they are saved with it.
-   Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."
+   Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go`: the building begins."

@@ -19,6 +19,12 @@ django project/docs/solid.md 18797
 own kits/own/rules.md 13437
 END
 }
+# After "type /clear" the owner hears one command, always the same.
+endings() { # <folder of the plugin>
+  grep -rnE '[Tt]ype `/clear`' "$1/skills" "$1/guides" | awk '{ text = $0; sub(/.*ype `\/clear`/, "", text); other = text; gsub(/\/solid:go/, "", other); if (text !~ /\/solid:go/ || other ~ /\/solid:/) print $0 }' | sed "s|^$1/||" | cut -c1-120; }
+ok 'every ending names /solid:go' "$(endings "$plugin")" ''
+ok 'and there are some' "$(grep -rlE '[Tt]ype `/clear`.*/solid:go' "$plugin/skills" "$plugin/guides" | wc -l | tr -d ' ')" 8
+ok 'go is short' "$([ -s "$plugin/skills/go/SKILL.md" ] && [ "$(length "$plugin/skills/go/SKILL.md")" -le 2500 ] && echo yes)" yes
 letters() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) printf "x" }'; }
 ok 'nothing is too long' "$(long "$plugin")" ''
 ok 'every technology has a limit' "$(for kit in "$plugin"/kits/*/; do kit=$(basename "$kit"); grep -cE "^$kit [a-z/.]+ [0-9]+\$" "$0"; done | sort -u)" 1
@@ -33,6 +39,10 @@ letters 10001 > "$work/p/skills/big/SKILL.md"; ok 'a skill with 10,001 is found'
 rm -r "$work/p/skills/big"; letters 7500 > "$work/p/guides/big.md"; ok 'a guide with 7,500' "$(long "$work/p")" ''
 letters 7501 > "$work/p/guides/big.md"; ok 'a guide with 7,501 is found' "$(long "$work/p")" 'guides/big.md 7501'
 rm "$work/p/guides/big.md"
+echo 'Now type `/clear`. Then type `/solid:go`.' > "$work/p/guides/end.md"; ok 'an ending with /solid:go' "$(endings "$work/p")" ''
+echo 'Now type `/clear`. Then type `/solid:plan`.' > "$work/p/guides/end.md"; ok 'one with another step is found' "$(endings "$work/p" | cut -d: -f1)" guides/end.md
+echo 'Now type `/clear`. Then type `/solid:go` or `/solid:fix`.' > "$work/p/guides/end.md"; ok 'one with two steps too' "$(endings "$work/p" | cut -d: -f1)" guides/end.md
+echo 'Type `/clear` before you go on.' > "$work/p/guides/end.md"; ok 'and one without any' "$(endings "$work/p" | cut -d: -f1)" guides/end.md; rm "$work/p/guides/end.md"
 for name in web flutter maui django own; do
   most=$(sed -n "s/^$name [a-z/.]* \([0-9]*\)\$/\1/p" "$0"); rules=$(sed -n "s/^$name \([a-z/.]*\) [0-9]*\$/\1/p" "$0")
   rest=$((most - $(length "$work/p/skills/build/SKILL.md" "$work/p/$rules"))); letters $rest > "$work/p/kits/$name/$name.md"; before=$(long "$work/p" | grep -c "a $name piece")

@@ -23,12 +23,14 @@ Everything else can wait: the first build step helps you with what your project 
 
 ## Walkthrough
 
+**You only need to remember two commands:** `/solid:go` goes on, wherever your product stands. `/clear` empties the conversation between two steps: it saves tokens and loses nothing.
+
 The example is a small app that counts glasses of water. Make a **new empty folder**, open a terminal in it and start `claude`.
 
 ### Step 1: What should it do?
 
 ```text
-/solid:new an app that counts my glasses of water
+/solid:go an app that counts my glasses of water
 ```
 
 - First you choose: **short** (about five questions, then a full draft with every assumption marked) or **thorough** (every point, one by one).
@@ -41,7 +43,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 ### Step 2: How should it look?
 
 ```text
-/solid:design
+/solid:go
 ```
 
 - Claude asks about your taste: apps you like, the feeling, what it must never look like.
@@ -53,7 +55,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 ### Step 3: How will it be built?
 
 ```text
-/solid:plan
+/solid:go
 ```
 
 - Claude proposes the technology, names what costs money, and sets the order of building.
@@ -63,7 +65,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 ### Step 4: Build it, piece by piece
 
 ```text
-/solid:build
+/solid:go
 ```
 
 Each time, it builds one piece:
@@ -73,21 +75,33 @@ Each time, it builds one piece:
 3. A second agent reviews the work. You are told when an existing test was changed.
 4. It asks "Shall I save this piece?": save it, try it first (it starts the product for you), or not yet.
 
-The first piece is the empty app with your colours and icon. Type `/solid:build` again for each next piece. Was it cut off, for example by a used-up limit? `/solid:build` goes on where it stopped. When the plan is done, it leads you online or to the store.
+The first piece is the empty app with your colours and icon. Type `/clear` and `/solid:go` again for each next piece. Was it cut off, for example by a used-up limit? `/solid:go` goes on where it stopped. When the plan is done, it leads you online or to the store.
 
 **Don't want to be asked each time?** Once your first real feature is saved, type `/solid:build all`. You say yes once, then the next pieces are built, reviewed and saved one after the other. It stops when it needs you.
 
 ### Later
 
+Write behind `/solid:go` what you want. It first says how it understood you; a wrong guess is put right with one word.
+
 | You want | Type |
 |---|---|
-| Repair something (it first looks whether your spec really says so; if yes, it starts at once) | `/solid:fix the counter doesn't reset at midnight` |
-| Correct a typing mistake or a colour (the quick way, without the long steps) | `/solid:fix it says Wensday on the start page` |
-| Have your own change by hand checked | `/solid:fix I fixed it myself` |
+| Repair something (it first looks whether your spec really says so; if yes, it starts at once) | `/solid:go the counter doesn't reset at midnight` |
+| Correct a typing mistake or a colour (the quick way, without the long steps) | `/solid:go it says Wensday on the start page` |
+| Something new or different (a small wish needs only one yes, then it is built) | `/solid:go add a reminder` |
+| Another look | `/solid:go rounder, warmer buttons` |
 | Take the last piece back | `undo the last piece` |
 | Set an unfinished piece aside | `put this piece aside` |
-| Something new or different (a small wish needs only one yes, then it is built) | `/solid:change add a reminder` |
-| Another look | `/solid:design rounder, warmer buttons` |
+
+### If you want to choose yourself
+
+`/solid:go` starts one of these for you. Each can also be typed by itself.
+
+| You want | Type |
+|---|---|
+| A new product | `/solid:new <your idea>` |
+| The look, the plan, the next piece | `/solid:design`, `/solid:plan`, `/solid:build` |
+| Something repaired, something changed | `/solid:fix <what is wrong>`, `/solid:change <your wish>` |
+| Have your own change by hand checked | `/solid:fix I fixed it myself` |
 | Have an older look checked against [the principles](plugins/solid/guides/look.md), see sketches with every point put right, and have it rebuilt after your yes | `/solid:design review` |
 | Go on with a project you already have | `/solid:adopt` (see below) |
 | Is everything in order? Tidy the code | `/solid:check` |
@@ -95,11 +109,11 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 
 ### You already have a project?
 
-Open its folder, start `claude` and type `/solid:adopt`. It works with any technology.
+Open its folder, start `claude` and type `/solid:go`. It works with any technology.
 
 1. Claude looks at the project, runs its tests and tells you what it found. Nothing is changed.
 2. On your yes it writes down what your product does today (`SPEC.md`), how it looks and how it is built, on a branch of its own. It asks where the code doesn't tell what you want.
-3. You correct it and approve it. From then on `/solid:change`, `/solid:fix`, `/solid:build` and `/solid:check` work as above.
+3. You correct it and approve it. From then on `/solid:go` works as above.
 
 Your code, folders and packages stay as they are. Rows without a test are listed as known gaps; only new and changed things need their tests. A big project is taken over area by area.
 The automatic comparison with a drawn design is not there for such projects.
@@ -107,7 +121,6 @@ The automatic comparison with a drawn design is not there for such projects.
 ### Good to know
 
 - **Stop at any time.** Your answers are saved. Open the same folder and start `claude`: it shows where your project stands and what to type next.
-- **Type `/clear` between steps**, also after every piece. It saves tokens and loses nothing.
 - **Building uses the most tokens.** Keep your first app to 2 or 3 features, and use Sonnet: type `/model sonnet` if another model is on.
 - **You approve** the spec, the design, the plan and every commit. Nothing goes online unless you say so.
 

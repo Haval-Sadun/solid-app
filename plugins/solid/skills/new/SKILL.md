@@ -73,5 +73,5 @@ otherwise → ask the owner by the rules above. One round is enough. It can't be
 Show a summary on one page: the goal, who uses it, version 1, later, the most important rules, **every assumption you
 made**, what the owner must still answer before going live, and what it will cost and where one has to wait (`${CLAUDE_PLUGIN_ROOT}/guides/costs.md`). End with: "Is this what you want? With your yes, the spec is approved."
 
-- A clear yes → set Status to APPROVED, fill the name, the sentence and the domain words in `CLAUDE.md`, and say: "✅ The spec is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:design`. There we find the look."
+- A clear yes → set Status to APPROVED, fill the name, the sentence and the domain words in `CLAUDE.md`, and say: "✅ The spec is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go`. There we find the look."
 - Anything else → change the spec and ask again. Never approve it yourself, and write no plan or code here.

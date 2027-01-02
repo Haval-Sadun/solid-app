@@ -67,4 +67,4 @@ Show on one page: what the product can do, its most important rules, what you we
 Only a clear yes sets the three to APPROVED and the decision row to Accepted. `sh tool/check.sh` once more, then the file list and "Shall I save this?" with the message `Adopt: spec, look and plan as they are today`. Check in `git status` that no file of the product is in it.
 Commit only on a clear yes, only those files, on that branch. Whether and when it goes into the main branch is the owner's choice.
 `git remote` is empty → offer a copy once: `${CLAUDE_PLUGIN_ROOT}/guides/copy.md`.
-Then: "✅ Your project is taken over. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then: `/solid:build` for the first protecting tests, or `/solid:change` with your wish."
+Then: "✅ Your project is taken over. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go` for the first protecting tests, or `/solid:go <your wish>`." They named a wish before the adoption → put it there, word for word.

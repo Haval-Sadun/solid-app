@@ -19,4 +19,5 @@ Comes after the list of `older.md`. `look.md` holds the principles; `<plugin>` i
    - the last row is always "Look: final check", under "Covers" all screens that were changed: it is done only when every principle is met.
 4. `/solid:build` builds them like any other row; `older-build.md` says what holds for each.
 
-End: `sh tool/check.sh rules` is green → commit the documents, on their yes. Red only because the theme doesn't have the new values yet → no commit now: the documents are saved with the row "Look: values", which is then the first row, before any "Protect", built with plain `/solid:build`; `/solid:build all` is offered only after it. Then: "Now type `/clear`, it saves a lot of tokens. Then `/solid:build`". No `/solid:plan`: the steps are in the plan already.
+End: `sh tool/check.sh rules` is green → commit the documents, on their yes. Red only because the theme doesn't have the new values yet → no commit now: the documents are saved with the row "Look: values", which is then the first row, before any "Protect"; `/solid:build all` is offered only after it. No `/solid:plan`: the steps are in the plan already.
+Then: "Now type `/clear`, it saves a lot of tokens. Then type `/solid:go`: the building begins."

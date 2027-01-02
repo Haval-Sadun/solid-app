@@ -11,7 +11,7 @@ look different. Nothing about the look is made up behind their back. Input: $ARG
 `sh "${CLAUDE_PLUGIN_ROOT}/templates.sh"` in this folder, exactly like that; it copies what is missing.
 Read `${CLAUDE_PLUGIN_ROOT}/guides/look.md` before you draw: it holds for the sketches too.
 `DESIGN.md` is DRAFT → go on where it stopped. It is APPROVED and there is input → set Status to DRAFT first, then change only that, through steps 2–5.
-**The spec has no screens at all** (only a server) → ask nothing about colours: delete everything in `DESIGN.md` under its status line, write "No screens: <what it is instead>" there, and ask for the yes of step 5 in one sentence. Then `/solid:plan`.
+**The spec has no screens at all** (only a server) → ask nothing about colours: delete everything in `DESIGN.md` under its status line, write "No screens: <what it is instead>" there, and ask for the yes of step 5 in one sentence; it ends as there.
 The input is `review`, or the owner asks whether the look is good or wants an older product brought up to the principles → read `${CLAUDE_PLUGIN_ROOT}/guides/older.md` and do that instead of steps 1–3.
 
 Speak the owner's language, in everyday words ("rounder corners", not "border radius"). One question per message = one decision, with your
@@ -79,4 +79,5 @@ A design that was approved before is not rebuilt for it: only what you change no
 Nothing cut off, nothing overlapping, nothing from the spec missing; a long page needs a greater height. Then open the page for the owner (`start`, `open` or `xdg-open design/…`) or tell them which file to open. Ask:
 "Does it look like this? With your yes, the design is approved." Anything else → change it and show it again.
 Only a clear yes sets Status to APPROVED. "You decide" is not an approval: they still see it first. They don't want the change after all → take it out again, and set Status back.
-Then: "✅ The design is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:plan`." If `PLAN.md` is APPROVED already: `/solid:plan <screen IDs>`.
+Then: "✅ The design is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:go`: the plan comes next."
+`PLAN.md` is APPROVED already → in the same edit as your approval set it to DRAFT, with a line "Open: the look of <screen IDs>" under its status: then the plan is what comes next.
