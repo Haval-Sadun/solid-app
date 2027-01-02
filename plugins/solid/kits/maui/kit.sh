@@ -75,7 +75,8 @@ case $1 in
       windows)
         if [ "$(uname -o 2> /dev/null)" != Msys ]; then echo 'The Windows version can only be built on Windows'; exit 1; fi
         build -f net11.0-windows10.0.19041.0 -r win-x64 --self-contained -p:WindowsAppSDKSelfContained=true -o "$(cygpath -m "$out")/$name"
-        powershell -NoProfile -Command "Compress-Archive -Path '$(cygpath -w "$out")\\$name' -DestinationPath '$(cygpath -w "$PACKAGE")\\$name-$VERSION-windows.zip'" || exit 1
+        # not Compress-Archive: it writes \ into the names, and other programs complain
+        "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -a -cf "$(cygpath -w "$PACKAGE")\\$name-$VERSION-windows.zip" -C "$(cygpath -w "$out")" "$name" || exit 1
         echo 'Windows warns everybody who starts it, as long as it is not signed with a bought certificate.' ;;
       *) echo "deploy/place: android or windows, not: $place"; exit 1 ;;
     esac; done; rm -rf "$out" ;;
