@@ -40,7 +40,7 @@ fi
 # A fresh copy of the project (git clone) doesn't use its checks before a commit until git is told to.
 if grep -qE '^(exec )?sh tool/check\.sh \$' .githooks/pre-commit 2>/dev/null && [ ! -f .git/hooks/pre-commit ] && [ -d .git ] && [ -z "$(git config core.hooksPath)" ]; then extra="$extra The check before each commit is switched off on this computer: git config core.hooksPath .githooks switches it on."; fi
 changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
-if [ "$changed" != 0 ]; then extra="$extra Files not committed yet: $changed."; fi
+slip=; if [ "$changed" != 0 ]; then extra="$extra Files not committed yet: $changed."; if [ -f build/job.txt ]; then slip=' sh tool/job.sh show names what was proven for them.'; fi; fi
 # The last commit: how many days ago, and what it was, without the IDs around it.
 saved=$(git -c i18n.logOutputEncoding=UTF-8 log -1 --format='%ct %s' -- . 2>/dev/null)
 if [ -n "$saved" ]; then
@@ -48,6 +48,6 @@ if [ -n "$saved" ]; then
   saved="Last saved $day: $(printf '%s\n' "${saved#* }" | sed -E 's/^(F[0-9]+[^:]*|FB-[0-9]+|[A-Z][a-z]+): +//; s/ +\(([A-Z]+-?[0-9]+[^)]*|polish)\)$//' | short). "
 fi
 json() { printf %s "$1" | tr '\n' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
-owner=$(json "$saved${count:+$count }${owner:-$fact}$extra"); fact=$(json "$fact${count:+ $count}$extra")
+owner=$(json "$saved${count:+$count }${owner:-$fact}$extra"); fact=$(json "$fact${count:+ $count}$extra$slip")
 # The owner needs one command, Claude the exact step.
 printf '{"systemMessage":"solid: %s Type /solid:go.","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Product made with the solid plugin. %s The step that comes next is %s. The owner only types /solid:go for it."}}\n' "$owner" "$fact" "$next"

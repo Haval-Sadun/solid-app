@@ -13,7 +13,7 @@ You only lead: never build, fix or review yourself, never open the code. So this
    Only a clear yes counts. It covers the commits of exactly these rows, nothing else.
 
 ## Each piece
-1. Start the `solid:builder` agent with nothing but the row number (and the owner's answer, if it stopped before). One at a time, never two; wait for its report.
+1. Tell the owner the time if `sh tool/job.sh usual` knows one. Start the `solid:builder` agent with nothing but the row number (and the owner's answer, if it stopped before). One at a time, never two; wait for its report.
 2. **STOP** → ask the owner its question in everyday words, with a suggestion. The answer belongs in a document (new behaviour, look, decision) → name the command that the report names, and end. Otherwise → give the answer to the same agent, or to a new one: the finished files are still there.
 3. **READY** → prove it, don't believe it: `sh tool/check.sh` is green; `sh tool/review.sh --same` is green (nothing was changed after the review, no permission given to oneself, no test deleted or switched off); the row is `done` in PLAN.md; the review says PASS; `git status --short` shows exactly the files of the report. One of these is missing → end and tell the owner.
 4. Commit only these files with the message of the report; below it NOW, STILL DIFFERENT, MANUAL CHECKS and the existing tests that `review.sh --same` named as changed, so that they outlive this conversation (give it 10 minutes: the commit runs the check). Then one line to the owner: "✅ Piece <row>: <what it can do now>. Saved, <n> of <all> done. Next: <what it is>." (all rows of the build order but the `dropped` ones), with the picture of its new screen as in "Saved" of `after.md`, and the next piece.

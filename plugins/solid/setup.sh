@@ -11,8 +11,8 @@ copy() { # <kit> <folder>: the kit's own files, always the newest
 }
 ignored() { # what the tools write into build/ and the kit's other lines; a project that was there before may keep files of its own in build/
   if [ ! -f solid/kit.sh ]; then add_lines "$plugin/project/.gitignore" .gitignore; return; fi
-  if git check-ignore -q build/left-out.txt; then return; fi
-  for file in row.md review.md review.tree tests.txt secrets.txt theme.txt packages.txt rules.txt rules.new known.txt left-out.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
+  if git check-ignore -q build/left-out.txt && git check-ignore -q build/job.txt; then return; fi
+  for file in job.txt times.txt row.md review.md review.tree tests.txt secrets.txt theme.txt packages.txt rules.txt rules.new known.txt left-out.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
 }
 add_lines() { # <file of the plugin> <file>: only the lines that are missing
   if [ -n "$(tail -c1 "$2" 2>/dev/null)" ]; then echo >> "$2"; fi

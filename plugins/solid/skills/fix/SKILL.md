@@ -21,6 +21,7 @@ It shows only later, in the code, that the spec would have to change → stop th
 
 ## Then the size
 Take the smallest that fits. It turns out bigger on the way → go up one size, and say so in one sentence.
+Begin with `sh tool/job.sh start <tiny|small> "<FB-NN or what>"`: it watches the time; `show` names the next step after a break. Only the look changes → first say in one sentence what they will **see** afterwards; hardly anything → say that, and ask whether it is worth it.
 
 **Tiny:** a typing mistake, a text that says something else than the spec, a colour, size or space that differs from `DESIGN.md`. No logic, no new wording to decide, at most 2 product files (the same text in several languages counts as one). Never a price, a legal text, a login, or anything about personal or stored data.
 1. Search for the old text or value in the whole project, in one search, and read only the lines around it.
@@ -48,9 +49,9 @@ Correct nothing of theirs unasked. Tiny → "Shall I save this?". Otherwise step
    - not in an area that SPEC.md calls "not recorded" (then `/solid:adopt <area>` first)
 3. **Log:** no FB row yet → add one to the feedback log in PLAN.md.
 4. **Bug:** write a test for the broken row first and show it red: `sh tool/try.sh <folder> <test file>`. **Polish:** no new test.
-5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. An attempt that didn't help is taken out before the next one; never just hide the fault (catch everything, try again, cut the value). A point of step 2 breaks on the way → undo your edits and STOP.
+5. **Fix** the cause with the minimum, and check whether the same mistake sits elsewhere. An attempt that didn't help is taken out before the next one, with `sh tool/job.sh attempt "<what you took for granted; what came out>"`; never just hide the fault (catch everything, try again, cut the value). A point of step 2 breaks on the way → undo your edits and STOP.
 6. `sh tool/check.sh` green. A screen changed → `sh tool/look.sh <screen, e.g. s01>` and read what it says differs (`build/look/spots.png` shows what words don't explain); then one look at the screen itself in `build/look/`: it still matches the design.
-7. `sh tool/review.sh`, then start the `solid:reviewer` agent with the FB ID, the changed files, and the word `light` if that is the size. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP.
+7. `sh tool/review.sh`, then start the `solid:reviewer` agent with the FB ID, the changed files, and the word `light` if that is the size. Its word: `sh tool/job.sh verdict <PASS|FAIL> reviewer`. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP.
    The reviewer can't be started → tell the owner that nobody has checked this independently. Never write PASS yourself.
    The same **kind** of mistake for the second time in the feedback log → offer one test of the project's own that looks for it everywhere; show it red on the old mistake first.
 8. `sh tool/review.sh` named existing tests that were changed, deleted or switched off, or a changed check → say which and why. A mistake they found while trying → fix it, `sh tool/check.sh`, `sh tool/review.sh --fixes`, and the reviewer once more. Then `sh tool/review.sh --same`: it names a file changed after the review → review once more.

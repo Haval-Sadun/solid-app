@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        test: [rules, memory, adopt, where, setup, secrets, commit, review, pictures, first, drawing, sheets, words, phone, text]
+        test: [rules, memory, adopt, where, setup, secrets, commit, review, job, job_broken, pictures, first, drawing, sheets, words, phone, text]
         include: # free Macs are few: two machines do all of it
           - { os: macos-latest, test: rules memory adopt where setup secrets commit }
-          - { os: macos-latest, test: review pictures first drawing sheets words phone text }
+          - { os: macos-latest, test: review job job_broken pictures first drawing sheets words phone text }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: { run: { shell: bash } }

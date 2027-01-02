@@ -8,6 +8,8 @@ failed=0
 . tool/state.sh
 memory=$(git rev-parse --git-dir 2>/dev/null || echo build)/solid # without git it stays empty
 if [ "$1" = --all ]; then shift; rm -rf "$memory"; rm -f */.output/state build/look/state; fi
+before=; if [ $# = 0 ] && [ -f build/job.txt ]; then before=$(tree); fi
+finish() { if [ -n "$before" ]; then sh tool/job.sh note check "$(if [ $failed = 0 ]; then echo green; else echo red; fi) $before" 2>/dev/null; fi; sh tool/job.sh over 2>/dev/null; exit $failed; }
 for part in "$@"; do if [ "$part" != rules ] && [ ! -f "$part/kit.sh" ]; then echo "There is no part \"$part\" here to check"; failed=1; fi; done
 wanted=${*:-"$(ls) rules"}
 for part in $wanted; do
@@ -21,7 +23,7 @@ for part in $wanted; do
   fi
 done
 case " $wanted " in *" rules "* | *"
-rules "*) ;; *) exit $failed ;; esac
+rules "*) ;; *) finish ;; esac
 
 mkdir -p build
 : > build/tests.txt; : > build/theme.txt; : > build/packages.txt
@@ -52,4 +54,4 @@ if [ $result = 1 ] && [ -f solid/known.txt ]; then
 fi
 cat build/rules.txt
 if [ $result = 0 ]; then echo "rules: OK"; else echo "rules: FAILED"; failed=1; fi
-exit $failed
+finish

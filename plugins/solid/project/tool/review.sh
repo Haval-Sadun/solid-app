@@ -34,7 +34,7 @@ if [ "$1" = --same ]; then
   if git diff HEAD "$now" -- PLAN.md plan | grep -E '^[+]\| *D[0-9]+ *\|.*Accepted'; then echo 'Only the owner accepts a decision'; failed=1; fi
   list=$(loosened "$now"); if [ -n "$list" ]; then echo "$list"; fi
   if echo "$list" | grep -qE '^test (deleted|switched off)'; then echo 'Only the owner gives up a test'; failed=1; fi
-  if [ $failed = 0 ]; then echo 'The same files as in the review'; fi
+  if [ $failed = 0 ]; then echo 'The same files as in the review'; sh tool/job.sh note same "$now" 2>/dev/null; fi
   exit $failed
 fi
 mkdir -p build; rm -f build/review.md # never an old one for the reviewer
@@ -46,7 +46,7 @@ if [ "$1" = --fixes ]; then
   if [ -z "$from" ]; then echo 'There was no first review yet: sh tool/review.sh <row>'; exit 1; fi
 else
   from=$(git rev-parse -q --verify HEAD || git hash-object -t tree /dev/null); title='Everything that is not committed yet'
-  if [ -n "$1" ]; then sh tool/row.sh "$1" || exit 1; fi
+  if [ -n "$1" ]; then JOB_QUIET=1 sh tool/row.sh "$1" || exit 1; fi
 fi
 bent=$(bent "$now")
 list=$({ loosened "$now"; for file in $bent; do echo "check changed: $file"; done; })
@@ -58,7 +58,7 @@ hidden=$({ tr -d '\r' 2>/dev/null < tool/kit.sum | sed 's/^[^ ]* //'; echo "$doc
   echo; git diff -U10 "$from" "$now" -- . ':(exclude)*.lock' ':(exclude)*package-lock.json' $hidden
 } > build/review.md
 if [ -n "$list" ]; then echo 'Does a check see less now? Tell the owner:'; echo "$list"; fi
-echo "$now" > build/review.tree
+echo "$now" > build/review.tree; sh tool/job.sh note review "$now" 2>/dev/null
 if git diff --name-only "$from" "$now" -- . | grep -qE '(^|/)(pubspec\.yaml|package\.json|requirements\.txt|[^/]*\.csproj|android/.*|ios/.*|Platforms/.*)$'; then
   echo 'Packages or platform files have changed, and the check does not see whether the product can still be built: run the test build now ("Commands" in docs/<kit>.md) and put its result into your report.'
 fi

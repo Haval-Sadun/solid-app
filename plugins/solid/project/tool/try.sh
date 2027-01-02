@@ -7,4 +7,6 @@ part=$1; shift
 if [ ! -f "$part/kit.sh" ] || [ $# = 0 ]; then echo 'sh tool/try.sh <app|web|backend> <test file or name>'; exit 64; fi
 STATE=$(state "$part"); export STATE
 for test in "$@"; do shift; set -- "$@" "${test#"$part"/}"; done
-cd "$part" && sh kit.sh try "$@"
+(cd "$part" && sh kit.sh try "$@"); result=$?
+sh tool/job.sh note tests "$(if [ $result = 0 ]; then echo green; else echo red; fi) $part: $*" 2>/dev/null; sh tool/job.sh over 2>/dev/null
+exit $result

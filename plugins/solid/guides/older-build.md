@@ -4,6 +4,7 @@ For every row of the build order that starts with "Look:". `look.md` holds the p
 
 ## Every such row
 The existing tests stay as they are and stay green, only a test of the look itself (a size, a colour, a picture) may change, and the report says which; each row is its own commit, so it can be taken back alone.
+Before the first change of a row: one sentence what the owner will **see** afterwards. Hardly anything → say that, and ask whether it is worth it.
 All points of a row are written first, then tested: only the tests and pages it touches, one heavy run at a time; every page and the whole check once at the end. A value in the theme reaches places you didn't mean: look at every kind of part that uses it (top bar, fields, rows, buttons, loading), and whether "Cancel" and the main button are still in view. A check that breaks off with an error of its own has found nothing yet: repair it, then read it.
 
 ## The last one, "Look: final check"

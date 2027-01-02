@@ -1,5 +1,6 @@
 #!/bin/sh
 # sh tool/row.sh 5   → build/row.md: all that the documents and the drawing say for row 5 of the build order; F02: the next open row that covers F02, else the last one; nothing: the next todo row.
+# A todo row begins its job slip (job.sh); sh tool/row.sh 5 small: a small wish, with the shorter time.
 # Left out: other features, other screens, reasons of decisions, checklists, histories. The documents stay the truth.
 cd "$(dirname "$0")/.." || exit 1
 files() { for file in "$@"; do if [ -f "$file" ]; then echo "$file"; fi; done; }
@@ -43,3 +44,8 @@ mkdir -p build
   done
 } > build/row.md
 echo "build/row.md ($(wc -l < build/row.md | tr -d ' ') lines)"
+if [ -z "$JOB_QUIET" ] && echo "$line" | grep -qE '\| *todo *\|[^|]*$'; then
+  kind=piece; if [ "$2" = small ]; then kind=small; fi
+  sh tool/job.sh start $kind "row $(echo "$line" | awk -F'|' '{ gsub(/[*`]|^ +| +$/, "", $3); print $2 + 0 ": " $3 }')" 2>/dev/null; sh tool/job.sh usual $kind 2>/dev/null
+fi
+exit 0

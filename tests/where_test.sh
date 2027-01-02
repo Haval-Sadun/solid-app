@@ -45,6 +45,8 @@ mkdir "$stage/plan"; printf '## Build order\n| 6 | Rooms | F05 | x | n/a | done 
 ok 'a plan in several files' "$(hear)" '3 of 6 done. Next: The reminder.'; rm -r "$stage/plan"
 repo() { git -C "$stage" -c user.name=a -c user.email=a@example.com -c core.autocrlf=false "$@"; }
 repo init -q .; ok 'git, but no commit yet' "$(hear)" '2 of 4 done. Next: The reminder. Files not committed yet: 4.'
+slip() { hear > /dev/null; printf '%s' "$said" | sed 's/.*additionalContext//' | grep -c 'job.sh show'; }
+mkdir "$stage/build"; echo x > "$stage/build/job.txt"; one=$(slip); rm -r "$stage/build"; ok 'open files with a job slip: Claude hears of it, the owner does not' "$one $(slip) $(hear | grep -c 'job.sh')" '1 0 0'
 commit() { echo "$2" >> "$stage/notes"; ago=$(($(date +%s) - $1 * 86400)); repo add -A; GIT_AUTHOR_DATE="$ago +0000" GIT_COMMITTER_DATE="$ago +0000" repo commit -q -m "$2"; }
 commit 12 'F01: the list of bookings (BR02, BR03)'; ok 'twelve days later' "$(hear)" 'Last saved 12 days ago: the list of bookings. 2 of 4 done. Next: The reminder.'
 commit 1 'FB-03: a wrong price (polish)'; ok 'yesterday' "$(hear)" 'Last saved yesterday: a wrong price. 2 of 4 done. Next: The reminder.'
