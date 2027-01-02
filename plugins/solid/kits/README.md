@@ -54,3 +54,7 @@ What a check doesn't cover it says itself, and it goes into "Manual checks" of `
 - **Also to extend for a new kit:** the list of package files at the end of `project/tool/review.sh` (a change there asks for a test build), the commands in `settings-for-apps.json`, `tests/kit_test.sh`, and the list of kits in `.github/workflows/test.yml`.
 
 Each rule in `check` must have been seen red once: show it a mistake it catches.
+
+## Instructions stay short
+Claude reads the build skill, `docs/solid.md` and `<kit>.md` before every piece. **A new rule replaces an old one or becomes an automatic check; otherwise it stays out.** What a check enforces, and says clearly when it is red, needs no sentence.
+`tests/text_test.sh` holds the limits (a skill 10,000 characters, a guide 7,500, the start of a piece as long as on 2027-01-02); they are never raised. A new kit gets its line there.

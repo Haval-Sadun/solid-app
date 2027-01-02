@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        test: [rules, memory, adopt, setup, secrets, commit, review, pictures, drawing, sheets, words, phone]
+        test: [rules, memory, adopt, setup, secrets, commit, review, pictures, drawing, sheets, words, phone, text]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults: { run: { shell: bash } }

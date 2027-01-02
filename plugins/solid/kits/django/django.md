@@ -8,7 +8,7 @@
 - **SQLite**, set up so that writers wait for each other: right for one server and the size of a shop or club. Several servers or many writers at once → PostgreSQL as a `D..` row (`psycopg`); then tests run on PostgreSQL too.
 - The **Django admin is the owner's office page**. No admin panel of our own unless the spec asks for one.
 - Logins only if the spec has them: people who use the office page → Django's own; users of an app → a `D..` row for the token method. Guests (booking, contact) need none.
-- Every other package needs a `D..` row in `PLAN.md` (the check sees it). Before background workers: does a management command on a schedule do it?
+- Before background workers: does a management command on a schedule do it?
 
 ## Structure: exactly two Django apps
 ```
@@ -25,31 +25,31 @@ NAME/                 all logic
   migrations/
 tests/                test_<domain>.py; the kit's checks; project_rules.py
 ```
-`endpoints` → `services` → `models`; endpoints never touch a model, services know no request (checked). New domains get new files, never a third app.
+`endpoints` → `services` → `models`; services know no request. New domains get new files, never a third app.
 
 ## Conventions
 - An endpoint reads the input (schema), checks the right, calls one service, returns a schema.
 - Any other answer than 200: `response={201: BookingOut}` and `return Status(201, booking)`.
 - A rule that says no: `raise RuleError("slot_taken", "…")` with the `error_code` of PLAN.md section 4. Every error has the shape `{"status_code", "message", "error_code", "details"}`.
-- Names of calls and fields exactly as in PLAN.md section 4, fields in `snake_case`. Every call stands there as `POST /api/bookings` (checked).
+- Names of calls and fields exactly as in PLAN.md section 4, fields in `snake_case`.
 - **Every call has `auth=`** or a line with the reason in `PUBLIC` (`tests/project_rules.py`). A public call that writes has `throttle=[AnonRateThrottle("10/h")]` and a hidden trap field against spam (checked).
 - A user asks for somebody else's data → 404, and a test for it.
 - Several writes together: `transaction.atomic()`; emails after it: `transaction.on_commit(…)`.
 - **Two at the same moment:** the database decides, with a `UniqueConstraint` or a check inside `atomic()`; its `IntegrityError` becomes a `RuleError`. Its test calls twice at once: `@pytest.mark.django_db(transaction=True)`, a `ThreadPoolExecutor(2)`, each thread its own `Client()` and `connection.close()`; expected `[201, 409]`.
 - Money: `DecimalField`. Times: stored in UTC, `timezone.now()`; shown in the zone of the business (`TIME_ZONE`).
-- `ForeignKey(on_delete=PROTECT)`; `CASCADE` only as an accepted exception. Anything in an address or email has a UUID, no running number.
+- Anything in an address or email has a UUID, no running number.
 - Secrets only in `.env` (its names in `.env.example`). Never log names, emails, phone numbers.
 - What the spec says about deleting old personal data is a management command with a test.
 
 ## The owner's office page
-Every model is registered (checked), with names and help texts in the owner's language, sensible sorting, `list_editable` for what changes often. The owner edits fields, never page layouts.
+Every model with names and help texts in the owner's language, sensible sorting, `list_editable` for what changes often. The owner edits fields, never page layouts.
 Texts and prices for a website: `GET /api/content`; the website reads them while it is generated.
 
 ## Testing
 - `pytest`: one test per acceptance row, `def test_f02_row3_…(api):`, through the call (`api.post("/api/bookings", {...}, content_type="application/json")`); edges of a rule directly on the service.
 - The time is an argument of the service (`now: datetime`), never read inside a rule.
 - For each call with a login: without login → 401, somebody else's data → 404.
-- `tests/test_kit_rules.py` checks layers, rights, limits, plan, office page. An accepted exception is a `D..` row plus a line in `tests/project_rules.py`; never loosen a rule.
+- An accepted exception is a `D..` row plus a line in `tests/project_rules.py`.
 
 ## Commands
 On Windows `.venv/Scripts/python`, elsewhere `.venv/bin/python`:

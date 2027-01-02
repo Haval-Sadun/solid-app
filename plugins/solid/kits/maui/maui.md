@@ -8,7 +8,7 @@
 - MVVM with CommunityToolkit.Mvvm (`[ObservableProperty]` on partial properties, `[RelayCommand]`), Shell navigation.
 - **Haval.MyToolkit** (nuget.org, its guide is `docs/mytoolkit.md`): `ToolkitPage`, `Navigator`, `IPopupPresenter`, `ErrorHandler`, `AppLogger`, `[Singleton]`/`[Transient]`, `{tk:Localize Key}`. Look there
   before writing anything generic. It needs `Microsoft.Maui.Controls` in the version it was built with.
-- Every other package needs a `D..` row in `PLAN.md` (the check sees it). Only nuget.org is used (`nuget.config`).
+- Only nuget.org is used (`nuget.config`).
 
 ## Structure
 ```
@@ -47,18 +47,16 @@ Texts in a view-model: `Localizer.Get("Key")`, with values `Localizer.Format("Ke
 - `sh tool/look.sh` also reports a page that stays in memory after it was left.
 
 ## Speed
-- `x:DataType` on every page and `DataTemplate`; no `RelativeSource AncestorType` (checked).
-- A `CollectionView` sits in a `*` row of a `Grid`, never in a `StackLayout` or `ScrollView`: there it builds every row at once (checked); rows of one height: `ItemSizingStrategy="MeasureFirstItem"`; more than 50 items: load in parts (`RemainingItemsThreshold`).
+- `CollectionView`: rows of one height: `ItemSizingStrategy="MeasureFirstItem"`; more than 50 items: load in parts (`RemainingItemsThreshold`).
 - One `Grid` instead of nested stacks. Resources that only one page uses stand in that page's `Resources`, with values from `Theme.xaml`, not in the app-wide files.
 - Pictures from the internet never go straight into `Image.Source`: MyToolkit's `ImageDiskCache` with `ImageShrinker` and `CachedImageConverter` loads them once and in the size in which they are shown.
-- `ConfigureAwait(false)` on every `await` in `Services/` of Core (checked). Work that keeps the processor busy (large JSON, files, native calls) in `Task.Run`, never on the way to the first screen; expensive singletons `Lazy<T>`.
+- Work that keeps the processor busy (large JSON, files, native calls) in `Task.Run`, never on the way to the first screen; expensive singletons `Lazy<T>`.
 
 ## Look
 - `Theme.xaml`: `<Color x:Key="PrimaryLight">#1565C0</Color>` and `PrimaryDark` (the same value without a dark mode), sizes with exactly the name of DESIGN.md: `<x:Double x:Key="radiusCard">16</x:Double>`. Margins and corners
   are put together from these values: `<Thickness x:Key="pagePadding">16,0</Thickness>`.
 - MyToolkit's names for its dialogs: `Primary, OnPrimary, PrimaryContainer, OnPrimaryContainer, SecondaryContainer, OnSecondaryContainer, Surface, SurfaceContainer, SurfaceContainerHigh, OnSurface, OnSurfaceVariant,
   Outline, OutlineVariant, Error`. Set all that a dialog shows to colours of the design, else it is blue.
-- Everywhere else `{StaticResource …}` and `{AppThemeBinding …}`; no colour, no number in a page (checked).
 - `FontFamily`: `RobotoRegular`, `RobotoMedium`, `RobotoBold`, `RobotoBlack` (from `design/fonts/`); another font of the design: its file there and a line in `MauiProgram`. Icons: a `Label` or `FontImageSource` with
   `MaterialIcons`. `Button` and `Entry` bring their own heights and borders: set them in `Styles.xaml` so that they are those of the design.
 

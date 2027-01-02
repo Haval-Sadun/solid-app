@@ -7,8 +7,7 @@
 - Flutter stable, Dart 3
 - State management: `flutter_bloc`
 - Material comes from `package:material_ui/material_ui.dart` (Flutter 3.50+; `package:flutter/material.dart` is deprecated).
-- `/solid:build` creates this part; the commit block needs `git config core.hooksPath .githooks` once per clone. All paths and commands here are inside the part's folder (`cd app`).
-- All packages beyond the ones named here are chosen per project in PLAN.md; every one gets a `D..` decision row (`tool/check.sh` checks it).
+- All paths and commands here are inside the part's folder (`cd app`).
 
 ## Structure (layer-first)
 ```
@@ -22,8 +21,7 @@ lib/
 test/              mirrors lib/ (test/viewModels/, test/repositories/, …)
 kit.sh, tool/      used by the project's `sh tool/check.sh` and `sh tool/look.sh`
 ```
-Who may import whom: `views` → `viewModels` → `repositories` → `services` → `models`. Never upwards; views never call a
-service or repository. `core/` wires everything together and is the only exception.
+Who may import whom: `views` → `viewModels` → `repositories` → `services` → `models`. `core/` wires everything together and is the only exception.
 
 ## Conventions
 - Each BLoC is **one file** in `viewModels/`, ordered: states, then events, then the class. No events needed → `Cubit`.
@@ -35,7 +33,6 @@ service or repository. `core/` wires everything together and is the only excepti
 - Material brings its own letter spacing, line heights, shadows and tints: set them in the theme so that the app looks like the design. From the skeleton on **every** text style has
   `letterSpacing: 0`, `height: lineHeight` and `leadingDistribution: TextLeadingDistribution.even`; without them every screen is some pixels off, and finding out why takes many attempts.
 - **Memory:** every controller, focus node, timer and subscription is kept in a field and closed in `dispose()`/`close()`.
-  `stream.listen(…)` without keeping the result is forbidden: no tool can find that leak later.
 
 ## Data
 - Local storage and API client: decided per project in PLAN.md (decision row). Changes of its shape are numbered steps that never delete data.
@@ -53,13 +50,11 @@ service or repository. `core/` wires everything together and is the only excepti
 
 ## Testing
 - BLoC unit tests in `test/viewModels/`, repository tests with hand-written fakes (no mock generator).
-- `test/core/rules_test.dart` (kit) checks layers, names, subscriptions and styles; `tool/check.sh` checks packages, theme values and untested spec rows.
-  Never loosen a rule to get green; a real exception is a `D..` row plus a line in `test/core/project_rules.dart`.
+- A real exception from a rule of the check is a `D..` row plus a line in `test/core/project_rules.dart`.
 - `test/flutter_test_config.dart` (kit) makes a widget test fail when app code does not dispose something; `leak_check_test.dart` proves that this check is alive. Fix failing
   tests first: a test that breaks off reports leaks that are none.
-- Every page gets one `checkPage(…)` call (`test/page_checks.dart`, kit): small phone, dark, right-to-left, 200 % text,
-  tap size, labels for screen readers, contrast (icons too), edges of fields, the chosen one of several, text sizes nearly the same, buttons less than 8 apart, lines too long to read. The name is the one in `design/preview.html`, without
-  light/dark: `checkPage('s01', …)`, `checkPage('s01_empty', …)`; the check misses none. Drawn as a tablet → `size: tablet`. `sh tool/look.sh` puts the pictures next to the design. The app has an Arabic, Persian or similar language → pass `rightToLeft:`.
+- Every page gets one `checkPage(…)` call (`test/page_checks.dart`, kit): it must also hold at 200 % text and right to left. The name is the one in `design/preview.html`, without
+  light/dark: `checkPage('s01', …)`, `checkPage('s01_empty', …)`. Drawn as a tablet → `size: tablet`. `sh tool/look.sh` puts the pictures next to the design. The app has an Arabic, Persian or similar language → pass `rightToLeft:`.
 - What only a phone or a real AI answer can show goes into PLAN.md "Manual checks", never silently left out.
 
 ## Tools for the AI

@@ -7,7 +7,7 @@
 - Nuxt 4 (Vue 3, `<script setup lang="ts">`, TypeScript strict), Node 22 or newer
 - **Finished HTML files** (`nuxt generate`): fast, found by search engines, cheap hosting anywhere. A page that needs a server at run time → `D..` row.
 - Plain CSS, no CSS framework: the HTML and CSS of the approved `design/preview.html` become the real page.
-- Every other package (state library, UI kit, CMS, analytics, translations `@nuxtjs/i18n`) needs a `D..` row in `PLAN.md` (the check sees it).
+- Translations (a `D..` row): `@nuxtjs/i18n`.
 
 ## Structure
 ```
@@ -26,13 +26,13 @@ tests/              one <page or feature>.test.ts each; the kit's checks
 
 ## Look
 - `theme.css` holds the variables of the preview with the same names: `--primary: #1565C0;` `--radiusCard: 16px;`. Dark values under `@media (prefers-color-scheme: dark) { :root { … } }`.
-- Everywhere else only `var(--…)`: no colour, no number with a unit (the check blocks it). Styles stand `<style scoped>` in the component.
+- Styles stand `<style scoped>` in the component.
 - Phone first; wider: `@container (min-width: 900px)`, as in the preview. The preview's `<div class="site …">` is the `.site` in `app.vue`.
 - A font: its file from `design/fonts/` to `public/fonts/`, with `@font-face` in `main.css`. Never from another server.
 - Links and buttons show when the mouse is over them and when the keyboard is on them (`:focus-visible`).
 
 ## Every page
-- `useSeoMeta({ title, description })`: its own title, with name and place of the business; exactly one `<h1>`; `ogImage` once there is a picture.
+- `useSeoMeta({ title, description })`: a title with name and place of the business; `ogImage` once there is a picture.
 - Facts come from `utils/site.ts`, never typed into a page. A business with an address: `LocalBusiness` data (`useHead`, `application/ld+json`) from the same facts.
 - Pictures have `width`, `height`, `alt`, `loading="lazy"` below the first screen, as WebP or AVIF under 300 KB. Missing photo → plain box with its text from the preview.
 - An own `app/error.vue` for "not found", in the look of the site.
@@ -56,8 +56,7 @@ Listeners, timers, observers and connections end in `onBeforeUnmount` (the check
 
 ## Testing
 - Playwright does all: `tests/*.test.ts`, one test per acceptance row, named `test('f02 row3: …')`; pure functions the same way without `page`.
-- Every page and every drawn state: `checkPage('s01', '/')`, `checkPage('s02_error', '/kontakt', async page => { … })` (`tests/page_checks.ts`): on phone and computer, in every look:
-  accessible (axe, WCAG 2.2 AA), title and description, no errors, no strangers, nothing sticks out at a width of 320. The name is the id in the preview without width and look.
+- Every page and every drawn state: `checkPage('s01', '/')`, `checkPage('s02_error', '/kontakt', async page => { … })` (`tests/page_checks.ts`). The name is the id in the preview without width and look.
 - Server answers are faked with `page.route('**/api/…', …)` in the fourth parameter or the test, with the exact shape of PLAN.md section 4. The whole way with the real server is a manual check or an own test, decided in the plan.
 - An accepted exception is a `D..` row plus a line in `tests/project_rules.ts`.
 
