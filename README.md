@@ -121,7 +121,7 @@ The automatic comparison with a drawn design is not there for such projects.
 
 ### Good to know
 
-- **Stop at any time.** Your answers are saved. Open the same folder and start `claude`: it shows where your project stands and what to type next.
+- **Stop at any time.** Your answers are saved. Open the same folder and start `claude`: it tells you when you last saved and what, how many pieces are done, and what comes next.
 - **Building uses the most tokens.** Keep your first app to 2 or 3 features, and use Sonnet: type `/model sonnet` if another model is on.
 - **You approve** the spec, the design, the plan and every commit. Nothing goes online unless you say so.
 
