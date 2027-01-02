@@ -71,6 +71,7 @@ case $1 in
     elif [ -z "$verdict" ]; then next='5, review: it was begun, but there is no verdict'
     elif ! unchanged "$(last same)"; then next='6, unchanged: the row to done, sh tool/check.sh, sh tool/review.sh --same'
     else next='7, yes: everything is proven: ask the owner whether to save it'; fi
+    if [ "$(kind)" != tiny ] && ! grep -q '^[0-9]*|tests|red' "$slip" && [ "$(at check)" -gt 0 ]; then echo 'Never seen red: a new test (right only for setup, or when only the look changes)'; fi
     echo "Next step: $next" ;;
 esac
 exit 0

@@ -35,6 +35,7 @@ What a check doesn't cover it says itself, and it goes into "Manual checks" of `
 | `files/` | Files of the kit (checks), copied into the part and replaced by `/solid:update` |
 | `start/` | First files of the project, copied once; `project_rules.*` holds its accepted exceptions |
 | `kit.sh` | Second line `# kit=<name>: …`, the name only in small letters a–z; the verbs below, started inside the part's folder |
+| `ci.yml` | What GitHub needs to run `check` for this part, and the version to try; `PART` stands for its folder, `tool/ci.sh` puts the parts together |
 | `first-setup.md`, `go-live.md` | What the owner must do themself, step by step |
 
 | `sh kit.sh …` | Does |
@@ -42,6 +43,7 @@ What a check doesn't cover it says itself, and it goes into "Manual checks" of `
 | `setup <ID> "<name>"` | Creates the part in its new, almost empty folder |
 | `update` | What must happen after newer kit files were copied in, often nothing |
 | `check` | Everything a machine can check here: build or types, style rules, layers, tests, every screen; prints only failures; exit code 0 = green |
+| `version` | Prints the file that holds the version of the tool, and the version of this computer; `update` writes that file if it isn't there |
 | `try <test files>` | Runs only these tests; none found → exit code not 0 |
 | `reads_plan` | Exit code 1 = `check` never reads `PLAN.md`; 2 = its tests read any of the documents; anything else → a changed plan makes the check run again |
 | `tests` | Prints the text of all tests; comments and tests that are switched off don't count. A kit without `pictures` prints the line `solid: no pictures` first. A spec row is tested by a name with `f02_row3` or `f02 row3`; a drawn state by `checkPage('s01_empty', …)` |

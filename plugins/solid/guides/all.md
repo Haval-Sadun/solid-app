@@ -1,7 +1,7 @@
 # Several pieces in one go: `/solid:build all`
 
-The owner says yes once; then one piece after the other is built, each by a fresh `solid:builder` agent, checked, reviewed and committed, until the plan is done or something needs the owner.
-You only lead: never build, fix or review yourself, never open the code. So this conversation stays small, and nobody has to empty it between the pieces.
+The owner says yes once; then one piece after the other is built, each by a fresh `solid:builder` agent, checked, reviewed by another one and committed, until the plan is done or something needs the owner.
+You only lead: never build, fix or review yourself, never open the code. Nobody judges their own work. So this conversation stays small, and nobody has to empty it between the pieces.
 
 ## Before the start
 1. SPEC.md, DESIGN.md and PLAN.md are APPROVED. Only approved documents are uncommitted → ask to save them first, as a commit of their own (`Plan: <what>`): no piece may carry them along. `git status` shows uncommitted files → a run was probably cut off (a used-up limit, a closed window): do they belong to the next `todo` row, or to a `done` row that was never committed?
@@ -14,8 +14,11 @@ You only lead: never build, fix or review yourself, never open the code. So this
 
 ## Each piece
 1. Tell the owner the time if `sh tool/job.sh usual` knows one. Start the `solid:builder` agent with nothing but the row number (and the owner's answer, if it stopped before). One at a time, never two; wait for its report.
-2. **STOP** → ask the owner its question in everyday words, with a suggestion. The answer belongs in a document (new behaviour, look, decision) → name the command that the report names, and end. Otherwise → give the answer to the same agent, or to a new one: the finished files are still there.
-3. **READY** → prove it, don't believe it: `sh tool/check.sh` is green; `sh tool/review.sh --same` is green (nothing was changed after the review, no permission given to oneself, no test deleted or switched off); the row is `done` in PLAN.md; the review says PASS; `git status --short` shows exactly the files of the report. One of these is missing → end and tell the owner.
+2. **STOP, `stuck`** → start the `solid:doctor` agent, once per piece, with the failing test and its error, the changed files, and the attempts of `sh tool/job.sh show` as "tried, didn't help"; nothing of what the builder believes. Its answer goes word for word to the same builder; `IN THE DOCUMENT` → to the owner.
+   Another **STOP** → ask the owner its question in everyday words, with a suggestion. The answer belongs in a document (new behaviour, look, decision) → name the command that the report names, and end. Otherwise → give the answer to the same agent, or to a new one: the finished files are still there.
+3. **READY** → prove it, don't believe it: `sh tool/check.sh` is green, `git status --short` shows exactly the files of the report, and `sh tool/job.sh show` doesn't say "Never seen red" (it does → the same builder takes the riskiest rule out for a moment and shows the test red with `try.sh`). Then the review, step 7 of the build skill: `sh tool/review.sh <row>`, and the `solid:reviewer` agent with the row number, its feature IDs and the changed files.
+   FAIL → the findings word for word to the same builder (it can't be reached → to a new one, which reads the files and `sh tool/job.sh show`), then the second round. Still FAIL → end and ask the owner.
+   PASS → set the row to `done`, `sh tool/check.sh`, `sh tool/review.sh --same` (nothing was changed after the review, no permission given to oneself, no test deleted or switched off). One of these is red → end and tell the owner.
 4. Commit only these files with the message of the report; below it NOW, STILL DIFFERENT, MANUAL CHECKS and the existing tests that `review.sh --same` named as changed, so that they outlive this conversation (give it 10 minutes: the commit runs the check). Then one line to the owner: "✅ Piece <row>: <what it can do now>. Saved, <n> of <all> done. Next: <what it is>." (all rows of the build order but the `dropped` ones), with the picture of its new screen as in "Saved" of `after.md`, and the next piece.
 
 Two pieces in a row end with STOP, or a check is red that was green before the piece → end: something basic is wrong.

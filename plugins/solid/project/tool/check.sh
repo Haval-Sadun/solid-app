@@ -16,6 +16,7 @@ for part in $wanted; do
   if [ -f "$part/kit.sh" ]; then
     STATE=$(state "$part"); export STATE
     if [ -n "$STATE" ] && grep -qxF "$STATE" "$memory/$part" 2>/dev/null; then echo "$part: OK (green before with exactly these files)"; continue; fi
+    version=$(cd "$part" && sh kit.sh version 2>/dev/null) && file=$part/${version%% *} && if [ -f "$file" ] && ! grep -qF "$(echo "${version#* }" | cut -d. -f1,2)." "$file"; then echo "$part: $file names another version than this computer has: ${version#* }"; fi
     if (cd "$part" && sh kit.sh check); then
       echo "$part: OK"
       if [ -n "$STATE" ] && [ "$STATE" = "$(state "$part")" ]; then mkdir -p "$memory" && echo "$STATE" >> "$memory/$part"; fi
@@ -40,6 +41,7 @@ if [ -f tool/kit.sum ]; then
     echo "kit: $file was changed or is missing; /solid:update brings it back (changed on purpose: an accepted decision with 'kit ok: $file')"; failed=1
   done < tool/kit.sum
 fi
+if [ -f .github/workflows/check.yml ]; then sh tool/ci.sh --same || failed=1; fi
 sh tool/secrets.sh || failed=1
 files() { for file in "$@"; do if [ -f "$file" ]; then echo "$file"; fi; done; }
 awk -f tool/rules.awk role=spec $(files SPEC.md spec/*.md) role=design $(files DESIGN.md) role=plan $(files PLAN.md plan/*.md) role=preview $(files design/preview*.html) \

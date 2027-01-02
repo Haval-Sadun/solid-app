@@ -44,6 +44,7 @@ echo '3-3 web/kit.sh' >> tool/kit.sum; ok 'a part more neither' "$(named 'check 
 cp "$tool/row.sh" tool/; printf '## 7. Build order\n| 1 | A | F01 | x | 0 | done |\n| 2 | B \\| C | F02 | x | 1 | done |\n| 3 | F02 change | F02 | x | 1 | todo |\n| 0 | N | n/a | x | 0 | done |\n' > PLAN.md
 row() { sh tool/row.sh "$@" > /dev/null 2>&1 && sed -n 2p build/row.md | cut -d'|' -f2 | tr -d ' ' || echo none; }
 ok 'by number, by feature, the next one' "$(row 2) $(row F02) $(row F01) $(row)" '2 3 1 3'
+sed -i.x 's/| F02 change |/| F02 change (risky) |/' PLAN.md; rm PLAN.md.x; ok 'a risky row is read like any other' "$(row 3) $(row F02) $(row) $(sed -n 2p build/row.md | grep -c '(risky)')" '3 3 3 1'
 ok 'what is not there' "$(row 9) $(row F09) $(row x)" 'none none none'
 cd / && rm -rf "$work"
 exit $failed

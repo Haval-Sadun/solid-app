@@ -3,6 +3,7 @@
 export PYTHONUTF8=1
 python=.venv/bin/python
 if [ -d .venv/Scripts ]; then python=.venv/Scripts/python.exe; fi
+version() { $python -c 'import platform; print(platform.python_version())' | tr -d '\r'; }
 case $1 in
   setup) # <short name in small letters, like salon> "<name>"
     if ! echo "$2" | grep -qE '^[a-z][a-z0-9]*$' || [ -z "$3" ]; then echo 'The short name has only small letters and digits, like salon'; exit 64; fi
@@ -12,15 +13,36 @@ case $1 in
     $system -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { echo "Python 3.12 or newer is needed, here is $($system --version 2>&1): kits/django/first-setup.md says how"; exit 1; }
     $system -m venv .venv || exit 1
     if [ -d .venv/Scripts ]; then python=.venv/Scripts/python.exe; fi
-    $python -m pip install --quiet --disable-pip-version-check -r requirements.txt -r requirements-dev.txt || exit 1
+    sh kit.sh lock || exit 1
     $python -c "from pathlib import Path; from secrets import token_urlsafe; Path('.env').write_text(f'DEBUG=1\nSECRET_KEY={token_urlsafe(50)}\n')"
     $python manage.py makemigrations && $python manage.py migrate ;;
-  update) ;; # nothing beyond the copied files
+  update) if [ -f "$python" ]; then if [ ! -f .python-version ]; then version > .python-version; fi; if [ ! -f requirements.lock ]; then sh kit.sh lock; fi; fi ;;
+  version) echo ".python-version $(version)" ;; # the file that holds the version of the tool, and the one of this computer
+  lock) # after a change in requirements*.txt: writes the exact versions, for every system, and installs them; "lock --upgrade" takes the newest allowed ones
+    shift; $python -m pip install --quiet --disable-pip-version-check uv || exit 1
+    $python -m uv pip compile --quiet --universal --generate-hashes --custom-compile-command 'sh kit.sh lock' "$@" requirements.txt -o requirements.lock || exit 1
+    $python -m uv pip compile --quiet --universal --generate-hashes --custom-compile-command 'sh kit.sh lock' "$@" -c requirements.lock requirements-dev.txt -o requirements-dev.lock || exit 1
+    $python -m pip install --quiet --disable-pip-version-check -r requirements.lock -r requirements-dev.lock ;;
   check)
-    if [ ! -f "$python" ]; then echo 'No .venv here: python -m venv .venv, then .venv… -m pip install -r requirements.txt -r requirements-dev.txt'; exit 1; fi
+    if [ ! -f "$python" ]; then echo 'No .venv here: python -m venv .venv, then .venv… -m pip install -r requirements.lock -r requirements-dev.lock'; exit 1; fi
     failed=0
     $python -m ruff check --quiet . || failed=1
     $python -m ruff format --check --quiet . || { echo 'format: ruff format .'; failed=1; }
+    if [ -f requirements.lock ]; then $python - <<'END' || failed=1
+import re, sys
+from pathlib import Path
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name as name
+bad = []
+for part in ('requirements', 'requirements-dev'):
+    exact = {name(m[1]): m[2] for m in re.finditer(r'^([\w.-]+)==([^ ;\\]+)', Path(part + '.lock').read_text(), re.M)}
+    lines = [line.split('#')[0].strip() for line in Path(part + '.txt').read_text().splitlines()]
+    wanted = [Requirement(line) for line in lines if line and line[0] != '-']
+    bad += [f'{one} is not in {part}.lock: sh kit.sh lock' for one in wanted if name(one.name) not in exact or exact[name(one.name)] not in one.specifier]
+print(*bad, sep='\n', end='\n' if bad else '')
+sys.exit(bool(bad))
+END
+    fi
     output=$($python manage.py makemigrations --check --dry-run 2>&1) || { echo "$output" | tail -5; echo 'A change of the models has no migration: manage.py makemigrations'; failed=1; }
     key=$($python -c 'from secrets import token_urlsafe; print(token_urlsafe(50))')
     output=$(DEBUG=0 SECRET_KEY=$key ALLOWED_HOSTS=example.com $python manage.py check --deploy --fail-level WARNING 2>&1) || { echo "$output"; failed=1; }

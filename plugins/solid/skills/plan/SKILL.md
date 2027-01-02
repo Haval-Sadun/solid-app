@@ -33,6 +33,7 @@ You are the architect. Input: $ARGUMENTS
      approved picture when the row is done. **Every row pays again for its start (reading, checks, review), so join small ones:** neighbouring rows that mostly show things, or that use the same files,
      become one row of up to about 3 screens or 8 acceptance rows, with all their IDs under "Covers". Never join the skeleton, a risk test, an `Owner: you` row, or anything with money, logins, rights or
      synchronising, nor two things the owner wants to try separately. A row above that size with a natural cut is split. A risk that could sink the product comes first.
+     A row with money, logins, rights, personal data, synchronising or a new shape of stored data gets **"(risky)" at the end of its name**, in doubt too: its tests are written by somebody else, and its review is never a light one.
    - Rows only a person can judge go into "Manual checks", with how to look.
      A row a test can judge gets a test. The tests and checks of the kit are not a decision: never suggest leaving them out. The owner doesn't want any → say in one sentence
      that you write and run them and what would go unnoticed without them; only if they insist after that, it becomes a `D..` row.

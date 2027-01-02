@@ -10,10 +10,9 @@ the one PLAN.md names for it, `docs/<kit>.md` its conventions.
 Stop at the first STOP and tell the owner exactly which command to run next.
 
 **Every step re-reads the whole conversation, so take few and keep them short:** send calls that don't depend on each other together in one message (read all files at once, write all tests at once).
-Read files with Read and write them with Write or Edit; in the shell one plain command that never waits for input, no loops, no inline scripts, and never `cd` together with git or a redirect. Read a file once. No formatter over files the row doesn't touch.
+Read with Read, write with Write or Edit; in the shell one plain command that never waits for input, no loops or inline scripts, never `cd` together with git or a redirect. Read a file once. No formatter over files the row doesn't touch.
 
-**One round per row:** read all of it, think it through once, write all tests, see them red once, write all the code, then one check, one look at the pictures, one review, one try by the owner. No check, picture or review of half-finished work;
-only what a later step found is repeated.
+**One round per row:** all tests, seen red once, all the code, then one check, one look at the pictures, one review, one try by the owner. Nothing half-finished is checked or reviewed; only what a later step found is repeated.
 
 1. **Check:** SPEC.md, DESIGN.md and PLAN.md are APPROVED, every decision the row uses is Accepted, its dependencies are `done`. Otherwise → STOP.
    `git status` shows uncommitted files? Look which they are:
@@ -29,20 +28,19 @@ only what a later step found is repeated.
    Before the first line: go through the whole row in your head, every acceptance row, state, error and file, and what is unclear. Ask now.
 3. **Tests first** (not for setup without behaviour): one test per acceptance row, named after it (`test_f02_row3_…`), with the
    names from PLAN.md. Also one per edge of a rule (exactly at the limit, one beyond it) and one per error a call can return (PLAN.md section 4). The server comes before the screen that calls it.
-   **The row touches money, logins, rights, personal data or synchronising** → the `solid:tester` agent writes its tests, in every project, also a small one: give it the row number, nothing of your plan for the code. It can't be started → write them yourself from the spec, and say so in your report.
+   **The row is risky** (the name says "(risky)", or it touches money, logins, rights, personal data, synchronising or the shape of stored data) → the `solid:tester` agent writes its tests: give it the row number, nothing of your plan for the code. It can't be started → write them yourself from the spec, and say so in your report.
    Run only them, before any code: `sh tool/try.sh <folder> <test files>`. New behaviour must be red.
 4. **Code:** the minimum that makes them green, only in the files the row needs. Screens follow DESIGN.md: same order, parts,
    texts and states as the preview, values only from the theme. A size that the approved preview shows but `DESIGN.md` forgot → add its row (From: preview).
    A small gap in the plan (a file, call or field that the approved behaviour clearly needs, with no choice in it) → add its line to PLAN.md in the same style and name it in your report.
    The design is silent or doesn't fit → STOP: `/solid:design …`. New behaviour, a rule or a screen that is in no document → STOP: `/solid:change …`.
    A new package, part or decision → STOP: `/solid:plan <ID>`. Never invent these.
-5. **Verify:** write all changes first, try them with `sh tool/try.sh` on the tests they touch, then once `sh tool/check.sh`. Never two heavy runs side by side (app tests, pictures, builds): they slow each other down, break off, and cost the time twice. Up to 3 attempts; one that didn't help is taken out again, and `sh tool/job.sh attempt "<what you took for granted; what came out>"` before the next. The third tests first what the two before took for granted. Still red → STOP with the failures.
+5. **Verify:** write all changes first, try them with `sh tool/try.sh` on the tests they touch, then once `sh tool/check.sh`. Never two heavy runs side by side (app tests, pictures, builds): they slow each other down, break off, and cost the time twice. Up to 3 attempts; one that didn't help is taken out again, and `sh tool/job.sh attempt "<what you took for granted; what came out>"` before the next. Before the third, once per row, the `solid:doctor` agent: give it the failing test with its error, the changed files and the attempts, not what you believe. The third attempt does what it proved; the cause is in a document → ask the owner. Still red → STOP with cause, attempts and one question.
    New package or platform files → also the test build named under "Commands" in `docs/<kit>.md`; the check does not see that. It fails because of this computer and not the code → don't hunt for it: say so in the report with the error.
-   A test contradicts the spec → you wrote it for this row: correct it and name it in your report; it was there before: STOP and ask. Never bend the code to fit a wrong test.
    Fix what the check found (the code, the drawing, the document), never the check: files of the kit stay as they are. The check itself is wrong → STOP and show the owner why.
    Then prove the tests: break the riskiest rule in the code once, see its test go red with `sh tool/try.sh <folder> <test file>`, put the code back.
 6. **Compare the look** (rows with a screen): `sh tool/look.sh s01 …`, all screens of the row in one call, then `${CLAUDE_PLUGIN_ROOT}/guides/compare.md`.
-7. **Review:** `sh tool/review.sh <row>`, then start the `solid:reviewer` agent with the row number, its feature IDs, the changed files, and the word `light` if the row changes only texts, colours, sizes or spaces.
+7. **Review:** `sh tool/review.sh <row>`, then start the `solid:reviewer` agent with the row number, its feature IDs, the changed files, and the word `light` if the row changes only texts, colours, sizes or spaces and isn't risky.
    Its word at once: `sh tool/job.sh verdict <PASS|FAIL> reviewer`. FAIL → fix the BLOCKERS and MAJORS, `sh tool/check.sh`, `sh tool/review.sh --fixes`, then a second round with the findings of the first, word for word. Still FAIL → STOP with the report.
    The reviewer can't be started → tell the owner that nobody has checked this piece independently, before you ask to save it. Never write PASS yourself.
 8. **Finish:** set the row to `done` in PLAN.md. The first real feature → write its files into "Reference feature" in `CLAUDE.md` now, so that they go along. Then `sh tool/check.sh` once more: it now also looks for untested rows; the tests themselves only run again if something else has changed.

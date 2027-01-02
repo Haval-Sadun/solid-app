@@ -4,6 +4,7 @@ For `/solid:build`, when every row is done. Go through section 9 of `PLAN.md` wi
 name one. The owner does these alone: accounts, payments, identity checks, contracts, passwords, the store's questions about data and content. Never ask for a password or a key, never write a legal text.
 
 Before anything else: `sh tool/secrets.sh --history`. A key is found → the owner makes it invalid at its provider; deleting the file doesn't help.
+**Security look:** start the `solid:reviewer` agent with the target `security`; `guides/security.md` of this plugin says what follows. A BLOCKER → nothing goes online.
 
 1. **Try the real thing:** the Release version on the owner's phone (`dotnet build -c Release -f net11.0-android -t:Run`): it is trimmed and can fail where Debug works. Go through "Manual checks". A fault → `/solid:fix …`.
 2. **Icon and name** on the home screen are the ones from `DESIGN.md`.

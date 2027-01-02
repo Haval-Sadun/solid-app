@@ -6,6 +6,7 @@ The owner does these alone: accounts, payments, identity checks, contracts, pass
 the texts and files. Never ask for a password or a key, never write a legal text.
 
 Before anything else: `sh tool/secrets.sh --history`. A key is found → the owner makes it invalid at its provider; deleting the file doesn't help.
+**Security look:** start the `solid:reviewer` agent with the target `security`; `guides/security.md` of this plugin says what follows. A BLOCKER → nothing goes online.
 
 1. **Try the real thing.** `flutter build apk --release`, then `flutter install` on the owner's phone: the published kind of app, without the cable
    afterwards. Go through "Manual checks" with them. A fault → `/solid:fix …`.

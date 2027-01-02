@@ -62,5 +62,5 @@ python manage.py makemigrations && python manage.py migrate     # after a change
 python manage.py check --deploy
 ruff format .                              # python -m ruff format .
 ```
-A new clone needs: `python -m venv .venv`, `pip install -r requirements.txt -r requirements-dev.txt`, an own `.env` after `.env.example`.
+A new clone needs: `python -m venv .venv`, `pip install -r requirements.lock -r requirements-dev.lock`, an own `.env` after `.env.example`. New package: its line into `requirements.txt`, then `sh kit.sh lock`.
 A website while developing: `NUXT_PUBLIC_API_BASE=http://localhost:8000`. An Android emulator reaches this computer at `http://10.0.2.2:8000`.

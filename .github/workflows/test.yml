@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        test: [rules, memory, adopt, where, setup, secrets, commit, review, job, job_broken, pictures, first, drawing, sheets, words, phone, text]
+        test: [rules, ci, memory, adopt, where, setup, secrets, commit, review, job, job_broken, pictures, first, drawing, sheets, words, phone, text]
         include: # free Macs are few: two machines do all of it
-          - { os: macos-latest, test: rules memory adopt where setup secrets commit }
+          - { os: macos-latest, test: rules ci memory adopt where setup secrets commit }
           - { os: macos-latest, test: review job job_broken pictures first drawing sheets words phone text }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -39,8 +39,9 @@ jobs:
           - { kit: flutter, os: ubuntu-latest }
           - { kit: flutter, os: macos-latest }
           - { kit: maui, os: windows-latest }
+          - { kit: maui, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,5 +58,11 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with: { dotnet-version: 11.0.x }
       - if: matrix.kit == 'maui'
-        run: dotnet workload install maui
-      - run: sh tests/kit_test.sh ${{ matrix.kit }}
+        run: dotnet workload install ${{ runner.os == 'Linux' && 'maui-android' || 'maui' }}
+      - if: matrix.kit == 'flutter' && runner.os == 'Linux'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/yaml" || python -m venv "$RUNNER_TEMP/yaml"
+          run=$(ls "$RUNNER_TEMP"/yaml/bin/python "$RUNNER_TEMP"/yaml/Scripts/python.exe 2>/dev/null | head -1); "$run" -m pip install -q pyyaml
+          CI_RUN=$run sh tests/kit_test.sh ${{ matrix.kit }}

@@ -46,7 +46,7 @@ The one contract between app or website and server. Names here are exact; tests 
 ## 7. Build order
 > One row per feature (screen + logic + data for one user goal); small neighbouring features share a row. `/solid:build` takes the next `todo` row whose
 > dependencies are `done`, and sets it to `done`. "Covers" names every ID by itself (never "F01–F03"). Status is exactly `todo`, `done` or `dropped`; notes go below the table.
-> `Owner: you` rows are things the AI can't do (accounts, a phone, purchases).
+> "(risky)" at the end of a name: money, logins, rights, personal data, synchronising, a new shape of stored data. `Owner: you` rows are things the AI can't do (accounts, a phone, purchases).
 
 | # | Build | Covers | Files (main) | Depends on | Status |
 |---|---|---|---|---|---|

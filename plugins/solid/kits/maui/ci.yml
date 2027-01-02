@@ -1,0 +1,38 @@
+  PART:
+    needs: rules
+    if: ${{ !cancelled() && needs.rules.result != 'skipped' && contains(needs.rules.outputs.parts, ',PART,') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: PART/global.json }
+      - run: dotnet workload install maui-android
+        working-directory: PART
+      - run: sh tool/check.sh PART
+      - run: dotnet publish "$(ls -d src/* | grep -v "\.Core$")" -c Release -f net11.0-android -p:AndroidPackageFormat=apk -o build-apk --nologo -v q
+        working-directory: PART
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: PART-to-try, path: PART/build-apk/*-Signed.apk, retention-days: 7 }
+      - name: Packages with known holes
+        if: ${{ !cancelled() && github.event_name != 'push' }}
+        run: dotnet list "$(ls -d src/* | grep -v "\.Core$")" package --vulnerable --include-transitive | tee "$RUNNER_TEMP/holes" && ! grep -q '>.*https://' "$RUNNER_TEMP/holes"
+        working-directory: PART
+  PART_windows: # once a week and by hand: the Windows version, with the pictures of its screens
+    needs: rules
+    if: ${{ !cancelled() && github.event_name != 'push' && github.event_name != 'pull_request' && needs.rules.result != 'skipped' && contains(needs.rules.outputs.parts, ',PART,') }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: PART/global.json }
+      - run: dotnet workload install maui
+        working-directory: PART
+      - run: mkdir -p ../build/look/app && sh kit.sh pictures
+        working-directory: PART
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: PART-pictures, path: build/look/app, retention-days: 7, if-no-files-found: ignore }

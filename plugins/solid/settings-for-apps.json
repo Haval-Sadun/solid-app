@@ -19,6 +19,7 @@
       "Bash(sh tool/review.sh*)",
       "Bash(sh tool/row.sh*)",
       "Bash(sh tool/job.sh*)",
+      "Bash(sh tool/ci.sh*)",
       "Bash(sh tool/secrets.sh*)",
       "Bash(flutter analyze *)",
       "Bash(flutter test *)",

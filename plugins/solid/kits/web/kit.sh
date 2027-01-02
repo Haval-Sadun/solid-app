@@ -13,7 +13,8 @@ case $1 in
     if ! echo "$2" | grep -qE '^[a-z0-9-]+(\.[a-z0-9-]+)+$' || [ -z "$3" ]; then echo 'The address looks like www.linasalon.example, without https://'; exit 64; fi
     NAME=$3 ADDRESS=$2 node -e 'const fs = require("fs"), f = "app/utils/site.ts"; fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("NAME", () => JSON.stringify(process.env.NAME)).replace("ADDRESS", process.env.ADDRESS))' || exit 1
     npm install nuxt vue vue-router @nuxtjs/sitemap && npm install --save-dev @nuxt/eslint eslint typescript vue-tsc @playwright/test @axe-core/playwright && npx nuxt prepare ;;
-  update) ;; # nothing beyond the copied files
+  update) if [ ! -f .nvmrc ]; then node -p process.versions.node > .nvmrc; fi ;;
+  version) echo ".nvmrc $(node -p process.versions.node)" ;; # the file that holds the version of the tool, and the one of this computer
   check)
     failed=0
     npx nuxt typecheck > build-types.log 2>&1 || { cat build-types.log; echo 'types: FAILED'; failed=1; }

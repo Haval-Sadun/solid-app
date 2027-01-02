@@ -1,0 +1,20 @@
+  PART:
+    needs: rules
+    if: ${{ !cancelled() && needs.rules.result != 'skipped' && contains(needs.rules.outputs.parts, ',PART,') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version-file: PART/.python-version, cache: pip, cache-dependency-path: PART/requirements*.lock }
+      - run: python -m venv .venv && .venv/bin/python -m pip install --quiet -r requirements.lock -r requirements-dev.lock
+        working-directory: PART
+      - run: sh tool/check.sh PART
+      - name: Packages with known holes
+        if: ${{ !cancelled() && github.event_name != 'push' }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/osv" https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/osv"
+          "$RUNNER_TEMP/osv" scan source --lockfile requirements.txt:PART/requirements.lock

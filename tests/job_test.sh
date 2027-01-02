@@ -20,6 +20,8 @@ ok 'a green check' "$(result sh tool/check.sh) $(lines 'check|green')" 'green 1'
 echo '# x' >> app/kit.sh; ok 'changed after the check: that proof counts no more' "$(next)" 4; sh tool/check.sh > /dev/null
 ok 'the review is written, and does not begin the row again' "$(result sh tool/review.sh 2) $(lines review) $(lines start)" 'green 1 1'
 ok 'a review without a verdict is none' "$(sh tool/job.sh show | grep -c 'no verdict')" 1
+ok 'a red test was seen: nothing to say' "$(sh tool/job.sh show | grep -c 'Never seen red')" 0
+cp build/job.txt slip; grep -v 'tests|red' slip > build/job.txt; ok 'no test was ever red: it is said' "$(sh tool/job.sh show | grep -c 'Never seen red')" 1; mv slip build/job.txt
 sh tool/job.sh verdict FAIL reviewer; ok 'FAIL: repair' "$(sh tool/job.sh show | grep -c 'said FAIL')" 1
 echo '# y' >> app/kit.sh; sh tool/check.sh > /dev/null; sh tool/review.sh --fixes > /dev/null; sh tool/job.sh verdict PASS reviewer; ok 'stopped after the PASS' "$(next)" 6
 echo '# z' >> app/kit.sh; sh tool/check.sh > /dev/null; ok 'changed after the review: that proof counts no more' "$(next)" 5

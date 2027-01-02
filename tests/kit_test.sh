@@ -25,5 +25,11 @@ if [ "$1" = django ]; then
 fi
 mkdir -p "$(dirname "$file")"; echo "$mistake" > "$file"; ok "$1: a planted mistake" "$(result sh tool/check.sh $folder) $(grep -q "$sign" "$log" && echo named)" 'red named'; rm "$file"
 git add -A; ok "$1: commit through the hook" "$(result git commit -qm start)" green
+ok "$1: the file for GitHub" "$(result sh tool/ci.sh) $(result sh tool/check.sh rules)" 'green green'
+# At GitHub also the very commands that an owner's project will run there, in a fresh copy of what was committed.
+if [ -n "$CI_RUN" ]; then
+  case $1-$(uname) in *-Linux) job= ;; maui-MINGW*) job=_windows ;; flutter-Darwin) job=_iphone ;; *) job=none ;; esac
+  if [ "$job" != none ]; then git clone -q . copy && (cd copy && "$CI_RUN" "$plugin/../../tests/ci_run.py" "$1" $folder $job) || failed=1; fi
+fi
 cd / && rm -rf "$work" "$log"
 exit $failed

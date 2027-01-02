@@ -3,6 +3,8 @@
 For `/solid:build`, when every row is done. Go through section 9 of `PLAN.md` with the owner, **one step per message**, tick what is done and save it. Prices and rules change: read the provider's
 page before you name one. The owner does these alone: accounts, payments, contracts, passwords. Never write a legal text.
 
+**Security look:** start the `solid:reviewer` agent with the target `security`; `guides/security.md` of this plugin says what follows. A BLOCKER → nothing goes online.
+
 1. **Nothing secret left:** `sh tool/secrets.sh --history`. A key is found → the owner makes it invalid at its provider; deleting the file doesn't help.
    **Nothing provisional left:** `grep -rn PLACEHOLDER app public` finds nothing; the owner has read every page. Imprint and privacy texts are theirs; many countries demand both (in Germany: `/impressum` and `/datenschutz`, reachable from every page).
 2. **On real devices:** `node tests/serve.mjs`, the manual checks, and the site on the owner's own phone after step 4.

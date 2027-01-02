@@ -1,5 +1,6 @@
 #!/bin/sh
 # kit=flutter: what this part can do for tool/check.sh, tool/look.sh and the plugin's setup.sh. Kit file, replaced by updates.
+version() { sed -n 's/.*"flutterVersion": *"\([^"]*\)".*/\1/p' "$(dirname "$(command -v flutter)")/cache/flutter.version.json"; }
 case $1 in
   setup) # <app ID, like com.linasalon.booking> "<app name>"
     if ! echo "$2" | grep -qE '^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$' || [ -z "$3" ]; then echo 'The app ID has at least three parts in small letters, like com.linasalon.booking'; exit 64; fi
@@ -7,7 +8,8 @@ case $1 in
     rm test/widget_test.dart
     dart tool/name_app.dart "$3" || exit 1
     flutter pub remove cupertino_icons && flutter pub add flutter_bloc material_ui dev:leak_tracker_flutter_testing ;;
-  update) ;; # nothing beyond the copied files
+  update) if [ ! -f .flutter-version ]; then version > .flutter-version; fi ;;
+  version) echo ".flutter-version $(version)" ;; # the file that holds the version of the tool, and the one of this computer
   check) dart tool/check.dart ;;
   try) shift; flutter test --no-pub --reporter failures-only "$@" ;;
   reads_plan) exit 1 ;;

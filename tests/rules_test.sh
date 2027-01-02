@@ -58,6 +58,8 @@ sed -i.x 's/`dio` 5/`dio_extra`/' plan; expect 1 'a decision about a package wit
 sed -i.x 's/row1/row10/' tests; expect 1 'row 10 is not row 1'
 sed -i.x 's/F01 r2/F01 r20/' plan; expect 1 'a row without test and manual check'
 sed -i.x 's/F02 | x | 1 | todo/F02 | x | 1 | done/' plan; expect 2 'a second feature built without test and picture'
+sed -i.x 's/^| 2 | B |/| 2 | B (risky) |/' plan; expect 0 'a risky row counts like any other'
+sed -i.x 's/^| 2 | B |/| 2 | B (risky) |/; s/F02 | x | 1 | todo/F02 | x | 1 | done/' plan; expect 2 'and needs its test and picture like any other'
 sed -i.x 's/| todo/| finished/' plan; expect 1 'an unknown status'
 sed -i.x 's/s01_empty/s01_full/' tests; expect 1 'a drawn state nobody checked'
 sed -i.x 's/F02 Second/F01 Second/' spec; expect 3 'the same feature twice, and the other one gone'

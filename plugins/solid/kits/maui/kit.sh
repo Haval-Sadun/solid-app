@@ -29,7 +29,10 @@ case $1 in
     sed -i.old "s|APP_TITLE|$code|" "src/$name/MauiProgram.cs"
     find . -name '*.old' -exec rm {} +
     dotnet restore "$name.slnx" && toolkit "$name" ;;
-  update) rename "$name"; toolkit "$name" ;;
+  update) rename "$name"; toolkit "$name"
+    # GitHub takes exactly this version; on a computer a newer one is fine too, and the check says so.
+    if [ ! -f global.json ]; then printf '{\n  "sdk": { "version": "%s", "rollForward": "latestMajor" }\n}\n' "$(dotnet --version | tr -d '\r')" > global.json; fi ;;
+  version) echo "global.json $(dotnet --version | tr -d '\r')" ;; # the file that holds the version of the tool, and the one of this computer
   check)
     failed=0
     dotnet test "tests/$name.Tests" --nologo -v q -clp:ErrorsOnly || failed=1

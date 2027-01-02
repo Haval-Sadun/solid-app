@@ -6,7 +6,7 @@
 plugin=$(cd "$(dirname "$0")" && pwd)
 copy() { # <kit> <folder>: the kit's own files, always the newest
   if [ -d "$plugin/kits/$1/files" ]; then cp -R "$plugin/kits/$1/files/." "$2/"; fi
-  cp "$plugin/kits/$1/kit.sh" "$2/kit.sh"; mkdir -p docs
+  cp "$plugin/kits/$1/kit.sh" "$2/kit.sh"; mkdir -p docs; if [ -f "$plugin/kits/$1/ci.yml" ]; then cp "$plugin/kits/$1/ci.yml" "$2/ci.yml"; fi
   if [ "$1" != own ] || [ ! -f docs/own.md ]; then cp "$plugin/kits/$1/$1.md" "docs/$1.md"; fi # own.md belongs to the project
 }
 ignored() { # what the tools write into build/ and the kit's other lines; a project that was there before may keep files of its own in build/
@@ -34,11 +34,12 @@ shared() { mkdir -p tool .githooks; for file in "$plugin"/project/tool/*; do
   if ! other_hook; then cp "$plugin/project/.githooks/pre-commit" .githooks/; if our_merge; then cp "$plugin/project/.githooks/pre-merge-commit" .githooks/; chmod +x .githooks/pre-merge-commit; fi; chmod +x .githooks/pre-commit; fi; rmdir .githooks 2>/dev/null
   mkdir -p docs; if [ -f solid/kit.sh ]; then cp "$plugin/kits/own/rules.md" docs/solid.md; else cp "$plugin/project/docs/solid.md" docs/solid.md; fi
   ignored; }
+github() { if head -1 .github/workflows/check.yml 2>/dev/null | grep -q '^# Made by tool/ci.sh'; then sh tool/ci.sh > /dev/null; fi; } # only where the owner wanted it
 seal() { # the sums of all kit files, so that tool/check.sh sees when one was changed to get green
   { (cd "$plugin/project" && ls tool/*); if [ -f .githooks/pre-commit ] && our_hook; then echo .githooks/pre-commit; if [ -f .githooks/pre-merge-commit ] && our_merge; then echo .githooks/pre-merge-commit; fi; fi; echo docs/solid.md
     for kit in */kit.sh; do
       if [ ! -f "$kit" ]; then continue; fi
-      echo "$kit"; if grep -q '^# kit=own' "$kit"; then continue; fi
+      echo "$kit"; if grep -q '^# kit=own' "$kit"; then continue; fi; echo "${kit%/kit.sh}/ci.yml"
       (cd "$plugin/kits/$(sed -n 's/^# kit=\([a-z]*\).*/\1/p' "$kit")/files" && find . -type f) | sed "s|^\.|${kit%/kit.sh}|; s/NAME/*/g"
     done; } | while read -r pattern; do for file in $pattern; do if [ -f "$file" ]; then echo "$(tr -d '\r' < "$file" | cksum | tr ' ' -) $file"; fi; done; done > tool/kit.sum
   sed -n 's/.*"version": "\(.*\)".*/\1/p' "$plugin/.claude-plugin/plugin.json" > tool/version
@@ -50,7 +51,7 @@ if [ "$1" = --update ]; then
     if [ ! -f "$kit" ]; then echo "No part is set up yet; only the shared checks are new."; break; fi
     copy "$(sed -n 's/^# kit=\([a-z]*\).*/\1/p' "$kit")" "$(dirname "$kit")"; (cd "$(dirname "$kit")" && sh kit.sh update)
   done
-  seal
+  github; seal
   exit 0
 fi
 if [ "$1" = --adopt ]; then
@@ -80,7 +81,7 @@ cp -R "$plugin/kits/$1/start/." "$2/" # belongs to the project from now on
 (cd "$2" && sh kit.sh setup "$3" "$4") || { # this run has made the folder; a half part would stop the next try
   rm -rf "./$2"; echo "Stopped: $1 could not be set up in $2. Put the reason above right, then start the same command again."; if [ -e "$2" ]; then echo "Delete the unfinished folder $2 first: a program still uses it."; fi; exit 1; }
 copy "$1" "$2" && (cd "$2" && sh kit.sh update) # what the technology's own generator has overwritten
-seal
+github; seal
 if ! other_hook; then use_hooks; fi
 if ! git config user.email >/dev/null; then echo 'Missing: git needs a name and an email for commits: git config --global user.name "…" and user.email "…"'; fi
 echo "Ready: $2 ($1). Conventions: docs/$1.md"
