@@ -9,11 +9,18 @@ copy() { # <kit> <folder>: the kit's own files, always the newest
   cp "$plugin/kits/$1/kit.sh" "$2/kit.sh"; mkdir -p docs
   if [ "$1" != own ] || [ ! -f docs/own.md ]; then cp "$plugin/kits/$1/$1.md" "docs/$1.md"; fi # own.md belongs to the project
 }
+ignored() { # what the tools write into build/ and the kit's other lines; a project that was there before may keep files of its own in build/
+  if [ ! -f solid/kit.sh ]; then add_lines "$plugin/project/.gitignore" .gitignore; return; fi
+  if git check-ignore -q build/left-out.txt; then return; fi
+  for file in row.md review.md review.tree tests.txt secrets.txt theme.txt packages.txt rules.txt rules.new known.txt left-out.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
+}
 add_lines() { # <file of the plugin> <file>: only the lines that are missing
   if [ -n "$(tail -c1 "$2" 2>/dev/null)" ]; then echo >> "$2"; fi
   while read -r line; do if ! tr -d '\r' 2>/dev/null < "$2" | grep -qxF -- "$line"; then echo "$line" >> "$2"; fi; done < "$1"
 }
-our_hook() { [ ! -f .githooks/pre-commit ] || grep -q '^exec sh tool/check.sh ' .githooks/pre-commit; }
+our_hook() { [ ! -f .githooks/pre-commit ] || grep -qE '^(exec )?sh tool/check\.sh \$' .githooks/pre-commit; }
+our_merge() { [ ! -f .githooks/pre-merge-commit ] || grep -q '^exec sh .githooks/pre-commit' .githooks/pre-merge-commit; }
+use_hooks() { git config core.hooksPath .githooks; for hook in pre-commit pre-merge-commit; do if [ -f ".githooks/$hook" ]; then git add ".githooks/$hook" && git update-index --chmod=+x ".githooks/$hook"; fi; done; }
 other_hook() { # the project already checks something of its own at a commit: that stays
   hooks=$(git config core.hooksPath); if [ "$hooks" = .githooks ]; then hooks=; fi
   [ -n "$hooks" ] || [ -f .git/hooks/pre-commit ] || ! our_hook
@@ -24,9 +31,11 @@ shared() { mkdir -p tool .githooks; for file in "$plugin"/project/tool/*; do
     name=tool/$(basename "$file")
     case $name in tool/browser.sh | tool/photo.sh | tool/look.html | tool/lines.html | tool/drawing.html | tool/words.js | tool/changes.*) if ! drawings; then if grep -q " $name\$" tool/kit.sum 2>/dev/null; then rm -f "$name"; fi; continue; fi ;; esac
     cp "$file" tool/; done; add_lines "$plugin/project/.gitattributes" .gitattributes
-  if ! other_hook; then cp "$plugin/project/.githooks/pre-commit" .githooks/; chmod +x .githooks/pre-commit; fi; rmdir .githooks 2>/dev/null; }
+  if ! other_hook; then cp "$plugin/project/.githooks/pre-commit" .githooks/; if our_merge; then cp "$plugin/project/.githooks/pre-merge-commit" .githooks/; chmod +x .githooks/pre-merge-commit; fi; chmod +x .githooks/pre-commit; fi; rmdir .githooks 2>/dev/null
+  mkdir -p docs; if [ -f solid/kit.sh ]; then cp "$plugin/kits/own/rules.md" docs/solid.md; else cp "$plugin/project/docs/solid.md" docs/solid.md; fi
+  ignored; }
 seal() { # the sums of all kit files, so that tool/check.sh sees when one was changed to get green
-  { (cd "$plugin/project" && ls tool/*); if [ -f .githooks/pre-commit ] && our_hook; then echo .githooks/pre-commit; fi
+  { (cd "$plugin/project" && ls tool/*); if [ -f .githooks/pre-commit ] && our_hook; then echo .githooks/pre-commit; if [ -f .githooks/pre-merge-commit ] && our_merge; then echo .githooks/pre-merge-commit; fi; fi; echo docs/solid.md
     for kit in */kit.sh; do
       if [ ! -f "$kit" ]; then continue; fi
       echo "$kit"; if grep -q '^# kit=own' "$kit"; then continue; fi
@@ -47,15 +56,11 @@ fi
 if [ "$1" = --adopt ]; then
   if ! git rev-parse -q --verify HEAD > /dev/null; then echo 'The project needs git with at least one commit, so that everything can be undone.'; exit 1; fi
   if [ ! -d .git ]; then echo 'Run this in the main folder of the project, where .git is.'; exit 1; fi
-  for file in solid/kit.sh $(cd "$plugin/project" && ls tool/*); do if [ -e "$file" ]; then echo "$file is there already. Nothing was changed."; exit 1; fi; done
+  for file in solid/kit.sh docs/solid.md $(cd "$plugin/project" && ls tool/*); do if [ -e "$file" ]; then echo "$file is there already. Nothing was changed."; exit 1; fi; done
   mkdir -p solid; copy own solid; shared; cp "$plugin"/kits/own/start/* solid/
-  # Only what the tools write into build/ is ignored: the project may keep files of its own there.
-  if ! git check-ignore -q build/row.md; then
-    for file in row.md review.md review.tree tests.txt secrets.txt theme.txt packages.txt rules.txt rules.new known.txt health.md look look.old design solid; do echo "/build/$file"; done > solid/ignore; add_lines solid/ignore .gitignore; rm solid/ignore
-  fi
   seal
   if other_hook; then echo 'The project has a commit hook of its own; it stays. Add "sh tool/check.sh" to it only if the owner wants that.'
-  else git config core.hooksPath .githooks; git add .githooks/pre-commit && git update-index --chmod=+x .githooks/pre-commit; fi
+  else use_hooks; fi
   echo 'Ready. To fill in: solid/project.sh, docs/own.md, and SPEC.md, DESIGN.md, PLAN.md.'; exit 0
 fi
 if [ "$1" = --known ]; then
@@ -65,15 +70,17 @@ if [ "$1" = --known ]; then
 fi
 if [ $# -ne 4 ] || [ ! -d "$plugin/kits/$1/files" ]; then echo "Usage: sh setup.sh <$(ls "$plugin/kits" | tr '\n' ' ')> <folder> <ID> \"<name>\" | --update"; exit 64; fi
 if [ ! -f SPEC.md ]; then echo 'Run this in the project folder, where SPEC.md is.'; exit 1; fi
+case $2 in '' | -* | *[!A-Za-z0-9_-]*) echo "The folder has only letters, digits, - and _: $2"; exit 64 ;; esac
 if [ -e "$2" ]; then echo "The folder $2 exists already. The newest checks for it: --update"; exit 1; fi
 
 if [ ! -d .git ]; then git init; fi
 shared
 mkdir -p "$2"; copy "$1" "$2"
 cp -R "$plugin/kits/$1/start/." "$2/" # belongs to the project from now on
-(cd "$2" && sh kit.sh setup "$3" "$4") || { echo "Stopped: $1 could not be set up in $2."; exit 1; }
+(cd "$2" && sh kit.sh setup "$3" "$4") || { # this run has made the folder; a half part would stop the next try
+  rm -rf "./$2"; echo "Stopped: $1 could not be set up in $2. Put the reason above right, then start the same command again."; if [ -e "$2" ]; then echo "Delete the unfinished folder $2 first: a program still uses it."; fi; exit 1; }
 copy "$1" "$2" && (cd "$2" && sh kit.sh update) # what the technology's own generator has overwritten
 seal
-if ! other_hook; then git config core.hooksPath .githooks; git add .githooks/pre-commit && git update-index --chmod=+x .githooks/pre-commit; fi
+if ! other_hook; then use_hooks; fi
 if ! git config user.email >/dev/null; then echo 'Missing: git needs a name and an email for commits: git config --global user.name "…" and user.email "…"'; fi
 echo "Ready: $2 ($1). Conventions: docs/$1.md"

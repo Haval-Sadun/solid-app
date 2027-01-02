@@ -16,5 +16,5 @@ End with: "Shall I build it like this? Your yes covers the spec, the look and th
 - **They change something** → correct the message and ask once more. A second round of changes → the normal way.
 - **A clear yes** → write exactly what you showed, in one message: the rows in `SPEC.md` (version, "Changes"), the line in `DESIGN.md` if it has one, the drawing in `design/preview*.html` if there is one, an `FB-NN` row in the log, a `todo` row at the end of the build order in `PLAN.md` (version, "Based on SPEC v").
   All three stay APPROVED: the owner has seen every word. Anything they have not seen → show it first.
-  Then go on at once with `skills/build/SKILL.md` of this plugin (next to the folder `guides/` this file lies in) for this row, from step 2: tests first, check, review, "Commit?".
+  Then go on at once with `skills/build/SKILL.md` of this plugin (next to the folder `guides/` this file lies in) for this row, from step 2: tests first, check, review, "Shall I save this piece?".
 - **It turns out bigger while you build** (a package, a stored field, another screen, a choice nobody made) → stop, say what was found, and go the normal way: `/solid:change`.

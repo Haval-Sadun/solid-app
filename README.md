@@ -34,7 +34,7 @@ The example is a small app that counts glasses of water. Make a **new empty fold
 - First you choose: **short** (about five questions, then a full draft with every assumption marked) or **thorough** (every point, one by one).
 - Claude asks one question at a time and suggests an answer each time. Small questions at the end may come together.
 - Reply "yes", give your own answer, or say "you decide".
-- It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): a short list of allowed commands, so that it interrupts you less often, a list of commands that could destroy your work and are refused, and the model Sonnet, which uses up your limit more slowly. No works too.
+- It may ask to add [settings for this folder](plugins/solid/settings-for-apps.json): Claude then runs the usual build and test commands without asking each time (they run the code of your project), git commands that throw away work are blocked, and it takes the model Sonnet, which uses up your limit more slowly. No works too.
 
 **At the end** a second agent that hasn't heard your conversation reads the result and looks for gaps and contradictions. Then you get a one-page summary and say yes to it. Saved in `SPEC.md`.
 
@@ -71,7 +71,7 @@ Each time, it builds one piece:
 1. It thinks the whole piece through, writes the tests, then the code.
 2. It compares the screen with your approved drawing.
 3. A second agent reviews the work. You are told when an existing test was changed.
-4. It asks "Commit?": save it, try it first (it starts the product for you), or not yet.
+4. It asks "Shall I save this piece?": save it, try it first (it starts the product for you), or not yet.
 
 The first piece is the empty app with your colours and icon. Type `/solid:build` again for each next piece. Was it cut off, for example by a used-up limit? `/solid:build` goes on where it stopped. When the plan is done, it leads you online or to the store.
 
@@ -85,6 +85,7 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 | Correct a typing mistake or a colour (the quick way, without the long steps) | `/solid:fix it says Wensday on the start page` |
 | Have your own change by hand checked | `/solid:fix I fixed it myself` |
 | Take the last piece back | `undo the last piece` |
+| Set an unfinished piece aside | `put this piece aside` |
 | Something new or different (a small wish needs only one yes, then it is built) | `/solid:change add a reminder` |
 | Another look | `/solid:design rounder, warmer buttons` |
 | Have an older look checked against [the principles](plugins/solid/guides/look.md), see sketches with every point put right, and have it rebuilt after your yes | `/solid:design review` |
@@ -140,12 +141,12 @@ This is an early version, tried out mostly on Windows.
 - **Tests come first**, for the lines of the spec that a test can judge; the rest is on a list for you to check by hand.
 - **It looks like the approved design:** a colour or size that is not in it blocks the commit. Finished screens are laid over the approved picture;
   see both side by side in `build/look/index.html`. Pictures of MAUI apps need Windows.
-- **One check blocks a bad commit:** untested spec lines, a drawn screen that was never checked, forgotten memory clean-up, code in the wrong place,
+- **One check blocks a bad commit:** untested spec lines, files that were forgotten in the commit, a feature the plan left out, a drawn screen that was never checked, forgotten memory clean-up, code in the wrong place,
   packages nobody decided on.
 - **Passwords and keys stay out of git:** a commit that holds one is stopped, and old commits are searched before you go online.
-- **Your work stays:** git commands that throw away unsaved work are refused, and an update must still open the data of the version before.
+- **Your work stays:** with the settings from step 1, the usual git commands that throw away unsaved work are blocked, and an update must still open the data of the version before.
 - **The drawing is measured** before you approve it: text that is hard to read or cut off, buttons too small to tap, spaces off the grid, too many text sizes, two main buttons on one screen, no room for longer words.
-- **Screens are tested** on a small phone, in dark mode, with large text and, if needed, right to left; websites also on a computer.
+- **Screens are tested** on a small phone and in dark mode; Flutter apps also with large text and, if needed, right to left, websites also on a computer. MAUI screens only on Windows, and less of it: [what each check covers](plugins/solid/kits/README.md).
 
 ## Licence
 

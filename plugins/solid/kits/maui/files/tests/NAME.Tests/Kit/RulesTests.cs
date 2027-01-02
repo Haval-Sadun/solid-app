@@ -13,8 +13,12 @@ public partial class RulesTests
     [InlineData("_store.Changed += (_, _) => Load();", 1)]
     [InlineData("_store.Changed += async (_, _) => await LoadAsync();", 1)]
     [InlineData("Loaded += OnLoaded;", 1)]
+    [InlineData("_store.Changed += Refresh;\nprivate void Refresh(object? sender, EventArgs e) { }", 1)]
+    [InlineData("_page.Loaded += Page_Loaded;", 1)]
+    [InlineData("_timer.Tick += new EventHandler(OnTick);", 1)]
     [InlineData("_store.Changed += OnChanged;\n_store.Changed -= OnChanged;", 0)]
-    [InlineData("Count += step;\ntext += \"a\";\nTotal += item.Price;", 0)]
+    [InlineData("_timer.Tick += new EventHandler(OnTick);\n_timer.Tick -= OnTick;", 0)]
+    [InlineData("Count += step;\ntext += \"a\";\nTotal += item.Price;\nTotal += Price;\nTotal += _one;", 0)]
     public void Rule_EveryEventIsUnsubscribed(string source, int faults) => Assert.Equal(faults, EventErrors(source).Count());
 
     [Fact]
@@ -25,15 +29,17 @@ public partial class RulesTests
     {
         foreach (Match match in Subscription().Matches(source))
         {
-            var (target, handler) = (match.Groups["event"].Value, match.Groups["handler"].Value);
+            var (target, handler) = (match.Groups["event"].Value, match.Groups["name"].Value);
             if (!match.Groups["name"].Success)
                 yield return $"give the handler a name and unsubscribe: {match.Value.Trim()}";
-            else if (!Regex.IsMatch(source, $@"{Regex.Escape(target)}\s*-=\s*{Regex.Escape(handler)}\b"))
+            else if (!match.Value.Contains("new ", StringComparison.Ordinal) && !Regex.IsMatch(handler, @"^(On|Handle)[A-Z]|^[A-Za-z]\w*_[A-Z]") && !Regex.IsMatch(source, $@"\b(void|Task|ValueTask)\s+{handler}\s*\("))
+                continue; // a number or text that is added
+            else if (!Regex.IsMatch(source, $@"{Regex.Escape(target)}\s*-=\s*(new\s+[\w.<>?, ]+\(\s*)?(this\.)?{handler}\b"))
                 yield return $"no \"{target} -= {handler}\"";
         }
     }
 
-    [GeneratedRegex(@"(?<![\w.])(?<event>[\w.?!]*\b[A-Z]\w*)\s*\+=\s*(?<handler>(?<name>(?:this\.)?(?:On|Handle)[A-Z]\w*)(?=\s*;)|(?:async\s*)?\([^)]*\)\s*=>|(?:async\s+)?\w+\s*=>|delegate\b)")]
+    [GeneratedRegex(@"(?<![\w.])(?<event>[\w.?!]*\b[A-Z]\w*)\s*\+=\s*(?<handler>(?:this\.)?(?<name>[A-Za-z_]\w*)(?=\s*;)|new\s+[\w.<>?, ]+\(\s*(?:this\.)?(?<name>\w+)\s*\)|(?:async\s*)?\([^)]*\)\s*=>|(?:async\s+)?\w+\s*=>|delegate\b)")]
     private static partial Regex Subscription();
 
     [Fact]

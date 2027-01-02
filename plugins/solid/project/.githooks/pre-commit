@@ -1,3 +1,19 @@
 #!/bin/sh
 # Blocks a commit while the check is red: every changed part (all of a project that was there before the plugin), and always the rules for the documents.
-exec sh tool/check.sh $(git diff --cached --name-only | grep / | cut -d/ -f1 | grep -vx solid | sort -u) $(if [ -f solid/kit.sh ]; then echo solid; fi) rules
+names() { git -c core.quotePath=false diff --no-renames --name-only "$@"; }
+# The check reads the files in the folder, git saves what was staged: the two must be the same.
+both=$({ names --cached; names; } | sort | uniq -d)
+if [ -n "$both" ]; then echo 'Changed or deleted again after "git add": something else would be saved than was checked. Stage these again:'; echo "$both"; exit 1; fi
+parts=$(names --cached | grep / | cut -d/ -f1 | sort -u | while read -r part; do if [ "$part" != solid ] && [ -f "$part/kit.sh" ]; then echo "$part"; fi; done)
+where=$parts
+if [ -f solid/kit.sh ]; then if names --cached | grep -qv '\.md$'; then where=.; fi; parts="$parts solid"; fi
+if [ -n "$where" ]; then
+  left=$({ git -c core.quotePath=false diff --no-renames --numstat --ignore-cr-at-eol -- $where | cut -f3-; git -c core.quotePath=false ls-files -o --exclude-standard -- $where; } | grep -vE '\.md$|^\.claude/' | sort -u |
+    while read -r file; do if ! tr -d '\r' 2>/dev/null < build/left-out.txt | grep -qxF -- "$file"; then echo "$file"; fi; done)
+  if [ -n "$left" ]; then
+    echo 'These files were checked too, but are not in this commit; without them the saved version may be broken:'; echo "$left"
+    echo 'They belong to it: git add. They really do not: tell the owner, write their names into build/left-out.txt, one per line, and commit again.'; exit 1
+  fi
+fi
+sh tool/check.sh $parts rules || exit 1
+rm -f build/left-out.txt

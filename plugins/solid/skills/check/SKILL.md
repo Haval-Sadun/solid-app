@@ -7,6 +7,7 @@ Check: $ARGUMENTS (empty = everything built so far)
 (`spec/*.md` and `plan/*.md`, if there are any, belong to SPEC.md and PLAN.md.)
 
 ## 1. Look (change nothing)
+More than about 5 features in scope → this conversation takes 5: first those whose failure would hurt most (money, logins, rights, stored data), then those never checked. Write at the top of `build/health.md` which are done and which wait; it is there from before → go on with the next ones. At the end name what was not looked at, and that `/clear` and `/solid:check` go on with it.
 Scope: the features of `done` rows in the build order. What stands in `todo` rows or under `later` is not a gap.
 Run `sh tool/check.sh`. It is only the start: it sees that a test **exists**, not what is in it, and it knows nothing about invented behaviour. Prove the rest in two tables in `build/health.md`,
 by reading the files themselves, whole, one by one; a test's name, a green check, a comment or your memory is no proof.
@@ -45,5 +46,5 @@ Nothing to test or tidy → end here. No clear yes → end here.
 3. **Tidy in small steps**, one kind of change at a time, only points from list 5 of the report. After each step `sh tool/check.sh`. Red → undo that step only, by editing your own change back, and go on.
    Never change behaviour, texts, the look, calls, stored data, public names, packages or an existing test. Code without a test: leave it alone, or write its test first.
 4. A file with a screen changed → `sh tool/look.sh <screen, e.g. s01>`: the pictures must be the same as before.
-5. `sh tool/review.sh`, then start the `solid:reviewer` agent with the target `TIDY` and the changed files. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP.
-6. Show what is simpler now, the steps you undid, the files, and the message `Tidy: <what>`. Ask "Commit?" Commit only on a clear yes, only those files.
+5. `sh tool/review.sh`, then start the `solid:reviewer` agent with the target `TIDY` and the changed files. FAIL → fix once, `sh tool/review.sh --fixes`, second round with the first findings; still FAIL → STOP. The reviewer can't be started → say that nobody has checked this independently.
+6. Show what is simpler now, the steps you undid, the files, and the message `Tidy: <what>`. Ask "Shall I save this?" Commit only on a clear yes, only those files.

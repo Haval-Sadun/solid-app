@@ -34,6 +34,8 @@ if [ -f tool/kit.sum ]; then # before the first part is set up there is nothing 
     plugin) fact="$fact The plugin on this computer is older ($now) than the project's checks ($here): update the plugin." ;;
   esac
 fi
+# A fresh copy of the project (git clone) doesn't use its checks before a commit until git is told to.
+if grep -qE '^(exec )?sh tool/check\.sh \$' .githooks/pre-commit 2>/dev/null && [ ! -f .git/hooks/pre-commit ] && [ -d .git ] && [ -z "$(git config core.hooksPath)" ]; then fact="$fact The check before each commit is switched off on this computer: git config core.hooksPath .githooks switches it on."; fi
 changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
 if [ "$changed" != 0 ]; then fact="$fact Files not committed yet: $changed."; fi
 fact=$(printf %s "$fact" | tr '\n' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')

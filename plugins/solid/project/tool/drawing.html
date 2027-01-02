@@ -10,12 +10,17 @@ document.fonts.ready.then(() => {
   const wordsOf = part => [...part.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
   const inkOf = words => { const range = document.createRange(); range.setStart(words[0], 0); range.setEnd(words.at(-1), words.at(-1).length); return range.getBoundingClientRect(); };
   const label = part => part.innerText?.trim().replace(/\s+/g, ' ').slice(0, 30);
-  const spaces = new Map(), sizes = { phone: new Set(), desktop: new Set() };
+  const unjudged = new Set(), spaces = new Map(), sizes = { phone: new Set(), desktop: new Set() };
   const hex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-  // The ground is everything drawn there; a picture or gradient can't be judged: null.
-  const groundAt = (parts, x, y) => {
+  // The ground is everything drawn there, and with a pen what is written on it; a picture or gradient can't be judged: null. A part that is half see-through is drawn whole first, then mixed with what is behind it.
+  const groundAt = (parts, x, y, pen) => {
     let ground = [255, 255, 255], picture = false;
+    const pale = [];
+    const mix = () => { const { behind, opacity, photo } = pale.pop(); ground = over(ground, behind, opacity); picture ||= photo; };
     for (const under of parts) {
+      while (pale.length && !pale.at(-1).part.contains(under.part)) mix();
+      if (under.style.opacity < 1)
+        pale.push({ part: under.part, behind: ground, opacity: +under.style.opacity, photo: picture });
       if (x < under.box.left || x > under.box.right || y < under.box.top || y > under.box.bottom || under.style.visibility !== 'visible')
         continue;
       const fill = colour(under.style.backgroundColor);
@@ -25,6 +30,9 @@ document.fonts.ready.then(() => {
       if (under.style.backgroundImage !== 'none' || under.part.matches('img, svg, video, canvas'))
         picture = true;
     }
+    if (pen)
+      ground = over(pen, ground, pen[3]);
+    while (pale.length) mix();
     return picture ? null : ground;
   };
   const apart = (one, two) => { const [a, b] = [light(one), light(two)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
@@ -36,8 +44,8 @@ document.fonts.ready.then(() => {
       if (!box.width || !box.height || style.visibility !== 'visible' || part.closest('svg'))
         continue;
       const words = wordsOf(part), text = words.map(node => node.data.trim()).join(' ').slice(0, 30);
-      if (part.matches('button, a, input, select, textarea, summary, [role=button]') && style.display !== 'inline' && !part.parentElement.closest('button, a, label') && box.height < (desktop ? 24 : 47.5))
-        found.add(`${name}: "${part.innerText?.trim().slice(0, 30) || part.className || part.tagName}" is only ${Math.round(box.height)} high to tap`);
+      if (part.matches('button, a, input, select, textarea, summary, [role=button]') && style.display !== 'inline' && !part.parentElement.closest('button, a, label') && Math.min(box.width, box.height) < (desktop ? 24 : 47.5))
+        found.add(`${name}: "${part.innerText?.trim().slice(0, 30) || part.className || part.tagName}" is only ${box.height < (desktop ? 24 : 47.5) ? `${Math.round(box.height)} high` : `${Math.round(box.width)} wide`} to tap`);
       if (part.matches('input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=hidden]), select, textarea, [role=textbox]') && !part.closest('[disabled], [aria-disabled=true]')) {
         // The edge can belong to a box around the field.
         let at = index;
@@ -52,6 +60,15 @@ document.fonts.ready.then(() => {
           if (best < 2.995)
             found.add(`${name}: the field "${part.innerText?.trim().slice(0, 30) || part.value || part.placeholder || part.className || part.tagName}" has an edge that is hard to see: contrast ${Math.floor(best * 100) / 100}, at least 3`);
         }
+      }
+      // What stands in a field: its value, or the hint while it is empty.
+      const typed = part.matches('input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=color]), textarea') ? part.value || part.placeholder : part.matches('select') ? part.selectedOptions[0]?.text : '';
+      if (typed?.trim() && !part.closest('[disabled], [aria-disabled=true]')) {
+        const look = part.value ? style : getComputedStyle(part, '::placeholder'), pen = colour(look.color), x = box.x + box.width / 2, y = box.y + box.height / 2;
+        pen[3] *= part.value ? 1 : look.opacity;
+        const ground = groundAt(parts.slice(0, index + 1), x, y), ink = groundAt(parts.slice(0, index + 1), x, y, pen);
+        if (ground && apart(ink, ground) < 4.495)
+          found.add(`${name}: "${typed.slice(0, 30)}" in a field is hard to read: contrast ${Math.floor(apart(ink, ground) * 100) / 100}, at least 4.5 (${hex(ink)} on ${hex(ground)})`);
       }
       if (part.matches(chosenOne) && !part.closest('[disabled], [aria-disabled=true]')) {
         const other = [...part.parentElement.children].find(one => one !== part && one.tagName === part.tagName && one.getAttribute('role') === part.getAttribute('role') && !one.matches(chosenOne)), at = parts.findIndex(one => one.part === other);
@@ -80,9 +97,11 @@ document.fonts.ready.then(() => {
       if (part.closest('[disabled], [aria-disabled=true]') || (ink.top + ink.bottom) / 2 < edge.top || (ink.top + ink.bottom) / 2 > edge.bottom)
         continue;
       const ground = groundAt(parts.slice(0, index + 1), ink.x + ink.width / 2, ink.y + ink.height / 2);
-      if (!ground)
+      if (!ground) {
+        unjudged.add(`${name} "${text}"`);
         continue;
-      const pen = colour(style.color), ink2 = over(pen, ground, pen[3] * chain.reduce((all, up) => all * up.opacity, 1));
+      }
+      const ink2 = groundAt(parts.slice(0, index + 1), ink.x + ink.width / 2, ink.y + ink.height / 2, colour(style.color));
       const contrast = apart(ink2, ground), size = parseFloat(style.fontSize), least = icon || size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5;
       if (contrast < least - 0.005)
         found.add(`${name}: "${text}" is hard to read: contrast ${Math.floor(contrast * 100) / 100}, at least ${least} (${hex(ink2)} on ${hex(ground)})`);
@@ -168,6 +187,8 @@ document.fonts.ready.then(() => {
     for (const pair of overlaps().keys()) if (!lapBefore.has(pair)) found.add(`${name}: ${pair} lie over each other with large system text`);
     sized.forEach(([part], i) => kept[i] === null ? part.removeAttribute('style') : part.setAttribute('style', kept[i]));
   }
+  if (unjudged.size)
+    found.add(`not judged, look at it yourself: words on a picture or gradient: ${[...unjudged].join('; ')}`);
   if (spaces.size)
     found.add(`spaces off the grid of 8: ${[...spaces].sort((one, two) => one[0] - two[0]).map(([value, place]) => `${value} (${place})`).join('; ')}`);
   for (const [kind, all] of Object.entries(sizes)) {

@@ -8,6 +8,7 @@ failed=0
 . tool/state.sh
 memory=$(git rev-parse --git-dir 2>/dev/null || echo build)/solid # without git it stays empty
 if [ "$1" = --all ]; then shift; rm -rf "$memory"; rm -f */.output/state build/look/state; fi
+for part in "$@"; do if [ "$part" != rules ] && [ ! -f "$part/kit.sh" ]; then echo "There is no part \"$part\" here to check"; failed=1; fi; done
 wanted=${*:-"$(ls) rules"}
 for part in $wanted; do
   if [ -f "$part/kit.sh" ]; then
@@ -40,7 +41,7 @@ fi
 sh tool/secrets.sh || failed=1
 files() { for file in "$@"; do if [ -f "$file" ]; then echo "$file"; fi; done; }
 awk -f tool/rules.awk role=spec $(files SPEC.md spec/*.md) role=design $(files DESIGN.md) role=plan $(files PLAN.md plan/*.md) role=preview $(files design/preview*.html) \
-  role=theme build/theme.txt role=packages build/packages.txt role=tests build/tests.txt > build/rules.txt
+  role=guide $(files CLAUDE.md) role=theme build/theme.txt role=packages build/packages.txt role=tests build/tests.txt > build/rules.txt
 result=$?
 # A project that was there before the plugin: its old gaps are known, new ones are not.
 if [ $result = 1 ] && [ -f solid/known.txt ]; then

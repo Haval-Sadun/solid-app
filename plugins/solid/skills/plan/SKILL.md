@@ -11,7 +11,7 @@ You are the architect. Input: $ARGUMENTS
    (a folder `solid/` → the project was there before: its technology is settled, `docs/own.md` is the profile; only a new part gets a kit)
    `docs/<kit>.md`, or `${CLAUDE_PLUGIN_ROOT}/kits/<kit>/<kit>.md` while the part has not been set up yet. The owner named a technology → that one. Otherwise
    you propose, with the reason in one everyday sentence, as a decision; never ask "Flutter or MAUI?".
-3. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
+3. Set Status to DRAFT, in the same edit as the first change. Write `PLAN.md` sections 1–8, or update the parts that the changed spec affects:
    - **Simplest thing that works:** the profile's structure, no extra layers, interfaces only as test seams.
      Before adding a package, check: does the platform or an installed package already do it? Look up a package's current documentation before you choose it. Its decision names it exactly as the package file does, in backticks (`url_launcher`): the check looks for it there, and the status cell holds only the word `Accepted`.
    - Every `v1` feature and rule maps to exact files (section 2) and, if there is a server, to exact calls with field names
@@ -23,7 +23,7 @@ You are the architect. Input: $ARGUMENTS
    - Anything that costs money or needs an account says so, with what is free, from the provider's current pages.
    - Likely failures: for each feature up to **two** things that will go wrong in real use and that no acceptance row covers (a damaged file, an answer that never comes, a double tap), the most likely first; none → none, which is normal for a page that only shows something. Not what the kit checks on every screen anyway: small screens, large text, tap sizes,
      contrast, umlauts, missing fonts. They become
-     acceptance rows in the spec by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md`; show them to the owner with the plan as "I would also protect against …", their yes to the plan covers them.
+     acceptance rows in the spec by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md`; show them to the owner with the plan as "I would also protect against …". Their yes to the plan covers them; only then they go into the spec, which stays APPROVED until then.
    - Stored data gets another shape (a field, table or file that `done` rows already write) → always one acceptance row: what was saved by the previous version is still there after the update. Its test starts with data in the old shape.
    - Names, fields, limits and decisions, never the code itself: a plan that is longer than its spec is too long.
    - Risks: what must be proven early (notifications, a payment provider, a device feature), with how to check it.
@@ -36,11 +36,13 @@ You are the architect. Input: $ARGUMENTS
    - Rows only a person can judge go into "Manual checks", with how to look.
      A row a test can judge gets a test. The tests and checks of the kit are not a decision: never suggest leaving them out. The owner doesn't want any → say in one sentence
      that you write and run them and what would go unnoticed without them; only if they insist after that, it becomes a `D..` row.
-   - Update: append new rows with status `todo`. A `done` row that changes gets a new row ("F03 change: …"), never back to `todo`.
+   - Update: append new rows with status `todo`. A `done` row that changes gets a new row ("F03 change: …"), never back to `todo`. A `todo` row whose feature was removed → `dropped`; whose feature changed → rewrite it. Every `v1` feature stands under "Covers" of a row, each ID written out (never "F01–F03"); new D.. and row numbers go on from the highest one.
 4. The spec or the design has a gap or contradiction you can't plan around → never assume, but don't send the owner away: ask here, one question per
    message with your suggestion, and write the answer into `SPEC.md` by the rules of `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md` (or into `DESIGN.md`).
    Only a new screen or another look → STOP: `/solid:design …`.
-5. Bump the version, set Status to DRAFT, and write the version that SPEC.md has now behind "Based on SPEC v". `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
+5. Bump the version, fill the line "Parts" in `CLAUDE.md` (folders and kits), and write the version that SPEC.md has now behind "Based on SPEC v". `sh tool/check.sh rules` must be green. Then show the owner, in everyday words: the parts, each decision with its
    reason and cost, the build order, and what they must set up themselves in row 0. Ask:
    "Shall we build it like this? With your yes, the plan is approved and the decisions are accepted."
-   Only a clear yes sets Status to APPROVED, here and in `SPEC.md` if you added rows there, and the shown decisions to Accepted. Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."
+   Only a clear yes sets Status to APPROVED and the shown decisions to Accepted, and writes the likely failures into `SPEC.md` (version, "Changes"; the same version behind "Based on SPEC v").
+6. There is git already, with at least one commit → `sh tool/check.sh rules`, show the files of the documents (spec, design and plan together) and ask "Shall I save these documents?" Only on a clear yes, only those files, message `Plan: <what>`. Before the first skeleton they are saved with it.
+   Then: "✅ The plan is finished and saved. Now type `/clear`: it empties only this conversation, not your project, and saves a lot of tokens. Then type `/solid:build`."

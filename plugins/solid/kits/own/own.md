@@ -9,7 +9,7 @@
 
 ## Testing
 {{tool, folder, names of tests, how fakes are made (example file)}}
-- New tests carry their row in the name: `f02_row3`, or `F02_Row3`, in the way this project names its tests.
+- New tests carry their row in the name: `f02_row3`, or `F02_Row3`, in the way this project names its tests. A comment above a test doesn't count.
 
 ## Commands
 ```bash

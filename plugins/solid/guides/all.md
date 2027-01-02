@@ -4,7 +4,7 @@ The owner says yes once; then one piece after the other is built, each by a fres
 You only lead: never build, fix or review yourself, never open the code. So this conversation stays small, and nobody has to type `/clear` between the pieces.
 
 ## Before the start
-1. SPEC.md, DESIGN.md and PLAN.md are APPROVED. `git status` shows uncommitted files → a run was probably cut off (a used-up limit, a closed window): do they belong to the next `todo` row, or to a `done` row that was never committed?
+1. SPEC.md, DESIGN.md and PLAN.md are APPROVED. Only approved documents are uncommitted → ask to save them first, as a commit of their own (`Plan: <what>`): no piece may carry them along. `git status` shows uncommitted files → a run was probably cut off (a used-up limit, a closed window): do they belong to the next `todo` row, or to a `done` row that was never committed?
    Yes → name these files in the question of point 4; the builder goes on with that row, and reviews it again if it was `done`. Other files, or you can't tell → ask about them first.
 2. "Reference feature" in `CLAUDE.md` is filled in. Empty → STOP: the first real feature is built with `/solid:build`, so that the owner sees and tries it; all others copy it.
 3. Take the `todo` rows in their order. Stop **before** the first row that needs the owner: `Owner: you`, a skeleton row (it brings new checks), a risk test on a real phone, a decision that isn't Accepted, something that costs money, goes online or sends to real people. Nothing left → say what the owner must do.

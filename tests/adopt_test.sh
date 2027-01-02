@@ -40,7 +40,7 @@ ok 'the whole check is green' "$(result sh tool/check.sh)" green
 runs=$(wc -l < build/look.old); sh tool/check.sh > /dev/null; ok 'and remembered' "$(wc -l < build/look.old)" "$runs"
 sed -i.old 's/^| 2 | nothing.*/&\n| 3 | cake | buy | 5 |/' SPEC.md; rm SPEC.md.old
 ok 'a new row without a test is red' "$(sh tool/check.sh rules | grep '^rules: F[0-9]')" 'rules: F01 row 3 has no test and no manual check'
-printf '# f01_row3\n' > test/cake_test.sh; ok 'its test makes it green' "$(result sh tool/check.sh)" green
+printf '# f01_row3\n' > test/cake_test.sh; ok 'a comment is no test' "$(result sh tool/check.sh)" red; printf 'f01_row3() { :; }\n' > test/cake_test.sh; ok 'its test makes it green' "$(result sh tool/check.sh)" green
 mv test/bread_test.sh bread.old; ok 'a deleted test: no error text' "$(sh tool/check.sh rules 2>&1 | grep -ci 'no such file')" 0; mv bread.old test/bread_test.sh
 echo 'price=4' > src/price; ok 'a mistake in the code is red' "$(result sh tool/check.sh)" red; echo 'price=3' > src/price
 mkdir spec; echo 'exit 1' > spec/x_test.sh; ok 'a changed test in spec/ is seen' "$(result sh tool/check.sh solid)" red; rm -r spec
@@ -69,6 +69,8 @@ echo '| D92 | kit ok: solid/kit.sh, it is slow | why | rule | Accepted |' >> PLA
 # Without a hook of its own the project gets the one of the plugin.
 git rm -qf --cached .githooks/pre-commit; rm .githooks/pre-commit; sh "$plugin/setup.sh" --update > /dev/null; git config core.hooksPath .githooks; git add -A
 ok 'the hook lets green through' "$(result git commit -qm adopt)" green
+ok 'the rules came along, sealed' "$(grep -c 'docs/solid.md' tool/kit.sum) $(grep -c 'taken\|Working with solid' docs/solid.md)" '1 1'
+git config --unset core.hooksPath; ok 'a fresh copy is told to switch the check on' "$(hint 'switched off on this computer: git config core.hooksPath .githooks')" 1; git config core.hooksPath .githooks; ok 'and only then' "$(hint 'switched off')" 0
 echo 'price=4' > src/price; git add src; ok 'and stops red' "$(result git commit -qm bad)" red
 cd / && rm -rf "$work"
 exit $failed

@@ -6,7 +6,7 @@ import { accepted } from './project_rules'
 /** The project rules a machine can check. Each rule is also shown a bad example, so it can never pass by accident. */
 const lines = (source: string, bad: (line: string) => boolean) => source.split('\n').map(line => line.trim()).filter(bad)
 
-const styleErrors = (source: string) => lines(source, line => !/@(container|media)\b/.test(line) && /#[0-9a-fA-F]{3,8}\b(?!["'][^>]*>)(?=[;\s"'),])|\b(rgba?|hsla?|oklch|color-mix)\(|(?<![\w.-])-?(?!0(?:px|rem|em)\b)[\d.]+(px|rem|em)\b/.test(line.replace(/(href|to|id|url)=?["'(][^"')]*["')]/g, '')))
+const styleErrors = (source: string) => lines(source, line => !/@(container|media)\b/.test(line) && /#[0-9a-fA-F]{3,8}\b(?=[;\s"'),}]|$)|\b(rgba?|hsla?|oklch|color-mix)\(|(?<![\w.-])-?(?!0(?:px|rem|em)\b)[\d.]+(px|rem|em)\b/.test(line.replace(/(href|to|id|url|hash)(=|: *)?["'(][^"')]*["')]/g, '')))
 const callErrors = (source: string) => lines(source, line => /(\$fetch|useFetch|useAsyncData|[^.\w]fetch|axios)\s*[(<]/.test(line))
 const cleanupErrors = (source: string) => /addEventListener\(|setInterval\(|new (Intersection|Resize|Mutation)Observer|new (WebSocket|EventSource)/.test(source) && !/on(Before)?Unmount(ed)?\(|onScopeDispose\(/.test(source) ? ['starts something that nobody ends: onBeforeUnmount'] : []
 
@@ -15,9 +15,9 @@ function check(rule: string, pattern: string, errors: (source: string) => string
 }
 
 test('rule_styles_live_in_the_theme', () => {
-  for (const bad of ['color: #fff;', 'padding: 12px 0;', 'margin: -4px;', 'font-size: 1.5rem', '<p style="gap: 8px">', 'background: rgba(0, 0, 0, .5)'])
+  for (const bad of ['color: #fff;', 'padding: 12px 0;', 'margin: -4px;', 'font-size: 1.5rem', '<p style="gap: 8px">', '<p style="color: #ff0000">', '<path fill="#ff0000" />', '.a { color: #ff0000}', 'background: rgba(0, 0, 0, .5)'])
     expect(styleErrors(bad), bad).toHaveLength(1)
-  for (const good of ['color: var(--primary);', 'margin: 0', '@container (min-width: 900px) {', 'width: 100%', '<a href="#top">', 'grid-template-columns: 1fr 2fr'])
+  for (const good of ['color: var(--primary);', 'margin: 0', '@container (min-width: 900px) {', 'width: 100%', '<a href="#top">', '<a href="#add">', '<use href="#fade" />', 'grid-template-columns: 1fr 2fr'])
     expect(styleErrors(good), good).toEqual([])
   expect([...check('styles', 'app/**/*.vue', styleErrors), ...check('styles', 'app/assets/*.css', styleErrors, /theme\.css|main\.css/)]).toEqual([])
 })

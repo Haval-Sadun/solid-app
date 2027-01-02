@@ -77,7 +77,7 @@ END
   running=$((running + 1)); if [ $running = 4 ]; then wait; running=0; fi
 done
 wait
-states=; fresh=
+states=; fresh=; group=; count=0; groups=0
 for item in $wanted; do
   state=${item#*:}
   if [ ! -f "build/look/$state.png" ]; then
@@ -85,10 +85,17 @@ for item in $wanted; do
     continue
   fi
   if ! grep -qxF "$(cksum "build/look/$state.png")" build/look.old 2>/dev/null; then fresh="$fresh $state "; fi
-  states=${states:+$states,}$state
+  # Four states per page of the browser: it has a minute for each.
+  if [ $((count % 4)) = 0 ]; then states="$states $state"; else states="$states,$state"; fi; count=$((count + 1))
 done
 if [ -n "$states" ]; then
-  page_text "file:///${root#/}/tool/lines.html?$states&$(cd design && ls preview*.html | sed 's/\.html$//' | tr '\n' ',' | sed 's/,$//')" "$root/build/look/lines.txt" || { echo "The pictures could not be measured: open every one"; drawn=1; }
+  drawings=$(cd design && ls preview*.html | sed 's/\.html$//' | tr '\n' ',' | sed 's/,$//')
+  for group in $states; do
+    groups=$((groups + 1)); page_text "file:///${root#/}/tool/lines.html?$group&$drawings" "$root/build/look/lines-$groups.txt" &
+    if [ $((groups % 4)) = 0 ]; then wait; fi
+  done; wait
+  groups=0; for group in $states; do groups=$((groups + 1)); if ! cat "build/look/lines-$groups.txt" 2>/dev/null; then echo "Could not be measured, open these pictures: $group" >&2; fi; echo; done > build/look/lines.txt 2> build/look/unmeasured.txt
+  rm -f build/look/lines-*.txt; if grep '^Could' build/look/unmeasured.txt; then drawn=1; fi; rm -f build/look/unmeasured.txt
   { cat build/look/lacks.txt 2>/dev/null; grep '^LINE\|>LINE' build/look/lines.txt | sed 's/.*LINE //; s/<.*//'; } | sort -u > build/look/lacks.new; mv build/look/lacks.new build/look/lacks.txt
   sed 's/.*<pre>//' build/look/lines.txt | grep -E '^(SCORE|SHORT|WORDS|SPOT) s' | sed 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' >> build/look/scores.txt; spots; scores
 fi

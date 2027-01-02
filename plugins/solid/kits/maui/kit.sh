@@ -1,12 +1,12 @@
 #!/bin/sh
 # kit=maui: what this part can do for tool/check.sh, tool/look.sh and the plugin's setup.sh. Kit file, replaced by updates.
 name=$(ls src 2>/dev/null | grep -vxE '.*\.Core|NAME' | head -1)
-rename() { # the kit's files carry NAME where the project's name belongs
-  find . -depth -name '*NAME*' -not -path './*/obj/*' | while read -r path; do
+rename() { # the kit's files carry NAME where the project's name belongs; only files that lie under such a name are touched, never the product's own
+  find . -type f -not -path './*/obj/*' -not -path './*/bin/*' | grep -E '/NAME(\.[A-Za-z]+)*(/|$)' | grep -E '\.(cs|xaml|csproj|slnx)$' | while read -r file; do sed "s/NAME/$1/g" "$file" > "$file.new" && mv "$file.new" "$file"; done
+  find . -depth \( -name NAME -o -name 'NAME.*' \) -not -path './*/obj/*' | while read -r path; do
     target=$(dirname "$path")/$(basename "$path" | sed "s/NAME/$1/g")
     if [ -d "$target" ]; then cp -R "$path/." "$target/" && rm -r "$path"; else mv "$path" "$target"; fi
   done
-  grep -rlE 'NAME' --include='*.cs' --include='*.xaml' --include='*.csproj' --include='*.slnx' . | while read -r file; do sed "s/NAME/$1/g" "$file" > "$file.new" && mv "$file.new" "$file"; done
 }
 toolkit() { # the toolkit's own guide lies outside the project folder, where the AI may not read; a copy goes to docs/
   version=$(sed -nE 's/.*Include="Haval.MyToolkit" Version="([^"]+)".*/\1/p' "src/$1/$1.csproj")
@@ -35,6 +35,7 @@ case $1 in
     dotnet test "tests/$name.Tests" --nologo -v q -clp:ErrorsOnly || failed=1
     # The app itself: warnings are errors, XAML and bindings are checked while compiling.
     dotnet build "src/$name" -f net11.0-android -t:Compile --nologo -v q -clp:ErrorsOnly || failed=1
+    echo 'Not checked here: how the screens look and whether texts are cut off. sh tool/look.sh does that, on Windows.'
     exit $failed ;;
   try) # names or files; no test found is a failure
     shift; filter=

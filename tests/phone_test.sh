@@ -27,7 +27,7 @@ case "$kind $*" in
   *'input tap 100 1950'*) echo settings > page ;;
   *'input tap 500 1950'*) echo away > page ;;
   *'input keyevent 4'*) echo home > page ;;
-  *'cat /sdcard'*)
+  *'cat /sdcard'*) if [ -e moving ]; then exit; fi
     height=40; if [ "$(cat font)" = 1.5 ]; then height=60; fi
     echo '<?xml version="1.0"?><hierarchy>'; node '' '' false false '[0,0][1080,2000]'
     if [ "$(cat page)" = home ]; then
@@ -71,6 +71,8 @@ ok 'and another app in front still stops it' "$code $(grep -c 'not in front' out
 sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1; code=$?
 ok 'another app in front: stops, and says so' "$code $(grep -c 'not in front' out.txt) $(grep -c 'input tap' adb.log)" '1 1 1'
 ok 'the phone is as before, after a stop too' "$(cat font) $(cat night)" '1.15 no'
+: > moving; printf 'home |\n' > pages.txt; sh "$phone" emulator-5554 com.example.app pages.txt > out.txt 2>&1; code=$?
+ok 'a page that never holds still is named' "$code $(grep -c 'home (light): could not be measured' out.txt)" '1 1'; rm moving
 printf 'x | Nowhere\n' > pages.txt; echo home > page
 ok 'a name that is not on the page is said' "$(sh "$phone" emulator-5554 com.example.app pages.txt 2>&1 | grep -c '"Nowhere" is not on the page')" 3
 : > adb.log

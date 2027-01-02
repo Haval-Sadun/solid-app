@@ -78,6 +78,7 @@ for mode in light dark large; do
     if ! go "$steps"; then page=; continue; fi
     before=; try=0
     while [ $try -lt 5 ]; do after=$(tree); if [ -n "$after" ] && [ "$after" = "$before" ]; then break; fi; before=$after; try=$((try + 1)); sleep "$wait"; done
+    if [ -z "$after" ]; then echo "  $page ($mode): could not be measured, something moves there all the time: look at its picture"; failed=1; fi
     front; try=0
     while [ $try -lt "$tries" ] && a shell dumpsys window | grep -q "Splash Screen $app"; do try=$((try + 1)); sleep "$wait"; done # the list can be there while the start logo still covers the page
     a exec-out screencap -p > "$now/${page}_$mode.png"; echo "$after" | nodes > "$now/${page}_$mode.txt"; page=

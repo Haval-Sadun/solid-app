@@ -74,6 +74,9 @@ AUTH_PASSWORD_VALIDATORS = [
     for name in ("UserAttributeSimilarityValidator", "MinimumLengthValidator", "CommonPasswordValidator", "NumericPasswordValidator")
 ]
 
+# How many servers stand between the internet and this one: only what they add says where a call really comes from, else anybody gets round the limits.
+NINJA_NUM_PROXIES = int(os.environ.get("NUM_PROXIES") or 1)
+
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Europe/Berlin"
 USE_TZ = True

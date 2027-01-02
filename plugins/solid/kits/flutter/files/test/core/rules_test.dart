@@ -29,13 +29,28 @@ List<String> viewModelErrors(String fileName, String source) {
   return [if (fileName.endsWith('_view_model') && !source.contains('class $name extends ')) '$fileName.dart must hold class $name'];
 }
 
-final _kept = RegExp(r'^\s*(return |((final|late|var) )*[\w.<>?]+( \w+)? (\?\?)?= )');
+final _kept = RegExp(r'^\s*(return\s|((final|late|var) )*[\w.<>?]+( \w+)?\s+(\?\?)?=\s)');
 
 /// A subscription nobody keeps can never be cancelled. The leak tracker does not see these.
-List<String> listenErrors(String source) => [
-  for (final line in source.split('\n'))
-    if (line.contains('.listen(') && !_kept.hasMatch(line)) 'keep and cancel: ${line.trim()}',
-];
+List<String> listenErrors(String source) {
+  final code = source.replaceAll(RegExp(r'(?<=^|\s)//[^\n]*', multiLine: true), '');
+  return [
+    for (final match in '.listen('.allMatches(code))
+      if (!_kept.hasMatch(code.substring(_statementStart(code, match.start), match.start + 1))) 'keep and cancel: ${code.substring(code.lastIndexOf('\n', match.start) + 1, match.end).trim()}',
+  ];
+}
+
+/// Where the statement around [at] begins: brackets that were closed on the way back belong to it.
+int _statementStart(String code, int at) {
+  var depth = 0;
+  for (var i = at - 1; i >= 0; i--) {
+    final sign = code[i];
+    if (depth == 0 && '{};(['.contains(sign)) return i + 1;
+    if (')]}'.contains(sign)) depth++;
+    if ('([{'.contains(sign)) depth--;
+  }
+  return 0;
+}
 
 List<String> styleErrors(String source) => [
   for (final line in source.split('\n'))
@@ -74,6 +89,9 @@ void main() {
     expect(listenErrors('    stream.where((x) => x.done).listen((x) => y = x);'), hasLength(1));
     expect(listenErrors('    _changes = stream.listen(emit);'), isEmpty);
     expect(listenErrors('    final StreamSubscription<int> a = stream.listen(emit);'), isEmpty);
+    expect(listenErrors('    _changes =\n        stream\n            .where((x) { return x.done; })\n            .listen(emit);'), isEmpty);
+    expect(listenErrors('    if (a) { b(); }\n    _changes ??= stream.listen(emit);'), isEmpty);
+    expect(listenErrors('    _a = b;\n    stream\n        .where((x) => x.done)\n        .listen(emit);'), hasLength(1));
     expect(check('listen', 'lib', (_, source) => listenErrors(source)), isEmpty);
   });
 

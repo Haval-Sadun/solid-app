@@ -66,6 +66,23 @@ void main() {
     expect(await close(8), isEmpty);
   });
 
+  testWidgets('page_check_lets_menu_rows_lie_close', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MenuAnchor(
+            menuChildren: [for (final word in ['Edit', 'Delete']) MenuItemButton(onPressed: () {}, child: Text(word))],
+            builder: (context, menu, child) => TextButton(onPressed: menu.open, child: const Text('More')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete'), findsOneWidget);
+    expect(crowded(tester), isEmpty);
+  });
+
   testWidgets('page_check_sees_lines_too_long_to_read', (tester) async {
     Future<List<String>> long(double width) async {
       await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Center(child: SizedBox(width: width, child: Text('Some words to read. ' * 20, style: const TextStyle(fontSize: 16))))));

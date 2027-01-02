@@ -26,14 +26,14 @@ for picture in "$@"; do
   if [ -z "$all" ] && grep -qxF "$sum" $seen; then same="$same $name"; continue; fi
   echo "$sum" >> $seen
   # Width and height stand in the head of a PNG file; anything else counts as one phone page.
-  case $picture in *.png) size=$(od -An -tu1 -j16 -N8 "$picture" | awk '{ print $3 * 256 + $4, $7 * 256 + $8 }') ;; *) size='360 800' ;; esac
+  case $picture in *.png) size=$(od -An -tu1 -j16 -N8 "$picture" | awk 'NF { print $3 * 256 + $4, $7 * 256 + $8 }') ;; *) size='360 800' ;; esac
   cells=$(echo "$size" | awk '{ wide = $2 < $1 * 1.2; n = int($2 * (wide ? 1096 : 360) / $1 / 800 + 0.95); print wide ? "wide" : "phone", n < 1 ? 1 : n }')
   piece=0
   while [ $piece -lt "${cells#* }" ]; do
     takes=1; if [ "${cells% *}" = wide ]; then takes=3; used=$(((used + 2) / 3 * 3)); fi
     if [ $number = 0 ] || [ $((used + takes)) -gt 6 ]; then finish; start; fi
     title=$name; if [ $piece -gt 0 ]; then title="$name, goes on ($((piece + 1)))"; fi
-    echo "<section class=\"${cells% *}\"><p>$title</p><div><img src=\"$(address "$picture")\" style=\"margin-top:-$((piece * 800))px\"></div></section>" >> build/design/sheet-$number.html
+    echo "<section class=\"${cells% *}\"><p>$title</p><div><img src=\"$(web "$(address "$picture")")\" style=\"margin-top:-$((piece * 800))px\"></div></section>" >> build/design/sheet-$number.html
     used=$((used + takes)); case "$names " in *" $name "*) ;; *) names="$names $name" ;; esac; piece=$((piece + 1))
   done
 done

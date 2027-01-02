@@ -1,7 +1,7 @@
 #!/bin/sh
 # What differs, in words (tool/look.sh, tool/changes.sh), and the checks of tool/photo.sh for gaps, edges and large text: sh tests/words_test.sh   (needs Chrome or Edge)
 project=$(cd "$(dirname "$0")/../plugins/solid/project" && pwd)
-work=$(mktemp -d); cd "$work" || exit 1
+work=$(mktemp -d); mkdir "$work/50% of #1"; cd "$work/50% of #1" || exit 1 # signs that mean something else in an address
 mkdir tool design app build; cp "$project"/tool/* tool/; cp -R "$project/design/." design/
 failed=0
 ok() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "BAD  $1: $2, not $3"; failed=1; fi; }
@@ -46,8 +46,8 @@ ok 'a line is gone' "$(says border)" 'card "Six of eight glasses": its line is m
 ok 'another height, and the place to look at' "$(says high)" '"Drink a glass": 56 → 40 high|"Drink a glass": look at build/look/spots.png|'
 ok 'two at once' "$(says both)" 'card "Six of eight glasses": 8 lower|"Drink a glass": ground #1565c0 → #1976d2|'
 ok 'what words cannot say is shown' "$(says photo)" 'photo: look at build/look/spots.png|'
-size() { od -An -tu1 -j16 -N8 "$1" 2>/dev/null | awk '{ print $3 * 256 + $4 "x" $7 * 256 + $8 }'; }
-ok 'all places together on one small picture' "$(size build/look/spots.png | awk -F x '{ print $1 <= 736 && $2 <= 300 }')" 1
+size() { od -An -tu1 -j16 -N8 "$1" 2>/dev/null | awk 'NF { print $3 * 256 + $4 "x" $7 * 256 + $8 }'; }
+ok 'all places together on one small picture' "$(size build/look/spots.png | awk -F x '{ print ($1 <= 736 && $2 <= 300) }')" 1
 if [ $failed = 1 ]; then cat build/out.txt; fi
 # From one drawing to another
 draw() { echo "<link rel=\"stylesheet\" href=\"base.css\"><style>.card{margin:$1 16px;padding:16px;background:#fff;border:1px solid #ddd}</style><div class=\"phone\" id=\"s01_light\"><p style=\"margin:16px;font-size:20px;color:$2\">Title &amp; more</p><div class=\"card\" data-from=\"lib/a.dart\"><b>One</b></div><button data-from=\"lib/b.dart\" style=\"height:$3;margin:16px\">Save</button>$4</div>"; }

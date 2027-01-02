@@ -23,6 +23,9 @@ developers, or clearly more than 12 features. The way of working and the command
 - **First release row 1–3:** the skeleton, then the risk that could sink the project as a small throwaway test (its result becomes a decision), then one thin path through every part.
 - **Rights and synchronising** are rules with IDs, enforced on the server, each with a test for the "not allowed" and the "two at once" case.
 - **Read only what the row needs:** `SPEC.md`, `PLAN.md`, and the files of the areas the row touches.
-- **Tests by a second pair of eyes:** a row with rights, money, synchronising or a rule with limits → let the `solid:tester` agent write its tests from spec and plan, before the code.
+- **Tests by a second pair of eyes:** what step 3 of the build skill says for money, logins, rights, personal data and synchronising holds here for every rule with limits too: the `solid:tester` agent writes the tests from spec and plan, before the code.
 - **End of a release:** `solid:reviewer` with "release v1" compares spec, plan and code as a whole; then the owner tries the demo list and accepts the release, with the date, in `PLAN.md`.
 - **Several developers:** one branch per row, the row's status changes in the same commit; two rows at once only if they share no files.
+  Two branches can have taken the same new number (D.., FB.., BR.., a row): the branch that is **merged second** renumbers its own, in documents, tests and commit texts to come; the check names every number that is there twice.
+  After every merge `sh tool/check.sh`: git checks only merges that make a commit of their own.
+  A new computer or copy (`git clone`) needs `git config core.hooksPath .githooks` once, else nothing is checked before a commit there; the message at the start says so.

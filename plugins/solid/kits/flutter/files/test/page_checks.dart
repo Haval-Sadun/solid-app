@@ -62,11 +62,11 @@ void checkPage(String name, Future<void> Function(WidgetTester tester) open, {Lo
   }
 }
 
-/// Buttons that stand closer together than 8, so a finger hits the wrong one (WCAG 2.5.8). Only the part one sees counts.
+/// Buttons that stand closer together than 8, so a finger hits the wrong one (WCAG 2.5.8). Only the part one sees counts; the rows of a menu lie close on purpose.
 List<String> crowded(WidgetTester tester) {
   final boxes = [
     for (final element in find.byWidgetPredicate((widget) => widget is ButtonStyleButton).hitTestable().evaluate())
-      if (element.findAncestorWidgetOfExactType<InputDecorator>() == null && !_inSegments(element)) tester.getRect(find.descendant(of: find.byElementPredicate((one) => one == element), matching: find.byType(Material)).first),
+      if (element.findAncestorWidgetOfExactType<InputDecorator>() == null && element.findAncestorWidgetOfExactType<MenuItemButton>() == null && !_inSegments(element)) tester.getRect(find.descendant(of: find.byElementPredicate((one) => one == element), matching: find.byType(Material)).first),
   ];
   return [
     for (var i = 0; i < boxes.length; i++)
