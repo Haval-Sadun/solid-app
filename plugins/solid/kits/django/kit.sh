@@ -30,7 +30,7 @@ case $1 in
   reads_plan) ;; # its tests compare the calls with PLAN.md
   tests) find tests -name '*.py' ! -name 'test_kit_*' -exec cat {} + ;;
   theme) ;; # no look of its own
-  packages) sed -nE 's/^([A-Za-z0-9_.-]+).*/\1/p' requirements.txt | grep -vixE 'django|django-ninja|django-cors-headers|whitenoise|gunicorn' || true ;;
+  packages) sed -nE 's/^([A-Za-z0-9_.-]+).*/\1/p' requirements.txt | grep -vixE 'django|django-ninja|django-cors-headers|django-axes|whitenoise|gunicorn' || true ;;
   pictures) ;;
   *) echo "Not known: $1"; exit 64 ;;
 esac

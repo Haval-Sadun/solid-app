@@ -7,6 +7,7 @@
 - Python 3.12 or newer, Django 6, **Django Ninja** for the calls (`/api/docs` shows them while developing)
 - **SQLite**, set up so that writers wait for each other: right for one server and the size of a shop or club. Several servers or many writers at once → PostgreSQL as a `D..` row (`psycopg`); then tests run on PostgreSQL too.
 - The **Django admin is the owner's office page**. No admin panel of our own unless the spec asks for one.
+- Wrong passwords are limited for every login that goes through Django (`django-axes`, `settings.py`); locked out by mistake: `python manage.py axes_reset`. Another way to log in → `throttle=` on its call.
 - Logins only if the spec has them: people who use the office page → Django's own; users of an app → a `D..` row for the token method. Guests (booking, contact) need none.
 - Before background workers: does a management command on a schedule do it?
 
@@ -48,6 +49,7 @@ Texts and prices for a website: `GET /api/content`; the website reads them while
 ## Testing
 - `pytest`: one test per acceptance row, `def test_f02_row3_…(api):`, through the call (`api.post("/api/bookings", {...}, content_type="application/json")`); edges of a rule directly on the service.
 - The time is an argument of the service (`now: datetime`), never read inside a rule.
+- A logged-in user in a test: `client.force_login(user)`; `client.login()` doesn't work with the limit on wrong passwords.
 - For each call with a login: without login → 401, somebody else's data → 404.
 - An accepted exception is a `D..` row plus a line in `tests/project_rules.py`.
 

@@ -18,6 +18,11 @@ ok "$1: set up" "$(result sh "$plugin/setup.sh" "$1" $folder $id Water)" green
 ok "$1: check" "$(result sh tool/check.sh $folder)" green
 ok "$1: remembered" "$(result sh tool/check.sh $folder; grep -c 'green before' "$log")" "green
 1"
+if [ "$1" = django ]; then
+  python=backend/.venv/bin/python; if [ -d backend/.venv/Scripts ]; then python=backend/.venv/Scripts/python.exe; fi
+  https() { (cd backend && DEBUG=0 HSTS_SECONDS=$1 DJANGO_SETTINGS_MODULE=water_api.settings "../$python" -c 'from django.conf import settings as s; print(s.SECURE_HSTS_SECONDS, s.SECURE_HSTS_INCLUDE_SUBDOMAINS, s.SECURE_HSTS_PRELOAD)' | tr -d '\r'); }
+  ok "$1: HTTPS is asked for one hour at first, never for other sites" "$(https '') $(https 31536000)" '3600 False False 31536000 False False'
+fi
 mkdir -p "$(dirname "$file")"; echo "$mistake" > "$file"; ok "$1: a planted mistake" "$(result sh tool/check.sh $folder) $(grep -q "$sign" "$log" && echo named)" 'red named'; rm "$file"
 git add -A; ok "$1: commit through the hook" "$(result git commit -qm start)" green
 cd / && rm -rf "$work" "$log"
