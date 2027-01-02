@@ -30,7 +30,7 @@ Read by `/solid:design` before the first drawing, and by the reviewer for a scre
 - **At home on each phone** (apps): back is the system's gesture and an arrow at the start of the bar; a switch for on and off, a tick for choosing several; on Android the confirming button of a dialog stands at its end, on an iPhone the one that deletes is red. Colours, shapes and type stay the owner's on both.
 
 ## 3. How it is arranged
-- **Content first:** draw with the real content; the most important stands first and largest. Decoration that pushes it away goes.
+- **Content first:** draw with the real content; the most important stands first and largest, whole in view at normal text size; nothing ends halfway behind a bar. Decoration that pushes it away goes.
 - **Readable at a glance:** short headings, one thought per line, the word that matters at the start; long lists in groups.
 - **The same place everywhere:** bar, title, back, main button and navigation never move from screen to screen; 3 to 5 places in the navigation, named in the words of the owner's users, and it shows where one is.
 - **Every size:** small phone, large phone, tablet, computer. Wider means another arrangement (list and detail side by side), not stretched rows; a line of text has at most about 75 letters.

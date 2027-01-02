@@ -15,6 +15,7 @@
 ```bash
 {{start it}}                   # try it
 {{build it}}                   # test build, after a new package or platform files
+{{take pictures}}              # of the real screens, for /solid:design review, or "not yet"
 {{upload it}}                  # how it goes online or into the store today, or "nobody knows yet"
 sh tool/check.sh               # the check: solid/project.sh and the documents
 sh tool/try.sh solid {{test file}}

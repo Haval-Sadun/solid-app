@@ -87,7 +87,7 @@ The first piece is the empty app with your colours and icon. Type `/solid:build`
 | Take the last piece back | `undo the last piece` |
 | Something new or different (a small wish needs only one yes, then it is built) | `/solid:change add a reminder` |
 | Another look | `/solid:design rounder, warmer buttons` |
-| Have an older look checked against [the principles](plugins/solid/guides/look.md), then reworked step by step | `/solid:design review` |
+| Have an older look checked against [the principles](plugins/solid/guides/look.md), see sketches with every point put right, and have it rebuilt after your yes | `/solid:design review` |
 | Go on with a project you already have | `/solid:adopt` (see below) |
 | Is everything in order? Tidy the code | `/solid:check` |
 | The newest checks from this plugin | `/solid:update` |

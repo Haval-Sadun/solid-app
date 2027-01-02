@@ -66,6 +66,9 @@ look "$good<p style=\"margin:20px 16px;font-size:16px\">x</p>"; ok 'look, found:
 look "$good<p style=\"margin:16px;padding:4px 12px;font-size:16px\">x</p>"; ok 'look, quiet: 4 and 12 in small parts' "$(cat build/out.txt)" ''
 look "$good<p style=\"font-size:15px;margin:8px\">x</p>"; ok 'look, found: two sizes alike' "$(grep -c 'tell apart: 15 and 16' build/out.txt)" 1
 look "$good$(for size in 12 14 18 20 28 32; do echo "<p style=\"font-size:${size}px;margin:8px\">x</p>"; done)"; ok 'look, found: too many sizes' "$(grep -c '^8 text sizes on the phone' build/out.txt)" 1
+look "$good</div><div class=\"phone large\"><p style=\"font-size:17px;margin:8px\">x</p>"; ok 'look, quiet: the sizes of a page with large text' "$(cat build/out.txt)" ''
+look "$good<i class=\"icon\">home</i>"; ok 'look, found: an icon name the font does not know' "$(grep -c '"home" is no icon' build/out.txt) $(wc -l < build/out.txt | tr -d ' ')" '1 1'
+look "$good<i class=\"icon\">home_baseline</i>"; ok 'look, quiet: a real icon' "$(cat build/out.txt)" ''
 look "$good<button class=\"main\">Share it</button>"; ok 'look, found: two main buttons' "$(grep -c '2 main buttons ("Drink a glass", "Share it")' build/out.txt)" 1
 look "$good<div style=\"position:absolute;inset:0;background:#0008\"></div><div style=\"position:absolute;top:200px;left:16px;background:#fff\"><button class=\"main\">Delete it</button></div>"; ok 'look, quiet: a dialog above the main button' "$(grep -c 'main buttons' build/out.txt)" 0
 look "$good<button style=\"width:100px;padding:0;white-space:nowrap\">Reservieren</button>"; ok 'look, found: no room for longer words' "$(grep -c '"Reservieren" has no room' build/out.txt)" 1
