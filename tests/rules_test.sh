@@ -1,6 +1,6 @@
 #!/bin/sh
 # Shows the shared rules (tool/rules.awk) one good project and every mistake they must catch: sh tests/rules_test.sh
-rules=$(cd "$(dirname "$0")/../plugins/solid/project/tool" && pwd)/rules.awk
+here=$(cd "$(dirname "$0")" && pwd); rules=$(cd "$here/../plugins/solid/project/tool" && pwd)/rules.awk
 work=$(mktemp -d); cd "$work" || exit 1
 failed=0
 good() {
@@ -97,5 +97,12 @@ awk 'BEGIN { for (f = 10; f < 60; f++) { print "### F" f " x"; for (r = 1; r <= 
 awk 'BEGIN { print "## 7. Build order"; for (f = 10; f < 60; f++) print "| " f " | x | F" f " | x | 0 | done |" }' >> plan
 awk 'BEGIN { for (f = 10; f < 60; f++) for (r = 1; r <= 6; r++) { print "test(\047f" f "_row" r "_x\047)"; for (i = 0; i < 66; i++) print "  expect(something(" i "), equals(\"one\"));" } }' >> tests
 began=$(date +%s); expect 0 'a big project'; took=$(($(date +%s) - began)); if [ $took -le 15 ]; then echo "ok   in $took s"; else echo "FAIL took $took s"; failed=1; fi
+# The awk of macOS stops at a comparison in "print" that has no brackets around it, and the script goes on with nothing.
+bare() { awk '{ while (match($0, /(^|[^A-Za-z_])print /)) { $0 = substr($0, RSTART + RLENGTH); text = $0; gsub(/"[^"]*"/, "", text); while (gsub(/\([^()]*\)/, "", text)) ; sub(/[;}|].*/, "", text)
+  if (text ~ /<|[=!>]=/) { print FILENAME ": " text; next } } }' "$@"; }
+echo '{ print wide ? "a" : "b", n < 1 ? 1 : n }' > more; echo '{ print a; if (a < b) print (a < b ? "<" : "x"), c > "file" }' >> more
+if [ "$(bare more | wc -l | tr -d ' ')" = 1 ]; then echo 'ok   finds a comparison without brackets, and only that'; else echo "FAIL comparison without brackets: $(bare more)"; failed=1; fi
+found=$(find "$(dirname "$rules")/../.." "$here" -name '*.sh' ! -name rules_test.sh -exec cat {} + | bare | cut -c1-200; bare "$rules")
+if [ -z "$found" ]; then echo 'ok   no script prints a comparison without brackets'; else echo "FAIL macOS cannot read: $found"; failed=1; fi
 rm -rf "$work"
 exit $failed

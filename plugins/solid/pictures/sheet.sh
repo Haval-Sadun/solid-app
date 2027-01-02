@@ -27,7 +27,7 @@ for picture in "$@"; do
   echo "$sum" >> $seen
   # Width and height stand in the head of a PNG file; anything else counts as one phone page.
   case $picture in *.png) size=$(od -An -tu1 -j16 -N8 "$picture" | awk 'NF { print $3 * 256 + $4, $7 * 256 + $8 }') ;; *) size='360 800' ;; esac
-  cells=$(echo "$size" | awk '{ wide = $2 < $1 * 1.2; n = int($2 * (wide ? 1096 : 360) / $1 / 800 + 0.95); print wide ? "wide" : "phone", n < 1 ? 1 : n }')
+  cells=$(echo "$size" | awk '{ wide = $2 < $1 * 1.2; n = int($2 * (wide ? 1096 : 360) / $1 / 800 + 0.95); print (wide ? "wide" : "phone"), (n < 1 ? 1 : n) }')
   piece=0
   while [ $piece -lt "${cells#* }" ]; do
     takes=1; if [ "${cells% *}" = wide ]; then takes=3; used=$(((used + 2) / 3 * 3)); fi
