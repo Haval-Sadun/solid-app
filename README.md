@@ -1,5 +1,7 @@
 # solid: from an idea to a tested website or app
 
+**You can't code, but you want a real app you can trust.**
+
 A plugin for [Claude Code](https://code.claude.com). You describe your idea and answer questions. Claude writes down what it should do, finds the look
 together with you, makes the plan, and builds one tested piece after the other.
 
@@ -8,9 +10,17 @@ It makes **websites**, **phone apps** and, where people share data, the **server
 You don't need to know how software is structured. You do need to decide what it should do and how it should look, try it out, and take care of
 accounts, costs and legal texts yourself.
 
+**Nothing locks you in.** Everything is plain text and normal code in your own folder. Remove the plugin and your project still works, with its checks.
+
 ## Install (only once)
 
-You need [Claude Code](https://code.claude.com) and [git](https://git-scm.com) (on Windows [Git for Windows](https://git-scm.com/downloads/win)). In a terminal:
+**What you need before:**
+
+- [Claude Code](https://code.claude.com), with its paid access (a Claude plan or a pay-per-use account). Building is what uses it up most.
+- [git](https://git-scm.com), on Windows [Git for Windows](https://git-scm.com/downloads/win).
+- Later, for building: the programs in the table ["What it builds with"](#what-it-builds-with). Claude helps you install them when it is time.
+
+Then in a terminal:
 
 ```text
 claude plugin marketplace add Haval-Sadun/solid-app
@@ -131,7 +141,7 @@ The automatic comparison with a drawn design is not there for such projects.
 |---|---|---|
 | Websites | Nuxt 4, TypeScript, plain CSS | Node.js 22 or newer; Chrome or Edge |
 | Android and iPhone apps | Flutter, or .NET MAUI if you know C# | Flutter 3.50, or .NET 11 with the MAUI workload; for iPhone a Mac |
-| Shared data, logins, emails, an office page | Django 6, Django Ninja | Python 3.12 or newer |
+| Shared data, logins, emails, an office page | Django 6, Django Ninja, PostgreSQL | Python 3.12 or newer; the database comes by itself, nothing to install |
 
 You have a preference? Say so in the interview. Each technology is [one folder](plugins/solid/kits/README.md); another one can be added the same way.
 
@@ -146,9 +156,15 @@ This is an early version, tried out mostly on Windows.
 | Projects you already have | Taking over tried on two real projects (.NET MAUI, Flutter); in a copy of the Flutter one a new feature was built on, with tests and review; no pictures there, the look is compared by reading |
 | .NET MAUI apps | First screens and one whole feature built: entry, refusals, saving, list, with tests and review; not yet tried on a phone |
 | Big projects | Spec, design, plan and first screen tried; not further |
-| Django server | Tested alone, not yet inside a whole product |
+| Django server | Tested alone with PostgreSQL, not yet inside a whole product |
+| Server going online (`tool/upload.sh`) | Tried on a test machine with Docker: first upload, new versions without a break, ten planted failures, backups and bringing them back. Not yet on a rented server with a real address |
+| Website going online | The way over SSH tried against a made-up host; Cloudflare not tried yet |
+| Files for the stores | Android files are built and signed on a test machine; never yet handed in at a store. iPhone: only a guide |
+| The customer who tries your website | Tried on one test website |
+| Is it better than without solid? | [Not measured yet](proof/README.md) |
 | Linux | The checks, a new website and a new server tested; no whole product yet |
-| Mac, real phones, going online, store release | Not tested yet |
+| Mac | The checks run there on a test machine; no whole product yet |
+| Real phones, store release | Not tested yet |
 
 ## What keeps it solid
 
@@ -157,6 +173,9 @@ This is an early version, tried out mostly on Windows.
   see both side by side in `build/look/index.html`. Pictures of MAUI apps need Windows.
 - **One check blocks a bad commit:** untested spec lines, files that were forgotten in the commit, a feature the plan left out, a drawn screen that was never checked, forgotten memory clean-up, code in the wrong place,
   packages nobody decided on.
+- **Several pairs of eyes:** one reads the spec without knowing the conversation, one writes the tests of risky parts without seeing the code, one reviews every piece, one looks for the cause when a repair failed twice, and before a website goes online a "customer" tries it who knows nothing about it.
+- **GitHub checks every upload too,** if you want a private copy there: on a clean machine, not only on yours.
+- **Going online takes one yes, each time.** You see what would go out; exactly that goes out. It looks at the real address afterwards, and a website or server that doesn't work goes back to the version before. Only an app on a phone can't be taken back.
 - **Passwords and keys stay out of git:** a commit that holds one is stopped, and old commits are searched before you go online.
 - **Your work stays:** with the settings from step 1, the usual git commands that throw away unsaved work are blocked, and an update must still open the data of the version before.
 - **The drawing is measured** before you approve it: text that is hard to read or cut off, buttons too small to tap, spaces off the grid, too many text sizes, two main buttons on one screen, no room for longer words.
