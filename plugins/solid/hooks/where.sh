@@ -22,12 +22,13 @@ else
       print done + 0 "|" all + 0 "|" left + 0 "|" first "|" what }' $files)
   count="$(echo "$row" | awk -F'|' '{ print $1 " of " $2 }') done."; left=$(echo "$row" | cut -d'|' -f3); first=$(echo "$row" | cut -d'|' -f4); what=$(echo "$row" | cut -d'|' -f5 | short)
   if [ "$left" = 0 ]; then row=; elif [ -z "$first" ]; then row=blocked; else row="$first, $what ($left left)"; owner="Next: $what."; fi
-  if [ -z "$row" ]; then fact='Every row of the plan is built. What is left: the go-live checklist in PLAN.md.'; next=/solid:build
+  if [ -z "$row" ] && awk '/^## / { on = /Go-live/ } on && /^- \[ \]/ { open = 1 } on && /^- \[[xX]\]/ { done = 1 } END { exit open || !done }' PLAN.md; then fact='Everything is built and the go-live list is done.'; next='guides/launched.md of the plugin'
+  elif [ -z "$row" ]; then fact='Every row of the plan is built. What is left: the go-live checklist in PLAN.md.'; next=/solid:build
   elif [ "$row" = blocked ]; then fact='The rows that are left wait for each other or for something dropped: look at "Depends on" in PLAN.md.'; next=/solid:plan
   else fact="Spec, design and plan are approved. Next row of the plan: $row."; next=/solid:build; fi
 fi
 if [ -f solid/kit.sh ]; then # taken over with /solid:adopt, which writes all three documents and has them approved together
-  if [ $next = /solid:new ] || { [ "$(status DESIGN.md)" != APPROVED ] && [ "$(status PLAN.md)" != APPROVED ]; }; then next=/solid:adopt; elif [ -z "$row" ] && [ $next = /solid:build ]; then fact='Everything in the plan is built. Write your wish, or what is wrong, behind the command.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
+  if [ "$next" = /solid:new ] || { [ "$(status DESIGN.md)" != APPROVED ] && [ "$(status PLAN.md)" != APPROVED ]; }; then next=/solid:adopt; elif [ -z "$row" ] && [ "$next" = /solid:build ]; then fact='Everything in the plan is built. Write your wish, or what is wrong, behind the command.'; next='/solid:change <your wish> or /solid:fix <what is wrong>'; fi
 fi
 # Older checks, or an older plugin than the one the project was last brought up to date with.
 if [ -f tool/kit.sum ]; then # before the first part is set up there is nothing to update

@@ -18,5 +18,5 @@
         with: { name: PART-pages, path: PART/.output/public, include-hidden-files: true, retention-days: 7 }
       - name: Packages with known holes
         if: ${{ !cancelled() && github.event_name != 'push' }}
-        run: npm audit --omit=dev
+        run: sh kit.sh holes
         working-directory: PART

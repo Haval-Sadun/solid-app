@@ -26,6 +26,7 @@ ok 'every ending names /solid:go' "$(endings "$plugin")" ''
 ok 'and there are some' "$(grep -rlE '[Tt]ype `/clear`.*/solid:go' "$plugin/skills" "$plugin/guides" | wc -l | tr -d ' ')" 8
 ok 'go is short' "$([ -s "$plugin/skills/go/SKILL.md" ] && [ "$(length "$plugin/skills/go/SKILL.md")" -le 2500 ] && echo yes)" yes
 ok 'nobody judges their own work: the builder starts no reviewer' "$(grep -ciE 'solid:reviewer|step 7|REVIEW:' "$plugin/agents/builder.md")" 0
+ok 'the customer can change no file' "$(grep '^tools:' "$plugin/agents/customer.md" | grep -cE 'Write|Edit')" 0
 ok 'the doctor can change no file' "$(grep '^tools:' "$plugin/agents/doctor.md" | grep -cE 'Write|Edit')" 0
 letters() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) printf "x" }'; }
 ok 'nothing is too long' "$(long "$plugin")" ''

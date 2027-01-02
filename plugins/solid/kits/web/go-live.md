@@ -6,6 +6,7 @@ page before you name one. The owner does these alone: accounts, payments, contra
 **Security look:** start the `solid:reviewer` agent with the target `security`; `guides/security.md` of this plugin says what follows. A BLOCKER → nothing goes online.
 
 1. **Nothing secret left:** `sh tool/secrets.sh --history`. A key is found → the owner makes it invalid at its provider; deleting the file doesn't help.
+   **A customer tries it first:** generate the pages, start `node tests/serve.mjs`, and start the `solid:customer` agent with only three things: who uses the site, what for, and `http://localhost:4173`. Compare what it says with `SPEC.md`: a fault → `/solid:fix`; something it only wished for → show the owner, build nothing unasked. It replaces neither the owner nor real people.
    **Nothing provisional left:** `grep -rn PLACEHOLDER app public` finds nothing; the owner has read every page. Imprint and privacy texts are theirs; many countries demand both (in Germany: `/impressum` and `/datenschutz`, reachable from every page).
 2. **On real devices:** `node tests/serve.mjs`, the manual checks, and the site on the owner's own phone after step 4.
 3. **Address (domain):** in the owner's own name and account, never in that of a helper. Then the right address in `app/utils/site.ts`.

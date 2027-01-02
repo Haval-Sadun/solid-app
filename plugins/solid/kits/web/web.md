@@ -64,7 +64,7 @@ Listeners, timers, observers and connections end in `onBeforeUnmount` (the check
 ```bash
 npm run dev                          # try it: http://localhost:3000
 npx nuxt generate                    # the finished pages in .output/public; must work after a new package
-node tests/serve.mjs                 # shows them: http://localhost:4173
+node tests/serve.mjs                 # shows them: http://localhost:4173 (tests/visit.mjs goes through them like a visitor)
 npx playwright test --ui             # look into a failing test
 ```
 Icon: the drawing of `design/icon.html` as `public/favicon.svg`. `npm audit` reports about build tools say nothing about the finished pages, which are only files.

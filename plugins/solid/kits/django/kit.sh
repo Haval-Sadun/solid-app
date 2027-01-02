@@ -4,6 +4,8 @@ export PYTHONUTF8=1
 python=.venv/bin/python
 if [ -d .venv/Scripts ]; then python=.venv/Scripts/python.exe; fi
 version() { $python -c 'import platform; print(platform.python_version())' | tr -d '\r'; }
+# A fresh copy has no .env: for the check a throwaway key is enough.
+if [ ! -f .env ] && [ -z "$SECRET_KEY" ] && [ "$1" != setup ]; then export DEBUG=1 SECRET_KEY=only-for-the-check-on-a-fresh-copy-of-the-project; fi
 case $1 in
   setup) # <short name in small letters, like salon> "<name>"
     if ! echo "$2" | grep -qE '^[a-z][a-z0-9]*$' || [ -z "$3" ]; then echo 'The short name has only small letters and digits, like salon'; exit 64; fi

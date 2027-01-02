@@ -30,6 +30,10 @@ case $1 in
   tests) find tests -name '*.test.ts' ! -name rules.test.ts -exec cat {} + ;;
   theme) sed -nE 's/.*--([A-Za-z0-9]+): *(-?[0-9.]+)px;.*/\1 \2/p; s/.*--[A-Za-z0-9]+: *(#[0-9a-fA-F]{6});.*/colour \1/p' app/assets/theme.css ;;
   packages) node -p 'Object.keys(require("./package.json").dependencies ?? {}).filter((name) => !["nuxt", "vue", "vue-router", "@nuxtjs/sitemap"].includes(name)).join("\n")' ;;
+  holes) # packages with known holes: red for what visitors load, the others are named; the finished pages hold no build tool
+    npm audit --omit=dev --json > build-holes.json; sh kit.sh packages > build-own.txt
+    node -e 'const fs = require("fs"), own = fs.readFileSync("build-own.txt", "utf8").split(/\s+/), all = JSON.parse(fs.readFileSync("build-holes.json", "utf8")).vulnerabilities; if (!all) { console.log("npm audit gave no answer"); process.exit(1) }; const names = Object.keys(all), red = names.filter(name => /^(vue|vue-router|@vue\/.*)$/.test(name) || own.includes(name)); console.log(`Only for building, no hurry: ${names.filter(name => !red.includes(name)).join(", ") || "none"}`); if (red.length) console.log(`In the product: ${red.join(", ")}`); process.exitCode = red.length ? 1 : 0'; result=$?
+    rm -f build-holes.json build-own.txt; exit $result ;;
   pictures)
     shift
     pages || exit 1

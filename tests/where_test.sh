@@ -54,7 +54,8 @@ commit 0 'F03: "Büro" \ C:\neu für Ärzte & 100 % {x}'; ok 'quotes, backslashe
 ok 'and it is valid JSON' "$(printf '%s' "$said" | valid)" json
 commit 0 "Plan: $(printf 'größer %.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)"; line=$(hear); ok 'a long text is cut between two words' "$(echo "$line" | grep -cE 'today: (größer )+…\. 2 of') $(printf '%s' "$said" | valid)" '1 json'
 commit 0 "Plan: $(printf 'ä%.0s' 1 2 3 4 5 6 7 8 9 10)$(printf 'ö%.0s' $(seq 1 100))"; hear > /dev/null; ok 'a long word is never cut in the middle of a letter' "$(printf '%s' "$said" | valid)" json
-sed -i.old 's/| todo |/| done |/' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; ok 'all built' "$(hear | grep -c ' 4 of 4 done\. Every row of the plan is built')" 1
+sed -i.old 's/| todo |/| done |/' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; printf '\n## 9. Go-live checklist\n- [x] one\n- [ ] two\n' >> "$stage/PLAN.md"; ok 'all built' "$(hear | grep -c ' 4 of 4 done\. Every row of the plan is built')" 1
+sed -i.old 's/\[ \]/[x]/' "$stage/PLAN.md"; rm "$stage/PLAN.md.old"; hear > /dev/null; ok 'and everything ticked: after the launch' "$(echo "$said" | grep -c 'go-live list is done.*launched.md')" 1
 once=$(date +%s); hear > /dev/null; ok 'quick: far below the 10 seconds of the hook' "$([ $(($(date +%s) - once)) -le 4 ] && echo yes)" yes
 rm -rf "$stage"
 exit $failed

@@ -31,6 +31,7 @@
       "Bash(npx nuxt typecheck)",
       "Bash(npx playwright test *)",
       "Bash(npx eslint *)",
+      "Bash(node web/tests/visit.mjs *)",
       "Bash(dotnet --list-sdks)",
       "Bash(dotnet workload list)",
       "Bash(dotnet build *)",

@@ -17,7 +17,7 @@ Find out which step comes now and hand over to it. The owner typed: "$ARGUMENTS"
 | says nothing, source code here | say what taking over means: you write down what the product does today, it stays as it is. Ask once; only on a yes `adopt` | the same; the text is a wish for afterwards, say so |
 | a document is not finished, or waits for a yes | the step it names | an answer or a wish for that step |
 | another step | that step | see below |
-| everything is built, nothing open to go live | "Tell me a wish or a fault." | see below |
+| built, go-live list done | read `${CLAUDE_PLUGIN_ROOT}/guides/launched.md` | see below |
 
 **Typed, all documents approved:** something is wrong → `fix`. Only the look → `design`; a single colour or typing mistake → `fix`. Something new → `change`. All in order? → `check`. Unclear → one question.
 
