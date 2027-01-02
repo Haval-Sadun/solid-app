@@ -64,5 +64,5 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: |
           python3 -m venv "$RUNNER_TEMP/yaml" || python -m venv "$RUNNER_TEMP/yaml"
-          run=$(ls "$RUNNER_TEMP"/yaml/bin/python "$RUNNER_TEMP"/yaml/Scripts/python.exe 2>/dev/null | head -1); "$run" -m pip install -q pyyaml
+          run=$RUNNER_TEMP/yaml/bin/python; if [ -d "$RUNNER_TEMP/yaml/Scripts" ]; then run=$RUNNER_TEMP/yaml/Scripts/python.exe; fi; "$run" -m pip install -q pyyaml
           CI_RUN=$run sh tests/kit_test.sh ${{ matrix.kit }}
