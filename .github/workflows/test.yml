@@ -8,19 +8,25 @@ on:
     - cron: '0 5 * * 1' # new versions of Nuxt, Flutter, .NET and Django can break a kit without a change here
 permissions:
   contents: read
+concurrency: # a newer upload takes the place of the older one
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   scripts:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         test: [rules, memory, adopt, where, setup, secrets, commit, review, pictures, first, drawing, sheets, words, phone, text]
+        include: # free Macs are few: two machines do all of it
+          - { os: macos-latest, test: rules memory adopt where setup secrets commit }
+          - { os: macos-latest, test: review pictures first drawing sheets words phone text }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sh tests/${{ matrix.test }}_test.sh
+      - run: failed=0; for test in ${{ matrix.test }}; do echo "== $test"; sh "tests/${test}_test.sh" || failed=1; done; exit $failed
   kits:
     strategy:
       fail-fast: false
